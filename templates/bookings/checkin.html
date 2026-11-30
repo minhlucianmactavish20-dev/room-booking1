@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Check-in{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="page-header">
+            <h2><i class="bi bi-qr-code-scan"></i> Check-in đặt phòng</h2>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-borderless mb-0">
+                    <tr>
+                        <th class="text-muted" style="width:35%"><i class="bi bi-door-open"></i> Phòng</th>
+                        <td class="fw-semibold">{{ booking.room.name }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted"><i class="bi bi-person"></i> Người đặt</th>
+                        <td>{{ booking.user.first_name|default:booking.user.username }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted"><i class="bi bi-chat-left-text"></i> Mục đích</th>
+                        <td>{{ booking.purpose }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted"><i class="bi bi-clock"></i> Bắt đầu</th>
+                        <td>{{ booking.start_time|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted"><i class="bi bi-clock-history"></i> Kết thúc</th>
+                        <td>{{ booking.end_time|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted"><i class="bi bi-flag"></i> Trạng thái</th>
+                        <td>
+                            {% if booking.status == "approved" %}
+                                <span class="badge badge-status-approved">{{ booking.get_status_display }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ booking.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th class="text-muted"><i class="bi bi-check2-circle"></i> Check-in</th>
+                        <td>
+                            {% if booking.checked_in_at %}
+                                <span class="text-success fw-semibold">
+                                    <i class="bi bi-check-circle-fill"></i> Đã check-in lúc {{ booking.checked_in_at|date:"d/m/Y H:i" }}
+                                </span>
+                            {% else %}
+                                <span class="text-warning">Chưa check-in</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            {% if can_check_in %}
+            <div class="card-footer bg-white text-center">
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        <i class="bi bi-check2-all"></i> Xác nhận Check-in
+                    </button>
+                </form>
+            </div>
+            {% elif not booking.checked_in_at %}
+            <div class="card-footer bg-light">
+                <div class="alert alert-warning mb-0 py-2">
+                    <i class="bi bi-info-circle"></i> Chưa thể check-in: lượt đặt chưa được duyệt, hoặc chưa tới giờ (cho phép sớm {{ early_minutes }} phút), hoặc đã quá giờ.
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        <div class="text-center mt-3">
+            <a href="{% url 'approval_list' %}" class="text-decoration-none">
+                <i class="bi bi-arrow-left"></i> Quay lại trang duyệt
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

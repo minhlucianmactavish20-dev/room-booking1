@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Danh sách phòng{% endblock %}
+{% block nav_rooms %}active{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-door-open"></i> Danh sách phòng</h2>
+</div>
+
+{% if rooms %}
+<div class="row g-4">
+    {% for r in rooms %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm border-0 overflow-hidden hover-shadow transition">
+            <!-- Ảnh phòng từ DB -->
+            <div class="position-relative" style="height: 200px; overflow: hidden; background: #1e293b;">
+                {% if r.image_url %}
+                <img src="{{ r.image_url }}" class="w-100 h-100" style="object-fit: cover; transition: transform 0.3s ease;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'" alt="{{ r.name }}">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=800&q=80" class="w-100 h-100" style="object-fit: cover;" alt="{{ r.name }}">
+                {% endif %}
+                <span class="position-absolute top-0 start-0 m-3 badge {% if r.room_type == 'lab' %}bg-primary{% elif r.room_type == 'meeting' %}bg-success{% else %}bg-info text-dark{% endif %} px-3 py-2 shadow">
+                    <i class="bi bi-tag-fill me-1"></i> {{ r.get_room_type_display }}
+                </span>
+                <span class="position-absolute bottom-0 end-0 m-3 badge bg-dark bg-opacity-75 text-white px-2 py-1 shadow">
+                    <i class="bi bi-people-fill me-1"></i> {{ r.capacity }} chỗ ngồi
+                </span>
+            </div>
+
+            <div class="card-body p-4 d-flex flex-column">
+                <h5 class="card-title fw-bold text-dark mb-2">
+                    {{ r.name }}
+                </h5>
+                <p class="text-muted small mb-3">
+                    <i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ r.location|default:"Khuôn viên trường" }}
+                </p>
+
+                {% if r.equipment %}
+                <div class="mb-4 flex-grow-1">
+                    <small class="text-muted fw-semibold d-block mb-1">Trang thiết bị:</small>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for item in r.equipment.split|slice:":4" %}
+                        <span class="badge bg-light text-secondary border small">{{ item }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="d-flex gap-2 pt-2 border-top">
+                    <a href="{% url 'room_calendar' r.pk %}" class="btn btn-outline-primary btn-sm flex-fill">
+                        <i class="bi bi-calendar3"></i> Xem lịch
+                    </a>
+                    <a href="{% url 'booking_create' %}?room={{ r.pk }}" class="btn btn-gradient btn-sm flex-fill fw-semibold">
+                        <i class="bi bi-calendar-plus"></i> Đặt phòng này
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body empty-state py-5">
+        <i class="bi bi-house-x display-4 text-muted mb-3"></i>
+        <h5>Chưa có phòng nào trong hệ thống</h5>
+        <p class="text-muted">Quản trị viên có thể vào trang quản trị để thêm phòng mới.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

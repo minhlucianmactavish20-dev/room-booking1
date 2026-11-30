@@ -1,0 +1,3213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nexus Room Booking | Hệ Thống Đặt Phòng Học & Lab Thông Minh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #060913;
+      --bg-surface: rgba(14, 22, 41, 0.72);
+      --bg-card: rgba(19, 31, 58, 0.65);
+      --bg-hover: rgba(30, 48, 88, 0.5);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-glow: rgba(56, 189, 248, 0.28);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --cyan: #00F2FE;
+      --blue: #4FACFE;
+      --accent: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+      --shadow-glass: 0 20px 50px -20px rgba(0, 0, 0, 0.8), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --shadow-glow: 0 0 35px -8px rgba(0, 242, 254, 0.35);
+      color-scheme: dark;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg-base); font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    body {
+      color: var(--text-main);
+      background: radial-gradient(1200px 700px at 80% -10%, rgba(30, 64, 175, 0.25), transparent),
+                  radial-gradient(900px 600px at 10% 40%, rgba(14, 116, 144, 0.18), transparent),
+                  radial-gradient(1000px 700px at 50% 100%, rgba(15, 23, 42, 0.9), transparent),
+                  var(--bg-base);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    nav, main, header, footer { position: relative; z-index: 1; }
+
+    /* Glass Panels */
+    .glass {
+      background: var(--bg-surface);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-glass);
+      transition: border-color .3s, transform .3s, box-shadow .3s;
+    }
+    .glass-hover:hover {
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow-glass), var(--shadow-glow);
+      transform: translateY(-3px);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px 22px;
+      border-radius: var(--radius-md);
+      border: none;
+      cursor: pointer;
+      color: #030a16;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      box-shadow: 0 4px 18px rgba(0, 242, 254, 0.28);
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 26px rgba(0, 242, 254, 0.45);
+      filter: brightness(1.06);
+    }
+    .btn:active { transform: translateY(0); }
+    .btn.btn-sm { padding: 7px 14px; font-size: 13px; border-radius: var(--radius-sm); }
+    .btn.btn-outline {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      box-shadow: none;
+    }
+    .btn.btn-outline:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--border-glow);
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.15);
+    }
+    .btn.btn-danger {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(244, 63, 94, 0.3);
+    }
+    .btn.btn-danger:hover {
+      box-shadow: 0 6px 24px rgba(244, 63, 94, 0.5);
+    }
+
+    /* Navigation */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 14px 4vw;
+      background: rgba(6, 11, 23, 0.8);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Sora', sans-serif;
+      font-weight: 800;
+      font-size: 19px;
+      color: #fff;
+      text-decoration: none;
+      margin-right: auto;
+      letter-spacing: -0.02em;
+    }
+    .brand-logo-icon {
+      width: 34px; height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      box-shadow: 0 0 16px rgba(0, 242, 254, 0.4);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color .2s;
+      cursor: pointer;
+    }
+    .nav-links a:hover { color: var(--text-main); }
+    .nav-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: var(--emerald);
+    }
+    .nav-badge-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulseDot 1.8s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .wrap {
+      max-width: 1360px;
+      padding: 0 4vw;
+      margin: 0 auto;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding-top: 115px;
+      padding-bottom: 20px;
+      text-align: center;
+    }
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-family: 'Sora', sans-serif;
+      font-size: clamp(32px, 5.2vw, 58px);
+      line-height: 1.15;
+      font-weight: 800;
+      max-width: 980px;
+      margin: 0 auto;
+      letter-spacing: -0.03em;
+      background: linear-gradient(180deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      color: var(--text-muted);
+      max-width: 640px;
+      margin: 16px auto 26px;
+      font-size: clamp(15px, 2vw, 17px);
+      line-height: 1.6;
+    }
+
+    /* Stats Grid */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      max-width: 980px;
+      margin: 0 auto 30px;
+    }
+    .stat-card {
+      padding: 16px 20px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Sora', sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      display: block;
+      margin-bottom: 2px;
+      background: linear-gradient(135deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* 3D Stage */
+    .stage-container {
+      position: relative;
+      height: min(65vh, 600px);
+      min-height: 420px;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 25px 60px -20px rgba(0, 0, 0, 0.9), inset 0 0 90px rgba(10, 25, 55, 0.65);
+    }
+    #cv { position: absolute; inset: 0; cursor: grab; }
+    #cv:active { cursor: grabbing; }
+    #cv canvas { display: block; width: 100%; height: 100%; }
+    #bds { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+
+    /* 3D Floating Badges */
+    .bd {
+      position: absolute;
+      left: 0; top: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-family: 'Sora', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      background: rgba(8, 14, 28, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: transform .25s, box-shadow .25s, opacity .3s;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    }
+    .bd:hover { transform: translate(-50%, -100%) scale(1.08) !important; z-index: 10; }
+    .bd i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+    .bd.free { color: var(--emerald); border-color: rgba(16, 185, 129, 0.4); box-shadow: 0 0 16px -4px var(--emerald); }
+    .bd.occ { color: var(--rose); border-color: rgba(244, 63, 94, 0.4); box-shadow: 0 0 16px -4px var(--rose); }
+    .bd.cf { color: var(--amber); border-color: rgba(245, 158, 11, 0.4); box-shadow: 0 0 16px -4px var(--amber); animation: pulseDot 1.2s infinite; }
+    .bd b { color: #fff; }
+
+    /* Stage Controls & Info */
+    .stage-legend {
+      position: absolute;
+      right: 18px; top: 18px;
+      display: flex;
+      gap: 14px;
+      padding: 8px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(8, 14, 28, 0.7);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+    }
+    .stage-legend span { display: flex; align-items: center; gap: 6px; }
+    .stage-legend span::before {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--c);
+      box-shadow: 0 0 8px var(--c);
+    }
+
+    .stage-info {
+      position: absolute;
+      left: 18px; bottom: 18px;
+      width: min(340px, calc(100% - 36px));
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      text-align: left;
+    }
+    .stage-hint {
+      position: absolute;
+      right: 18px; bottom: 18px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: rgba(8, 14, 28, 0.6);
+      backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .tag-item {
+      font-size: 12px;
+      font-weight: 500;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      color: var(--text-main);
+    }
+
+    .pill {
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill.free { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
+    .pill.occ { background: rgba(244, 63, 94, 0.15); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.3); }
+    .pill.cf { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    /* Sections */
+    section { padding: 60px 0 20px; }
+    .section-header { margin-bottom: 24px; }
+    h2 {
+      font-family: 'Sora', sans-serif;
+      font-size: clamp(24px, 3.5vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 680px;
+    }
+
+    /* Booking Form */
+    .bform-panel {
+      padding: 32px 36px;
+      border-radius: var(--radius-xl);
+      margin-top: 18px;
+    }
+    .bform-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .form-group label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .form-control {
+      background: rgba(10, 18, 36, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px -4px rgba(0, 242, 254, 0.4);
+      background: rgba(14, 25, 52, 0.85);
+    }
+    textarea.form-control {
+      resize: vertical;
+      min-height: 80px;
+      line-height: 1.5;
+    }
+
+    /* Estimation Box */
+    .estimate-box {
+      margin-top: 20px;
+      padding: 16px 20px;
+      background: rgba(0, 242, 254, 0.04);
+      border: 1px solid rgba(0, 242, 254, 0.15);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .estimate-details {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+    .estimate-total {
+      font-family: 'Sora', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+
+    /* Timeline & Filters */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding: 16px 22px;
+      align-items: center;
+      border-radius: var(--radius-lg);
+      margin-bottom: 22px;
+    }
+    .filter-group {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .filter-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .chip {
+      position: relative;
+      padding: 7px 15px 7px 28px;
+      border-radius: 99px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      transition: all .25s;
+    }
+    .chip::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      width: 8px; height: 8px;
+      margin-top: -4px;
+      border-radius: 50%;
+      border: 1px solid var(--text-dim);
+      transition: all .25s;
+    }
+    .chip:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .chip.on {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 16px -4px rgba(56, 189, 248, 0.5);
+    }
+    .chip.on::before {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    /* Timeline Header */
+    .timeline-controls {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .segmented {
+      display: flex;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+    }
+    .segmented button {
+      border: 0;
+      background: none;
+      padding: 7px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-muted);
+      transition: all .2s;
+    }
+    .segmented button.on {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #030a16;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(0, 242, 254, 0.3);
+    }
+
+    /* Timetable Grid */
+    .timeline-container {
+      padding: 18px;
+      overflow-x: auto;
+      border-radius: var(--radius-xl);
+    }
+    .grid-table {
+      display: grid;
+      grid-template-columns: 140px repeat(14, minmax(56px, 1fr));
+      gap: 5px;
+      min-width: 920px;
+      align-items: stretch;
+    }
+    .grid-table > div {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      padding-right: 6px;
+    }
+    .grid-table .col-hour {
+      justify-content: center;
+      padding: 4px 0 8px;
+      font-family: 'Sora', sans-serif;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+    .row-header {
+      font-family: 'Sora', sans-serif;
+      font-weight: 700;
+      color: #fff !important;
+      font-size: 13.5px;
+    }
+    .row-header.highlight {
+      color: var(--cyan) !important;
+    }
+
+    /* Slot Cells */
+    .cell-slot {
+      height: 42px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s;
+    }
+    .cell-slot:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      transform: scale(1.02);
+      z-index: 2;
+    }
+    .cell-slot.booked {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.3), rgba(244, 63, 94, 0.15));
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+    .cell-slot.my-booked {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(16, 185, 129, 0.15));
+      border-color: rgba(16, 185, 129, 0.55);
+    }
+    .cell-slot.preview-sel {
+      background: rgba(0, 242, 254, 0.32);
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px -2px var(--cyan);
+    }
+    .cell-slot span {
+      position: absolute;
+      left: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffe4e6;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: calc(100% - 14px);
+    }
+    .cell-slot.my-booked span { color: #d1fae5; }
+
+    /* Flowchart Section */
+    .wf-container {
+      overflow-x: auto;
+      padding: 16px;
+      border-radius: var(--radius-xl);
+    }
+    .wf-container svg {
+      min-width: 820px;
+      width: 100%;
+      display: block;
+    }
+    .pt {
+      fill: none;
+      stroke: url(#lineGrad);
+      stroke-width: 2.5;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 1.2s ease;
+    }
+    .on .pt { stroke-dashoffset: 0; }
+    .nd {
+      opacity: 0;
+      transform: scale(0.9);
+      transform-box: fill-box;
+      transform-origin: center;
+      cursor: pointer;
+      transition: opacity .6s, transform .6s;
+    }
+    .on .nd { opacity: 1; transform: none; }
+    .nd rect { fill: #0f1c3a; stroke-width: 1.5; transition: .25s; }
+    .nd:hover rect, .nd.sel rect {
+      filter: drop-shadow(0 0 14px currentColor);
+      fill: #162a56;
+    }
+    .nd text { fill: #fff; font-family: 'Sora', sans-serif; font-weight: 700; font-size: 14px; pointer-events: none; }
+    .nd .subtext { fill: var(--text-muted); font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 500; font-size: 11px; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(4, 8, 18, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      overflow-y: auto;
+    }
+    .modal-backdrop.on { display: grid; }
+    .modal-card {
+      width: min(600px, 100%);
+      padding: 30px;
+      position: relative;
+      margin: auto;
+      animation: modalPop .35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.92) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-close {
+      position: absolute;
+      right: 18px; top: 18px;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+
+    /* Toast Notification */
+    #ts-container {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      padding: 12px 22px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 600;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(56, 189, 248, 0.3);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn .35s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Admin Portal Overlay */
+    #adp {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg-base);
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      overflow: hidden;
+    }
+    #adp.hid { display: none !important; }
+    #adp .side {
+      padding: 24px 16px;
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #080d1a;
+    }
+    #adp .tab {
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      color: var(--text-muted);
+      border: 0;
+      background: none;
+      font-weight: 600;
+      font-size: 14px;
+      text-align: left;
+      white-space: nowrap;
+      transition: all .2s;
+    }
+    #adp .tab:hover { color: #fff; background: rgba(255, 255, 255, 0.05); }
+    #adp .tab.on {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--cyan);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    #adp .ct {
+      overflow-y: auto;
+      padding: 34px 40px 80px;
+    }
+
+    /* Floating Chatbot */
+    .fab-chat {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 55;
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      border: 0;
+      font-size: 26px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      box-shadow: 0 8px 30px rgba(0, 242, 254, 0.45);
+      display: grid;
+      place-items: center;
+      transition: transform .3s;
+    }
+    .fab-chat:hover { transform: scale(1.08); }
+    .chat-window {
+      position: fixed;
+      right: 24px;
+      bottom: 96px;
+      width: min(380px, calc(100vw - 48px));
+      height: 520px;
+      z-index: 55;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border-glow);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9);
+      animation: modalPop .3s ease;
+    }
+    .chat-window.on { display: flex; }
+    .chat-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(14, 25, 48, 0.9);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chat-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-bubble {
+      max-width: 82%;
+      padding: 10px 15px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .chat-bubble.bot {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+    .chat-bubble.user {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #030a16;
+      font-weight: 600;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .chat-quick {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 8px 16px;
+    }
+    .chat-quick button {
+      font-size: 12px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .chat-quick button:hover {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-subtle);
+      background: rgba(10, 18, 36, 0.8);
+    }
+    .chat-input-bar input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 9px 14px;
+      color: #fff;
+    }
+
+    footer {
+      padding: 50px 4vw 80px;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 13.5px;
+      border-top: 1px solid var(--border-subtle);
+      margin-top: 60px;
+    }
+
+    /* Responsiveness */
+    @media (max-width: 860px) {
+      nav .nav-links { display: none; }
+      #adp { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      #adp .side { flex-direction: row; overflow-x: auto; padding: 10px; border-right: 0; border-bottom: 1px solid var(--border-subtle); }
+      #adp .side > b { display: none; }
+      #adp .ct { padding: 20px 16px 80px; }
+      .bform-panel { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+
+  <!-- Top Navigation -->
+  <nav>
+    <a href="#map" class="brand">
+      <div class="brand-logo-icon">🏢</div>
+      <div>
+        <span>NEXUS</span>
+        <span style="font-size:11px;font-weight:600;display:block;color:var(--cyan);letter-spacing:0.08em;margin-top:-2px">ROOM BOOKING</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="#map">Bản đồ 3D</a>
+      <a href="#booking-form">Đặt phòng</a>
+      <a href="#book">Lịch trống</a>
+      <a href="#flow">Quy trình</a>
+      <a onclick="myBookingsModal()">Lịch của tôi</a>
+      <a id="nav-admin-btn" style="display:none;color:var(--cyan);font-weight:700" onclick="adm()">Quản trị ⚙️</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="nav-badge-pill">
+        <span class="nav-badge-dot"></span>
+        <span id="nav-rooms-count">Đang tải...</span>
+      </div>
+      <div id="auth-actions">
+        <button class="btn btn-sm" id="nav-auth-btn" onclick="openAuthModal()">Đăng nhập</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="hero wrap" id="map">
+    <div class="hero-tag">✦ Hệ thống đặt phòng học & phòng lab thế hệ mới</div>
+    <h1>Đặt phòng học, phòng lab dễ dàng.<br>Tuyệt đối không trùng lịch.</h1>
+    <p class="hero-sub">Tương tác trực tiếp trên bản đồ 3D khuôn viên trường, kiểm tra xung đột thời gian thực, thanh toán tự động qua VietQR và duyệt đơn tức thì.</p>
+
+    <!-- Quick Stats -->
+    <div class="stats-row">
+      <div class="glass stat-card">
+        <span class="stat-num" id="stat-total-rooms">8</span>
+        <span class="stat-label">Phòng học & Lab</span>
+      </div>
+      <div class="glass stat-card">
+        <span class="stat-num" id="stat-free-rooms">--</span>
+        <span class="stat-label">Phòng đang trống</span>
+      </div>
+      <div class="glass stat-card">
+        <span class="stat-num" style="color:var(--cyan)">100%</span>
+        <span class="stat-label">Tự động chống trùng</span>
+      </div>
+      <div class="glass stat-card">
+        <span class="stat-num" style="color:var(--emerald)">VietQR</span>
+        <span class="stat-label">Thanh toán chuẩn hóa</span>
+      </div>
+    </div>
+
+    <!-- 3D Interactive Stage -->
+    <div class="stage-container">
+      <div id="cv"></div>
+      <div id="bds"></div>
+
+      <div class="stage-legend">
+        <span style="--c:var(--emerald)">Trống</span>
+        <span style="--c:var(--rose)">Đang dùng</span>
+        <span style="--c:var(--amber)">Xung đột</span>
+      </div>
+
+      <div class="glass stage-info" id="info"></div>
+      <div class="stage-hint">🖱️ Kéo để xoay góc nhìn • Cuộn để phóng to / thu nhỏ</div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="wrap">
+    <!-- Form Đặt Phòng -->
+    <section id="booking-form">
+      <div class="section-header">
+        <h2>Tạo yêu cầu đặt phòng mới</h2>
+        <p class="section-desc">Chọn phòng học, phòng lab và thời gian mong muốn. Hệ thống tự động tính giá và kiểm tra trùng lịch ngay lập tức.</p>
+      </div>
+
+      <div class="glass bform-panel">
+        <div class="bform-grid">
+          <div class="form-group">
+            <label>Phòng học / Phòng Lab</label>
+            <select id="bf-room" class="form-control" onchange="onBookingFormRoomChange()"></select>
+          </div>
+          <div class="form-group">
+            <label>Số người tham gia</label>
+            <input type="number" id="bf-attendees" class="form-control" value="30" min="1" max="500" onchange="calcEstimatePrice()" placeholder="Quy mô dự kiến">
+          </div>
+          <div class="form-group">
+            <label>Ngày đặt phòng</label>
+            <input type="date" id="bf-date" class="form-control" onchange="calcEstimatePrice()">
+          </div>
+          <div class="form-group">
+            <label>Giờ bắt đầu</label>
+            <select id="bf-from" class="form-control" onchange="calcEstimatePrice()">
+              <option value="7">07:00</option>
+              <option value="8" selected>08:00</option>
+              <option value="9">09:00</option>
+              <option value="10">10:00</option>
+              <option value="11">11:00</option>
+              <option value="13">13:00</option>
+              <option value="14">14:00</option>
+              <option value="15">15:00</option>
+              <option value="16">16:00</option>
+              <option value="17">17:00</option>
+              <option value="18">18:00</option>
+              <option value="19">19:00</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Giờ kết thúc</label>
+            <select id="bf-to" class="form-control" onchange="calcEstimatePrice()">
+              <option value="8">08:00</option>
+              <option value="9">09:00</option>
+              <option value="10" selected>10:00</option>
+              <option value="11">11:00</option>
+              <option value="12">12:00</option>
+              <option value="14">14:00</option>
+              <option value="15">15:00</option>
+              <option value="16">16:00</option>
+              <option value="17">17:00</option>
+              <option value="18">18:00</option>
+              <option value="19">19:00</option>
+              <option value="20">20:00</option>
+              <option value="21">21:00</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Lặp lại học kỳ (Giảng viên)</label>
+            <div style="display:flex;gap:10px;align-items:center;min-height:45px">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;font-weight:600;font-size:13px;color:#fff;margin:0">
+                <input type="checkbox" id="bf-recurring" onchange="$('#bf-weeks-box').style.display=this.checked?'block':'none';calcEstimatePrice()">
+                Lặp hàng tuần
+              </label>
+              <div id="bf-weeks-box" style="display:none;flex:1">
+                <select id="bf-weeks" class="form-control" style="padding:8px 12px" onchange="calcEstimatePrice()">
+                  <option value="4">4 tuần</option>
+                  <option value="8">8 tuần</option>
+                  <option value="12">12 tuần</option>
+                  <option value="15" selected>15 tuần (Cả kỳ)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:18px">
+          <label>Mục đích sử dụng / Tên môn học, sự kiện</label>
+          <textarea id="bf-purpose" class="form-control" placeholder="Ví dụ: Thực hành Lập trình Mạng, Hội thảo AI, Seminar Khoa học, Sinh hoạt CLB..."></textarea>
+        </div>
+
+        <!-- Estimate Banner -->
+        <div class="estimate-box">
+          <div class="estimate-details">
+            <span>⏱️ Thời lượng: <b id="est-duration" style="color:#fff">2 giờ</b></span>
+            <span>🏷️ Đơn giá: <b id="est-rate" style="color:#fff">150.000đ/giờ</b></span>
+            <span>📍 Địa điểm: <b id="est-location" style="color:#fff">Tòa A, tầng 1</b></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="font-size:13px;color:var(--text-muted)">Ước tính:</span>
+            <div class="estimate-total" id="est-total">300.000đ</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:22px">
+          <span id="bf-status-msg" style="font-size:13.5px;color:var(--text-muted);margin-right:auto"></span>
+          <button class="btn btn-outline" type="button" onclick="resetBookingForm()">Làm mới</button>
+          <button class="btn" type="button" onclick="submitCustomBooking()">🚀 Xác nhận & Đặt phòng</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timetable -->
+    <section id="book">
+      <div class="section-header">
+        <h2>Lịch phòng thời gian thực</h2>
+        <p class="section-desc">Kiểm tra các khung giờ trống và đã được đặt trước của từng phòng trong ngày hoặc tuần.</p>
+      </div>
+
+      <!-- Filters -->
+      <div class="glass filter-bar" id="fb"></div>
+
+      <!-- Timeline Controls -->
+      <div class="timeline-controls">
+        <div class="segmented" id="sv">
+          <button class="on" data-v="d">Theo ngày</button>
+          <button data-v="w">Theo tuần</button>
+        </div>
+        <div class="segmented" id="dp"></div>
+        <select id="rs" class="form-control" style="display:none;width:auto"></select>
+        <span style="font-size:13px;color:var(--text-muted);margin-left:auto" id="th">💡 Bấm giờ bắt đầu, sau đó bấm giờ kết thúc</span>
+      </div>
+
+      <!-- Timetable Grid -->
+      <div class="glass timeline-container" id="tl"></div>
+    </section>
+
+    <!-- Quy trình kiểm tra xung đột -->
+    <section id="flow">
+      <div class="section-header">
+        <h2>Quy trình kiểm tra & xử lý đơn đặt phòng</h2>
+        <p class="section-desc">Hệ thống áp dụng thuật toán kiểm tra chồng lấn thời gian thực và tự động đề xuất giải pháp khi trùng lịch.</p>
+      </div>
+      <div class="glass wf-container" id="wfw"></div>
+      <div class="glass" id="wd" style="padding:16px 20px;margin-top:14px;min-height:56px"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Hệ thống Đặt phòng học & Phòng Lab thông minh • Đại học Công nghệ & Khoa học</p>
+    <p style="margin-top:6px;font-size:12px">Bản quyền © 2026 Nexus Rooms. Phát triển trên nền tảng Django & Three.js.</p>
+  </footer>
+
+  <!-- Floating Chat Assistant -->
+  <button class="fab-chat" id="cb" aria-label="Trợ lý ảo">💬</button>
+  <div class="glass chat-window" id="cp">
+    <div class="chat-header">
+      <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;font-size:18px">🤖</div>
+      <div>
+        <b style="font-family:'Sora',sans-serif;font-size:14px;color:#fff;display:block">Trợ lý ảo Nexus</b>
+        <span style="font-size:12px;color:var(--emerald);display:flex;align-items:center;gap:5px">● Đang trực tuyến</span>
+      </div>
+      <button class="modal-close" style="position:static;margin-left:auto;width:28px;height:28px" onclick="$('#cp').classList.remove('on')">×</button>
+    </div>
+    <div class="chat-msgs" id="cm"></div>
+    <div class="chat-quick" id="cq"></div>
+    <div class="chat-input-bar">
+      <input id="ct" placeholder="Nhập câu hỏi (phòng trống, lab PC, giá...)" />
+      <button class="btn btn-sm" id="cs">Gửi</button>
+    </div>
+  </div>
+
+  <!-- Modal Backdrop Containers -->
+  <div class="modal-backdrop" id="mm">
+    <div class="glass modal-card" id="mb"></div>
+  </div>
+
+  <div class="modal-backdrop" id="wm">
+    <div class="glass modal-card" id="wb" style="border-color:rgba(244,63,94,0.4)"></div>
+  </div>
+
+  <!-- Admin Panel Overlay -->
+  <div id="adp" class="hid"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="ts-container"></div>
+
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    const $ = q => document.querySelector(q);
+    const $$ = q => document.querySelectorAll(q);
+
+    const E = { pc: 'PC cấu hình cao', pj: 'Máy chiếu', ac: 'Điều hoà' };
+    const C = { free: 0x10b981, occ: 0xf43f5e, cf: 0xf59e0b };
+    const SN = { free: 'Trống', occ: 'Đang dùng', cf: 'Xung đột' };
+    const DN = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
+    const hh = h => (h < 10 ? '0' + h : h) + ':00';
+    const fm = n => (n || 0).toLocaleString('vi-VN') + 'đ';
+    const esc = x => String(x || '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+
+    // State & Data
+    const R = [
+      ['A101', 'Phòng học A101', 'A', 40, ['pj', 'ac'], -8.4, -3.4],
+      ['A102', 'Phòng học A102', 'A', 30, ['pj', 'ac'], -8.4, 3.4],
+      ['B201', 'Lab AI B201', 'B', 30, ['pc', 'pj', 'ac'], -2.8, -3.4],
+      ['B202', 'Lab máy tính B202', 'B', 24, ['pc', 'ac'], -2.8, 3.4],
+      ['C301', 'Giảng đường C301', 'C', 120, ['pj', 'ac'], 2.8, -3.4],
+      ['C302', 'Phòng seminar C302', 'C', 60, ['pj', 'ac'], 2.8, 3.4],
+      ['C303', 'Phòng studio C303', 'C', 20, ['ac'], 8.4, -3.4],
+      ['C304', 'Lab đồ hoạ C304', 'C', 36, ['pc', 'pj', 'ac'], 8.4, 3.4]
+    ].map((a, i) => ({
+      c: a[0], n: a[1], b: a[2], cap: a[3], eq: a[4], x: a[5], z: a[6],
+      w: 5, d: 5, h: 0.7 + a[3] / 120 * 1.6,
+      s: ['free', 'free', 'free', 'free', 'free', 'free', 'free', 'free'][i],
+      loc: 'Tòa ' + a[2],
+      p: 200000
+    }));
+
+    const PR = { A101: 150000, A102: 130000, B201: 300000, B202: 250000, C301: 500000, C302: 220000, C303: 120000, C304: 350000 };
+    const LOC = { A101: 'Tòa A, tầng 1', A102: 'Tòa A, tầng 1', B201: 'Tòa B, tầng 2', B202: 'Tòa B, tầng 2', C301: 'Tòa C, tầng 3', C302: 'Tòa C, tầng 3', C303: 'Tòa C, tầng 4', C304: 'Tòa C, tầng 4' };
+    R.forEach(r => { r.loc = LOC[r.c] || r.loc; r.p = PR[r.c] || r.p; });
+
+    let B = [];
+    const S = { v: 'd', day: (new Date().getDay() + 6) % 7, room: 'A101' };
+    const F = { cap: 0, eq: [], b: [] };
+    const match = r => r.cap >= F.cap && F.eq.every(e => r.eq.includes(e)) && (!F.b.length || F.b.includes(r.b));
+    const PX = r => (D.pr && D.pr[r.c]) ? D.pr[r.c] : r.p;
+
+    let D = {
+      us: [],
+      ub: [],
+      users: [],
+      pr: {},
+      bank: { bin: '970436', acc: '0123456789', name: 'TRUONG DAI HOC - NEXUS ROOMS' },
+      nid: 2000,
+      u: null
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem('nexus_user_state'));
+      if (saved && saved.u) D.u = saved.u;
+      if (saved && saved.bank) D.bank = saved.bank;
+    } catch (e) {}
+
+    const sv = () => {
+      try {
+        localStorage.setItem('nexus_user_state', JSON.stringify({ u: D.u, bank: D.bank }));
+      } catch (e) {}
+    };
+
+    const ov = (r, d, f, t) => B.filter(b => b.st !== 'cancelled' && b.st !== 'rejected' && b.r === r && b.d === d && f < b.t && t > b.f);
+
+    // Toast
+    function toast(msg, type = 'info') {
+      const container = $('#ts-container');
+      const item = document.createElement('div');
+      item.className = 'toast-item';
+      item.innerHTML = msg;
+      container.appendChild(item);
+      setTimeout(() => {
+        item.style.transition = 'all 0.3s';
+        item.style.opacity = '0';
+        item.style.transform = 'translateY(10px)';
+        setTimeout(() => item.remove(), 300);
+      }, 3500);
+    }
+
+    // Modal Manager
+    let W = {};
+    function mo(html, width) {
+      $('#mb').style.width = width || '';
+      $('#mb').innerHTML = `<button class="modal-close" onclick="cmm()" aria-label="Đóng">×</button>` + html;
+      $('#mm').classList.add('on');
+    }
+    function cmm() {
+      $('#mm').classList.remove('on');
+      clearInterval(W.tmr);
+      if (W.stop) W.stop();
+    }
+    $('#mm').onclick = e => { if (e.target.id === 'mm') cmm(); };
+    $('#wm').onclick = e => { if (e.target.id === 'wm') $('#wm').classList.remove('on'); };
+    addEventListener('keydown', e => { if (e.key === 'Escape') { cmm(); $('#wm').classList.remove('on'); } });
+
+    // Background Animated Canvas
+    (() => {
+      const c = $('#bg'), x = c.getContext('2d');
+      let w, h;
+      const rs = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+      rs();
+      addEventListener('resize', rs);
+      const particles = [...Array(50)].map(() => ({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 2 + 0.5,
+        vx: (Math.random() - 0.5) * 0.12,
+        vy: -Math.random() * 0.2 - 0.05,
+        c: Math.random() < 0.7 ? '0, 242, 254' : '79, 172, 254'
+      }));
+      (function frame() {
+        x.clearRect(0, 0, w, h);
+        particles.forEach(a => {
+          a.x = (a.x + a.vx + w) % w;
+          a.y = a.y < -5 ? h + 5 : a.y + a.vy;
+          const g = x.createRadialGradient(a.x, a.y, 0, a.x, a.y, a.r * 6);
+          g.addColorStop(0, `rgba(${a.c}, 0.5)`);
+          g.addColorStop(1, `rgba(${a.c}, 0)`);
+          x.fillStyle = g;
+          x.fillRect(a.x - a.r * 6, a.y - a.r * 6, a.r * 12, a.r * 12);
+        });
+        requestAnimationFrame(frame);
+      })();
+    })();
+
+    // 3D Campus Scene
+    const st = $('#cv');
+    let selOn = 0, hov = null;
+    (() => {
+      try {
+        if (!window.THREE) {
+          st.innerHTML = '<p style="padding:40px;text-align:center;color:var(--text-muted)">Không thể tải thư viện 3D.</p>';
+          return;
+        }
+        const sc = new THREE.Scene();
+        const cam = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+        const rd = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        st.append(rd.domElement);
+
+        const rs = () => {
+          const w = st.clientWidth, h = st.clientHeight;
+          rd.setPixelRatio(Math.min(devicePixelRatio, 2));
+          rd.setSize(w, h);
+          cam.aspect = w / h;
+          cam.updateProjectionMatrix();
+        };
+        rs();
+        addEventListener('resize', rs);
+
+        // Lighting
+        sc.add(new THREE.AmbientLight(0x7088ff, 0.75));
+        const dl = new THREE.DirectionalLight(0xffffff, 0.95);
+        dl.position.set(8, 16, 10);
+        sc.add(dl);
+
+        // Campus Floor Slab
+        const sl = new THREE.Mesh(new THREE.BoxGeometry(26, 0.35, 16), new THREE.MeshStandardMaterial({ color: 0x091428, metalness: 0.6, roughness: 0.4 }));
+        sl.position.y = -0.2;
+        sc.add(sl);
+
+        const se = new THREE.LineSegments(new THREE.EdgesGeometry(sl.geometry), new THREE.LineBasicMaterial({ color: 0x00F2FE, transparent: true, opacity: 0.4 }));
+        se.position.copy(sl.position);
+        sc.add(se);
+
+        // Campus Grid Lines
+        for (let i = -12; i <= 12; i += 2) {
+          const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(i, -0.02, -8), new THREE.Vector3(i, -0.02, 8)]);
+          sc.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x143460, transparent: true, opacity: 0.4 })));
+        }
+
+        // Room Boxes & Badges
+        const bl = $('#bds');
+        R.forEach(r => {
+          const m = new THREE.Mesh(
+            new THREE.BoxGeometry(r.w, r.h, r.d),
+            new THREE.MeshStandardMaterial({
+              color: 0x0f2347,
+              emissive: C[r.s] || 0x10b981,
+              emissiveIntensity: 0.32,
+              transparent: true,
+              opacity: 0.92,
+              metalness: 0.3,
+              roughness: 0.35
+            })
+          );
+          m.position.set(r.x, r.h / 2, r.z);
+          r.m = m;
+
+          r.e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: C[r.s] || 0x10b981 }));
+          m.add(r.e);
+          sc.add(m);
+
+          r.bd = document.createElement('div');
+          r.bd.className = 'bd ' + r.s;
+          r.bd.innerHTML = `<i></i><b>${r.c}</b>`;
+          r.bd.onclick = () => pick(r.c);
+          bl.append(r.bd);
+        });
+
+        // Orbit Camera Controls
+        let th = 0.8, ph = 0.95, ds = 28, dr = 0, lx = 0, ly = 0, mv = 0, auto = 1, tm;
+        const rc = new THREE.Raycaster(), pt = new THREE.Vector2(), v = new THREE.Vector3(), cv = rd.domElement, ms = R.map(r => r.m);
+
+        const hit = e => {
+          const b = cv.getBoundingClientRect();
+          pt.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
+          rc.setFromCamera(pt, cam);
+          const i = rc.intersectObjects(ms, false)[0];
+          return i && R.find(r => r.m === i.object);
+        };
+
+        cv.onpointerdown = e => { dr = 1; mv = 0; auto = 0; lx = e.clientX; ly = e.clientY; clearTimeout(tm); };
+        cv.onpointermove = e => {
+          if (dr) {
+            th -= (e.clientX - lx) * 0.007;
+            ph = Math.max(0.35, Math.min(1.4, ph - (e.clientY - ly) * 0.007));
+            mv += Math.abs(e.clientX - lx) + Math.abs(e.clientY - ly);
+            lx = e.clientX; ly = e.clientY;
+          } else {
+            hov = hit(e);
+            cv.style.cursor = hov ? 'pointer' : 'grab';
+          }
+        };
+        addEventListener('pointerup', e => {
+          if (!dr) return;
+          dr = 0;
+          if (mv < 6 && e.target === cv) {
+            const r = hit(e);
+            if (r) pick(r.c);
+          }
+          tm = setTimeout(() => (auto = 1), 6000);
+        });
+        cv.onwheel = e => {
+          e.preventDefault();
+          ds = Math.max(14, Math.min(42, ds + e.deltaY * 0.02));
+        };
+
+        let t = 0;
+        (function renderLoop() {
+          requestAnimationFrame(renderLoop);
+          t += 0.016;
+          if (auto) th += 0.0014;
+          cam.position.set(ds * Math.sin(ph) * Math.sin(th), ds * Math.cos(ph), ds * Math.sin(ph) * Math.cos(th));
+          cam.lookAt(0, 0, 0);
+
+          const w = st.clientWidth, h = st.clientHeight;
+          R.forEach((r, i) => {
+            const ok = match(r), sel = selOn && S.room === r.c, mt = r.m.material;
+            const targetColor = C[r.s] || 0x10b981;
+            mt.emissive.setHex(targetColor);
+            mt.emissiveIntensity += ((ok ? 0.3 + 0.12 * Math.sin(t * 2 + i) + (hov === r ? 0.35 : 0) + (sel ? 0.3 : 0) : 0.02) - mt.emissiveIntensity) * 0.15;
+            mt.opacity += ((ok ? 0.92 : 0.15) - mt.opacity) * 0.15;
+            r.e.material.color.setHex(sel ? 0xffffff : targetColor);
+            r.e.visible = ok;
+
+            const k = (r.m.scale.y += ((hov === r || sel ? 1.12 : 1) - r.m.scale.y) * 0.15);
+            r.m.position.y = (r.h * k) / 2;
+            v.set(r.x, r.h * k + 0.5, r.z).project(cam);
+            r.bd.style.transform = `translate(${(v.x * 0.5 + 0.5) * w}px, ${(-v.y * 0.5 + 0.5) * h}px) translate(-50%, -100%)`;
+            r.bd.style.display = v.z < 1 ? '' : 'none';
+            r.bd.style.opacity = ok ? 1 : 0.2;
+          });
+
+          rd.render(sc, cam);
+        })();
+      } catch (e) {
+        console.error(e);
+      }
+    })();
+
+    // Update Room Availability Status
+    function updateLiveStats() {
+      const freeCount = R.filter(r => r.s === 'free').length;
+      $('#nav-rooms-count').textContent = `${freeCount}/${R.length} phòng trống`;
+      $('#stat-free-rooms').textContent = freeCount;
+      $('#stat-total-rooms').textContent = R.length;
+      R.forEach(r => {
+        if (r.bd) r.bd.className = 'bd ' + r.s;
+      });
+      inf();
+    }
+
+    // Periodic room activity simulation (unless manually locked)
+    setInterval(() => {
+      const r = R[Math.floor(Math.random() * R.length)];
+      if (r && !r.lk) {
+        r.s = r.s === 'free' ? (Math.random() < 0.2 ? 'cf' : 'occ') : 'free';
+        updateLiveStats();
+      }
+    }, 4500);
+
+    // Selected Room Quick Card
+    function inf() {
+      const r = R.find(x => x.c === S.room) || R[0];
+      const infoEl = $('#info');
+      if (selOn) {
+        infoEl.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <b style="font-family:'Sora',sans-serif;font-size:18px;color:#fff">${r.c}</b>
+            <span class="pill ${r.s}">${SN[r.s] || 'Trống'}</span>
+          </div>
+          <div style="font-weight:600;font-size:14px;color:#fff">${r.n}</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-top:2px">📍 ${r.loc} • 👥 ${r.cap} chỗ ngồi</div>
+          <div class="tags">
+            ${r.eq.map(e => `<span class="tag-item">✔ ${E[e] || e}</span>`).join('')}
+          </div>
+          <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:var(--emerald);margin:10px 0 12px">
+            ${fm(PX(r))}<span style="font-size:12px;font-weight:500;color:var(--text-muted)">/giờ</span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm btn-outline" onclick="v3('${r.c}')">🧊 Chi tiết 3D</button>
+            <button class="btn btn-sm" onclick="selectRoomForBooking('${r.c}')">📝 Đặt phòng này</button>
+          </div>
+        `;
+      } else {
+        infoEl.innerHTML = `
+          <b style="font-family:'Sora',sans-serif;font-size:15px;color:#fff;display:block">Khuôn viên Nexus 3D</b>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:4px">Bấm vào khối phòng trên bản đồ 3D để xem trang thiết bị, đơn giá và chọn đặt nhanh.</p>
+        `;
+      }
+    }
+
+    function pick(c, sc) {
+      S.room = c;
+      selOn = 1;
+      inf();
+      tl();
+      syncBookingFormRoom(c);
+      if (sc) $('#booking-form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // Filter Bar Setup
+    const FG = [
+      ['cap', 'Sức chứa', [['30+ chỗ', 30], ['60+ chỗ', 60]]],
+      ['eq', 'Thiết bị', [['PC cấu hình cao', 'pc'], ['Máy chiếu', 'pj'], ['Điều hoà', 'ac']]],
+      ['b', 'Tòa nhà', [['Tòa A', 'A'], ['Tòa B', 'B'], ['Tòa C', 'C']]]
+    ];
+    $('#fb').innerHTML = FG.map(g => `
+      <div class="filter-group">
+        <span class="filter-label">${g[1]}:</span>
+        ${g[2].map(o => `<button class="chip" data-g="${g[0]}" data-v="${o[1]}">${o[0]}</button>`).join('')}
+      </div>
+    `).join('');
+
+    $('#fb').onclick = e => {
+      const c = e.target.closest('.chip');
+      if (!c) return;
+      const g = c.dataset.g, v = g === 'cap' ? +c.dataset.v : c.dataset.v;
+      if (g === 'cap') {
+        const on = F.cap === v;
+        $$('[data-g=cap]').forEach(x => x.classList.remove('on'));
+        F.cap = on ? 0 : v;
+        if (!on) c.classList.add('on');
+      } else {
+        c.classList.toggle('on');
+        F[g] = c.classList.contains('on') ? [...F[g], v] : F[g].filter(x => x !== v);
+      }
+      tl();
+    };
+
+    // Timetable Rendering
+    let sel = null;
+    const tlE = $('#tl');
+    function tl() {
+      sel = null;
+      const isDay = S.v === 'd';
+      const rows = isDay ? R.filter(match).map(r => r.c) : DN.map((_, i) => String(i));
+
+      $('#dp').style.display = isDay ? '' : 'none';
+      $('#rs').style.display = isDay ? 'none' : '';
+      $('#dp').innerHTML = DN.map((n, i) => `<button data-d="${i}" class="${i === S.day ? 'on' : ''}">${n}</button>`).join('');
+      $('#rs').innerHTML = R.filter(match).map(r => `<option value="${r.c}" ${r.c === S.room ? 'selected' : ''}>${r.c} — ${r.n}</option>`).join('');
+
+      let h = '<div></div>' + [...Array(14)].map((_, i) => `<div class="col-hour">${7 + i}:00</div>`).join('');
+      rows.forEach(r => {
+        const room = isDay ? r : S.room;
+        const dy = isDay ? S.day : +r;
+        const rr = R.find(x => x.c === room);
+        h += `<div class="row-header ${isDay && r === S.room && selOn ? 'highlight' : ''}">
+          ${isDay ? r + `<span style="font-weight:500;font-size:12px;color:var(--text-dim);margin-left:6px">${rr.cap}c</span>` : DN[r]}
+        </div>`;
+        for (let t = 7; t < 21; t++) {
+          const b = ov(room, dy, t, t + 1)[0];
+          const isMy = b && D.u && (b.u === D.u.username || b.u === D.u.e);
+          const cls = b ? (isMy ? 'my-booked' : 'booked') : '';
+          h += `<i class="cell-slot ${cls}" data-r="${r}" data-h="${t}">
+            ${b && b.f === t ? `<span>${esc(b.n)}</span>` : ''}
+          </i>`;
+        }
+      });
+
+      tlE.innerHTML = rows.length ? `<div class="grid-table">${h}</div>` : '<p style="padding:30px;text-align:center;color:var(--text-muted)">Không có phòng phù hợp với bộ lọc hiện tại.</p>';
+    }
+
+    const rdr = r => S.v === 'd' ? [r, S.day] : [S.room, +r];
+    tlE.onclick = e => {
+      const c = e.target.closest('.cell-slot');
+      if (!c) return;
+      const r = c.dataset.r, h = +c.dataset.h, [room, d] = rdr(r);
+      if (!sel || sel.r !== r) {
+        if (ov(room, d, h, h + 1).length) {
+          warn(room, d, h, h + 1);
+          return;
+        }
+        sel = { r, a: h };
+        c.classList.add('preview-sel');
+        $('#th').textContent = '👉 Bấm tiếp vào giờ kết thúc để đặt phòng';
+        return;
+      }
+      const lo = Math.min(sel.a, h), hi = Math.max(sel.a, h) + 1;
+      sel = null;
+      $('#th').textContent = '💡 Bấm giờ bắt đầu, sau đó bấm giờ kết thúc';
+      if (ov(room, d, lo, hi).length) {
+        warn(room, d, lo, hi);
+      } else {
+        bkg(room, d, lo, hi);
+      }
+    };
+
+    tlE.onmouseover = e => {
+      const c = e.target.closest('.cell-slot');
+      if (!sel || !c || c.dataset.r !== sel.r) return;
+      const h = +c.dataset.h, lo = Math.min(sel.a, h), hi = Math.max(sel.a, h);
+      $$('.preview-sel').forEach(x => x.classList.remove('preview-sel'));
+      $$(`.cell-slot[data-r="${sel.r}"]`).forEach(x => {
+        const k = +x.dataset.h;
+        if (k >= lo && k <= hi) x.classList.add('preview-sel');
+      });
+    };
+
+    $('#dp').onclick = e => {
+      const b = e.target.closest('button');
+      if (b) { S.day = +b.dataset.d; tl(); }
+    };
+    $('#rs').onchange = e => { S.room = e.target.value; tl(); inf(); };
+    $('#sv').onclick = e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      S.v = b.dataset.v;
+      $$('#sv button').forEach(x => x.classList.toggle('on', x === b));
+      tl();
+    };
+
+    // Conflict Warning Dialog
+    function warn(room, d, f, t) {
+      const b = ov(room, d, f, t)[0], lo = Math.max(f, b.f), hi = Math.min(t, b.t), len = t - f, rr = R.find(x => x.c === room);
+      const alts = R.filter(x => x.c !== room && !ov(x.c, d, f, t).length)
+        .map(x => ({ x, score: x.eq.filter(e => rr.eq.includes(e)).length * 10 - Math.abs(x.cap - rr.cap) / 10 }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 2);
+
+      const sl = [];
+      for (let s = 7; s + len <= 21; s++) {
+        if (!ov(room, d, s, s + len).length) sl.push(s);
+      }
+      sl.sort((a, b) => Math.abs(a - f) - Math.abs(b - f));
+
+      $('#wb').innerHTML = `
+        <div style="display:flex;gap:18px;align-items:flex-start">
+          <div style="width:48px;height:48px;border-radius:50%;background:rgba(244,63,94,0.2);color:var(--rose);display:grid;place-items:center;font-size:24px;flex-shrink:0;border:1px solid rgba(244,63,94,0.4)">⚠️</div>
+          <div>
+            <h3 style="font-family:'Sora',sans-serif;font-size:22px;color:#fff">Phát hiện trùng lịch tại ${room}!</h3>
+            <p style="font-size:14px;color:var(--text-muted);margin-top:6px;line-height:1.5">
+              Khung giờ <b>${hh(f)} đến ${hh(t)} (${DN[d]})</b> trùng với: <b style="color:#fff">"${esc(b.n)}"</b> (${hh(b.f)} đến ${hh(b.t)}).<br>
+              Chồng lấn khoảng: <b style="color:var(--rose)">${hi - lo} giờ</b>.
+            </p>
+          </div>
+        </div>
+
+        <div style="margin:20px 0 16px">
+          <b style="font-family:'Sora',sans-serif;font-size:14px;color:#fff;display:block;margin-bottom:10px">💡 Gợi ý giải pháp thay thế thông minh:</b>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+            ${alts.map(a => `
+              <div class="glass glass-hover" style="padding:14px;border-radius:var(--radius-md)">
+                <b style="font-family:'Sora',sans-serif;color:#fff">${a.x.c} — ${a.x.n}</b>
+                <p style="font-size:12.5px;color:var(--text-muted);margin:4px 0 10px">${a.x.cap} chỗ • Trống ${hh(f)} - ${hh(t)}<br>Giá: ${fm(PX(a.x))}/h</p>
+                <button class="btn btn-sm" style="width:100%" onclick="$('#wm').classList.remove('on');bkg('${a.x.c}',${d},${f},${t})">Chuyển sang ${a.x.c}</button>
+              </div>
+            `).join('')}
+            ${sl.slice(0, 2).map(s => `
+              <div class="glass glass-hover" style="padding:14px;border-radius:var(--radius-md)">
+                <b style="font-family:'Sora',sans-serif;color:#fff">${room} (Giờ khác)</b>
+                <p style="font-size:12.5px;color:var(--text-muted);margin:4px 0 10px">Cùng phòng này • Trống ${hh(s)} - ${hh(s + len)}</p>
+                <button class="btn btn-sm" style="width:100%" onclick="$('#wm').classList.remove('on');bkg('${room}',${d},${s},${s + len})">Đặt ${hh(s)} - ${hh(s + len)}</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div style="text-align:right">
+          <button class="btn btn-sm btn-outline" onclick="$('#wm').classList.remove('on')">Đóng & Chọn lại</button>
+        </div>
+      `;
+      $('#wm').classList.add('on');
+    }
+
+    // Core Booking Handler
+    function bkg(room, d, f, t, purposeText, extra) {
+      if (!D.u) {
+        toast('⚠️ Vui lòng đăng nhập trước khi đặt phòng', 'warning');
+        openAuthModal();
+        return;
+      }
+      if (ov(room, d, f, t).length) {
+        warn(room, d, f, t);
+        return;
+      }
+
+      const r = R.find(x => x.c === room);
+      const purpose = purposeText || $('#bf-purpose').value.trim() || 'Đặt phòng qua hệ thống Nexus 3D';
+      const targetDate = $('#bf-date').value;
+      const attendees = (extra && extra.attendees) || (parseInt($('#bf-attendees') ? $('#bf-attendees').value : 30) || 1);
+      const isRecurring = extra ? !!extra.is_recurring : ($('#bf-recurring') ? $('#bf-recurring').checked : false);
+      const recurringWeeks = extra ? (extra.recurring_weeks || 1) : (isRecurring ? (parseInt($('#bf-weeks').value) || 1) : 1);
+
+      // Gửi yêu cầu lưu Database Django
+      fetch('/api/nexus/book/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          room: room,
+          day: d,
+          from: f,
+          to: t,
+          purpose: purpose,
+          date: targetDate,
+          attendees: attendees,
+          is_recurring: isRecurring,
+          recurring_weeks: recurringWeeks
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success === false) {
+          toast('⚠️ ' + data.message, 'warning');
+          return;
+        }
+        const bookingId = data.booking_id || (D.nid++);
+        const o = {
+          id: bookingId,
+          r: room,
+          d: d,
+          f: f,
+          t: t,
+          n: purpose + (recurringWeeks > 1 ? ` (${recurringWeeks} tuần)` : ''),
+          u: D.u.username || D.u.e,
+          tot: (t - f) * PX(r) * (recurringWeeks || 1),
+          st: 'pending'
+        };
+        B.push(o);
+        D.ub.push(o);
+        sv();
+        $('#wm').classList.remove('on');
+        S.day = d;
+        S.room = room;
+        tl();
+        inf();
+        toast('🎉 ' + (data.message || ('Đã ghi nhận đơn đặt phòng #' + bookingId)));
+        pay(bookingId);
+      })
+      .catch(err => {
+        console.error('Book API error:', err);
+        toast('⚠️ Lỗi kết nối máy chủ khi tạo đơn đặt', 'error');
+      });
+    }
+
+    // VietQR Generator & Payment Modal
+    const BKN = [
+      ['Vietcombank', '970436'],
+      ['MB Bank', '970422'],
+      ['Techcombank', '970407'],
+      ['BIDV', '970418'],
+      ['VietinBank', '970415'],
+      ['ACB', '970416']
+    ];
+
+    const crc = s => {
+      let c = 0xffff;
+      for (let i = 0; i < s.length; i++) {
+        c ^= s.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) c = c & 0x8000 ? ((c << 1) ^ 0x1021) & 0xffff : (c << 1) & 0xffff;
+      }
+      return c.toString(16).toUpperCase().padStart(4, '0');
+    };
+    const tlv = (i, v) => i + String(v.length).padStart(2, '0') + v;
+    function vq(a, n) {
+      const k = D.bank;
+      const p = '000201010212' + tlv('38', tlv('00', 'A000000727') + tlv('01', tlv('00', k.bin) + tlv('01', k.acc)) + tlv('02', 'QRIBFTTA')) + '5303704' + tlv('54', String(a)) + '5802VN' + tlv('62', tlv('08', n)) + '6304';
+      return p + crc(p);
+    }
+
+    function pay(id) {
+      const o = B.find(b => b.id === id);
+      if (!o) return;
+      const r = R.find(x => x.c === o.r) || R[0];
+      const nt = 'DP' + o.id;
+
+      mo(`
+        <div style="text-align:center">
+          <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;color:var(--cyan);text-transform:uppercase">Xác nhận thanh toán</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:22px;color:#fff;margin:4px 0">Đơn đặt phòng #${o.id}</h3>
+          <p style="font-size:13.5px;color:var(--text-muted)">${r.n} (${r.c}) • ${DN[o.d]} ${hh(o.f)} đến ${hh(o.t)}</p>
+
+          <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:32px;color:var(--emerald);margin:14px 0 16px">
+            ${fm(o.tot)}
+          </div>
+
+          <!-- QR Box -->
+          <div style="background:#fff;padding:16px;border-radius:var(--radius-lg);width:fit-content;margin:0 auto 16px;box-shadow:0 10px 30px rgba(0,0,0,0.5)">
+            <div id="qr-container"></div>
+          </div>
+
+          <div class="glass" style="padding:14px;border-radius:var(--radius-md);text-align:left;font-size:13px;line-height:1.7;margin-bottom:18px">
+            <div style="display:flex;justify-content:space-between">
+              <span style="color:var(--text-muted)">Ngân hàng:</span>
+              <b style="color:#fff">${(BKN.find(b => b[1] === D.bank.bin) || ['Vietcombank'])[0]}</b>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="color:var(--text-muted)">Số tài khoản:</span>
+              <span style="font-family:monospace;font-size:15px;color:var(--cyan);font-weight:700">
+                ${D.bank.acc}
+                <button class="btn btn-sm btn-outline" style="padding:2px 8px;font-size:11px;margin-left:6px" onclick="navigator.clipboard.writeText('${D.bank.acc}');toast('📋 Đã sao chép STK!')">Copy</button>
+              </span>
+            </div>
+            <div style="display:flex;justify-content:space-between">
+              <span style="color:var(--text-muted)">Chủ tài khoản:</span>
+              <b style="color:#fff">${esc(D.bank.name)}</b>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.08);padding-top:6px;margin-top:6px">
+              <span style="color:var(--text-muted)">Nội dung chuyển khoản:</span>
+              <b style="color:var(--amber);font-size:15px">
+                ${nt}
+                <button class="btn btn-sm btn-outline" style="padding:2px 8px;font-size:11px;margin-left:6px" onclick="navigator.clipboard.writeText('${nt}');toast('📋 Đã sao chép nội dung!')">Copy</button>
+              </b>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;color:var(--text-muted);margin-bottom:14px">
+            <span>Thời gian thanh toán còn lại:</span>
+            <b id="pay-timer" style="font-family:'Sora',sans-serif;color:var(--amber);font-size:16px">10:00</b>
+          </div>
+
+          <button class="btn" style="width:100%" onclick="confirmPaid(${o.id})">
+            ✅ Tôi đã chuyển khoản xong
+          </button>
+        </div>
+      `, 'min(500px, 100%)');
+
+      if (window.QRCode) {
+        new QRCode($('#qr-container'), {
+          text: vq(o.tot, nt),
+          width: 210,
+          height: 210,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+
+      let sec = 600;
+      clearInterval(W.tmr);
+      W.tmr = setInterval(() => {
+        sec--;
+        const timerEl = $('#pay-timer');
+        if (!timerEl || sec < 0) { clearInterval(W.tmr); return; }
+        timerEl.textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+      }, 1000);
+    }
+
+    function confirmPaid(id) {
+      const b = B.find(x => x.id === id);
+      if (b) b.st = 'awaiting';
+      sv();
+      clearInterval(W.tmr);
+      mo(`
+        <div style="text-align:center;padding:10px 0">
+          <div style="width:64px;height:64px;border-radius:50%;background:rgba(16,185,129,0.2);color:var(--emerald);display:grid;place-items:center;font-size:32px;margin:0 auto 16px;border:1px solid rgba(16,185,129,0.4)">✔</div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:22px;color:#fff">Đã gửi yêu cầu xác nhận!</h3>
+          <p style="font-size:14px;color:var(--text-muted);margin:8px 0 20px;line-height:1.6">
+            Hệ thống đã ghi nhận thanh toán cho đơn <b>#${id}</b>.<br>
+            Quản trị viên sẽ kiểm tra và phê duyệt phòng trong ít phút.
+          </p>
+          <div style="display:flex;gap:10px;justify-content:center">
+            <button class="btn btn-sm btn-outline" onclick="cmm()">Về trang chủ</button>
+            <button class="btn btn-sm" onclick="cmm();myBookingsModal()">Xem Lịch của tôi</button>
+          </div>
+        </div>
+      `, 'min(460px, 100%)');
+      tl();
+    }
+
+    // Modal "Lịch của tôi"
+    const SL = { pending: 'Chờ thanh toán', awaiting: 'Chờ duyệt', ok: 'Đã duyệt', cancelled: 'Đã huỷ', rejected: 'Bị từ chối' };
+    function myBookingsModal() {
+      if (!D.u) {
+        openAuthModal();
+        return;
+      }
+      const myId = D.u.username || D.u.e;
+      const list = B.filter(b => b.u === myId);
+
+      mo(`
+        <div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:22px;color:#fff;margin-bottom:4px">Lịch đặt phòng của tôi</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Tài khoản: <b style="color:var(--cyan)">${esc(D.u.name || myId)}</b></p>
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:13px">
+              <thead>
+                <tr style="border-bottom:1px solid var(--border-subtle);text-align:left;color:var(--text-muted)">
+                  <th style="padding:10px 8px">Mã</th>
+                  <th style="padding:10px 8px">Phòng</th>
+                  <th style="padding:10px 8px">Thời gian</th>
+                  <th style="padding:10px 8px">Số tiền</th>
+                  <th style="padding:10px 8px">Trạng thái</th>
+                  <th style="padding:10px 8px">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.length ? list.map(b => `
+                  <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
+                    <td style="padding:11px 8px"><b>#${b.id}</b></td>
+                    <td style="padding:11px 8px"><b>${b.r}</b><br><span style="font-size:11px;color:var(--text-dim)">${esc(b.n || '')}</span></td>
+                    <td style="padding:11px 8px">${DN[b.d]}<br>${hh(b.f)} → ${hh(b.t)}</td>
+                    <td style="padding:11px 8px;color:var(--emerald);font-weight:700">${fm(b.tot)}</td>
+                    <td style="padding:11px 8px"><span class="pill ${b.st === 'ok' ? 'free' : (b.st === 'pending' ? 'cf' : 'occ')}">${SL[b.st] || b.st}</span></td>
+                    <td style="padding:11px 8px">
+                      ${b.st === 'pending' ? `<button class="btn btn-sm" style="padding:4px 10px;font-size:11px" onclick="pay(${b.id})">Thanh toán</button>` : ''}
+                      ${b.st === 'pending' || b.st === 'awaiting' ? `<button class="btn btn-sm btn-outline" style="padding:4px 10px;font-size:11px;margin-left:4px" onclick="cancelMyBooking(${b.id})">Huỷ</button>` : ''}
+                    </td>
+                  </tr>
+                `).join('') : `
+                  <tr><td colspan="6" style="padding:30px;text-align:center;color:var(--text-muted)">Bạn chưa có đơn đặt phòng nào.</td></tr>
+                `}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `, 'min(680px, 100%)');
+    }
+
+    function cancelMyBooking(id) {
+      if (!confirm('Bạn có chắc muốn huỷ đơn đặt phòng #' + id + '?')) return;
+      fetch('/api/nexus/cancel/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ booking_id: id })
+      }).then(() => {
+        const b = B.find(x => x.id === id);
+        if (b) b.st = 'cancelled';
+        sv();
+        tl();
+        toast('Đã huỷ đơn #' + id);
+        myBookingsModal();
+      }).catch(() => {
+        const b = B.find(x => x.id === id);
+        if (b) b.st = 'cancelled';
+        sv();
+        tl();
+        myBookingsModal();
+      });
+    }
+
+    // Auth Modal (Login / Register synced with Django backend)
+    let isRegisterMode = false;
+    function openAuthModal() {
+      if (D.u) {
+        // Logout confirmation
+        if (confirm(`Đăng xuất khỏi tài khoản ${D.u.name || D.u.username}?`)) {
+          fetch('/api/nexus/logout/', { method: 'POST' }).finally(() => {
+            D.u = null;
+            sv();
+            renderUserAuth();
+            toast('Đã đăng xuất tài khoản.');
+          });
+        }
+        return;
+      }
+      isRegisterMode = false;
+      renderAuthForm();
+    }
+
+    function renderAuthForm() {
+      mo(`
+        <div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:22px;color:#fff;margin-bottom:4px">
+            ${isRegisterMode ? 'Đăng ký tài khoản' : 'Chào mừng trở lại'}
+          </h3>
+          <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:18px">
+            ${isRegisterMode ? 'Tạo tài khoản để đặt phòng học và phòng lab nhanh chóng' : 'Vui lòng đăng nhập để tiếp tục đặt phòng và quản lý lịch'}
+          </p>
+
+          <form id="auth-form" onsubmit="event.preventDefault();submitAuth();">
+            ${isRegisterMode ? `
+              <div class="form-group" style="margin-bottom:12px">
+                <label>Họ và tên</label>
+                <input class="form-control" id="auth-name" placeholder="Nguyễn Văn A" required />
+              </div>
+            ` : ''}
+
+            <div class="form-group" style="margin-bottom:12px">
+              <label>Tên tài khoản / Email</label>
+              <input class="form-control" id="auth-username" placeholder="Nhập tài khoản" required autocomplete="username" />
+            </div>
+
+            <div class="form-group" style="margin-bottom:12px">
+              <label>Mật khẩu</label>
+              <input class="form-control" id="auth-password" type="password" placeholder="Nhập mật khẩu" required autocomplete="current-password" />
+            </div>
+
+            ${isRegisterMode ? `
+              <div class="form-group" style="margin-bottom:16px">
+                <label>Vai trò</label>
+                <select class="form-control" id="auth-role">
+                  <option value="student">Sinh viên</option>
+                  <option value="teacher">Giáo viên / Giảng viên</option>
+                </select>
+              </div>
+            ` : ''}
+
+            <div id="auth-err-msg" style="color:var(--rose);font-size:13px;margin-bottom:12px"></div>
+
+            <button class="btn" style="width:100%" type="submit">
+              ${isRegisterMode ? 'Đăng ký ngay' : 'Đăng nhập'}
+            </button>
+
+            <div style="text-align:center;margin-top:16px">
+              <a style="font-size:13.5px;color:var(--cyan);cursor:pointer;text-decoration:none" onclick="isRegisterMode=!isRegisterMode;renderAuthForm()">
+                ${isRegisterMode ? 'Đã có tài khoản? Đăng nhập ngay' : 'Chưa có tài khoản? Đăng ký tại đây'}
+              </a>
+            </div>
+          </form>
+        </div>
+      `, 'min(440px, 100%)');
+    }
+
+    function submitAuth() {
+      const u = $('#auth-username').value.trim();
+      const p = $('#auth-password').value;
+      const errEl = $('#auth-err-msg');
+
+      if (!u || !p) {
+        errEl.textContent = 'Vui lòng điền đầy đủ tài khoản và mật khẩu.';
+        return;
+      }
+
+      errEl.textContent = 'Đang xử lý...';
+
+      if (isRegisterMode) {
+        const name = $('#auth-name').value.trim() || u;
+        const role = $('#auth-role').value;
+        fetch('/api/nexus/register/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u, password: p, name: name, role: role })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            D.u = data.user;
+            sv();
+            cmm();
+            renderUserAuth();
+            toast('🎉 Đăng ký thành công! Chào mừng ' + (D.u.name || D.u.username));
+          } else {
+            errEl.textContent = data.message || 'Đăng ký thất bại.';
+          }
+        })
+        .catch(() => { errEl.textContent = 'Lỗi kết nối máy chủ.'; });
+      } else {
+        fetch('/api/nexus/login/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: u, password: p })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            D.u = data.user;
+            sv();
+            cmm();
+            renderUserAuth();
+            toast('🎉 Đăng nhập thành công! Chào mừng ' + (D.u.name || D.u.username));
+          } else {
+            errEl.textContent = data.message || 'Sai tài khoản hoặc mật khẩu.';
+          }
+        })
+        .catch(() => { errEl.textContent = 'Lỗi kết nối máy chủ.'; });
+      }
+    }
+
+    function renderUserAuth() {
+      const container = $('#auth-actions');
+      const adminBtn = $('#nav-admin-btn');
+      if (D.u) {
+        const roleName = D.u.is_admin ? 'Quản trị viên' : (D.u.role === 'teacher' ? 'Giảng viên' : 'Sinh viên');
+        container.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="text-align:right">
+              <span style="font-size:13.5px;font-weight:700;color:#fff;display:block">${esc(D.u.name || D.u.username)}</span>
+              <span style="font-size:11px;color:var(--cyan);font-weight:600">${roleName}</span>
+            </div>
+            <button class="btn btn-sm btn-outline" onclick="openChangePasswordModal()" title="Đổi mật khẩu tài khoản" style="padding:6px 10px;font-size:12px">🔑 Đổi MK</button>
+            <button class="btn btn-sm btn-outline" onclick="openAuthModal()" title="Bấm để đăng xuất" style="padding:6px 12px">Đăng xuất</button>
+          </div>
+        `;
+        if (D.u.is_admin || D.u.role === 'admin') {
+          adminBtn.style.display = 'block';
+        } else {
+          adminBtn.style.display = 'none';
+        }
+      } else {
+        container.innerHTML = `<button class="btn btn-sm" onclick="openAuthModal()">Đăng nhập</button>`;
+        adminBtn.style.display = 'none';
+      }
+      tl();
+    }
+
+    function openChangePasswordModal() {
+      mo(`
+        <div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:20px;color:#fff;margin-bottom:6px">🔑 Đổi mật khẩu</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Cập nhật mật khẩu mới cho tài khoản <b style="color:var(--cyan)">${esc(D.u.name || D.u.username)}</b></p>
+          <form onsubmit="event.preventDefault();submitChangePassword();">
+            <div class="form-group" style="margin-bottom:12px">
+              <label>Mật khẩu hiện tại *</label>
+              <input class="form-control" id="cpw-old" type="password" required placeholder="Nhập mật khẩu đang dùng" />
+            </div>
+            <div class="form-group" style="margin-bottom:14px">
+              <label>Mật khẩu mới * (tối thiểu 6 ký tự)</label>
+              <input class="form-control" id="cpw-new" type="password" required placeholder="Nhập mật khẩu mới" />
+            </div>
+            <div id="cpw-err" style="color:var(--rose);font-size:13px;margin-bottom:12px"></div>
+            <div style="display:flex;gap:10px">
+              <button class="btn" type="submit" style="flex:1">💾 Lưu mật khẩu</button>
+              <button class="btn btn-outline" type="button" onclick="cmm()">Huỷ</button>
+            </div>
+          </form>
+        </div>
+      `, 'min(400px, 100%)');
+    }
+
+    function submitChangePassword() {
+      const oldP = $('#cpw-old').value;
+      const newP = $('#cpw-new').value;
+      const err = $('#cpw-err');
+      if (!oldP || !newP) { err.textContent = 'Vui lòng nhập đầy đủ mật khẩu'; return; }
+      err.textContent = 'Đang xử lý...';
+      fetch('/api/nexus/change-password/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ old_password: oldP, new_password: newP })
+      })
+      .then(r => r.json())
+      .then(d => {
+        if (d.success) {
+          cmm();
+          toast('✅ ' + d.message);
+        } else {
+          err.textContent = d.message || 'Đổi mật khẩu thất bại.';
+        }
+      })
+      .catch(() => { err.textContent = 'Lỗi kết nối máy chủ.'; });
+    }
+
+    // 3D Room Interior Inspection
+    function v3(c) {
+      const r = R.find(x => x.c === c);
+      mo(`
+        <div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:22px;color:#fff">${r.n} — Mô phỏng 3D nội thất</h3>
+          <p style="font-size:13px;color:var(--text-muted)">${r.loc} • Sức chứa ${r.cap} chỗ ngồi. Kéo chuột để xoay phòng, cuộn để zoom.</p>
+          <div id="iv" style="height:min(440px, 58vh);border-radius:var(--radius-lg);margin:14px 0;touch-action:none;background:radial-gradient(#14254d, #060a14)"></div>
+          <div class="tags" style="margin-bottom:14px">
+            ${r.eq.map(e => `<span class="tag-item">✔ ${E[e] || e}</span>`).join('')}
+          </div>
+          <button class="btn" style="width:100%" onclick="cmm();pick('${c}',1)">📝 Đặt phòng ${c} ngay</button>
+        </div>
+      `, 'min(840px, 100%)');
+
+      if (!window.THREE) return;
+      const el = $('#iv'), w = el.clientWidth, h = el.clientHeight;
+      const sc = new THREE.Scene();
+      const cam = new THREE.PerspectiveCamera(50, w / h, 0.1, 100);
+      const rd = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      rd.setSize(w, h);
+      rd.setPixelRatio(Math.min(devicePixelRatio, 2));
+      el.append(rd.domElement);
+
+      const rw = Math.min(6, Math.max(2, Math.round(r.cap / 10)));
+      const cl = Math.min(8, Math.max(3, Math.ceil(r.cap / rw / 1.5)));
+      const Dw = cl * 1.5 + 4, Zd = rw * 1.5 + 5;
+
+      const M = (col, x, y, z, px, py, pz, em) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(x, y, z), new THREE.MeshStandardMaterial({ color: col, roughness: 0.7, emissive: em || 0, emissiveIntensity: em ? 1 : 0 }));
+        m.position.set(px, py, pz);
+        sc.add(m);
+      };
+
+      // Room Architecture
+      M(0x16213d, Dw, 0.1, Zd, 0, -0.05, 0);
+      M(0x1d2b52, Dw, 4, 0.15, 0, 2, -Zd / 2);
+      M(0x182545, 0.15, 4, Zd, -Dw / 2, 2, 0);
+      for (let i = 0; i < 3; i++) M(0x6cc8ff, 0.06, 1.5, 1.7, -Dw / 2 + 0.2, 2.2, -Zd / 2 + 2.2 + i * (Zd - 4.4) / 2, 0x2b6bd6);
+
+      // Whiteboard & Projector Screen
+      M(0xffffff, Dw * 0.4, 1.3, 0.05, -Dw * 0.12, 2.2, -Zd / 2 + 0.15);
+      M(0x00F2FE, Dw * 0.4 + 0.2, 0.08, 0.08, -Dw * 0.12, 2.9, -Zd / 2 + 0.12, 0x00F2FE);
+      if (r.eq.includes('pj')) {
+        M(0xf5f5f5, 2.4, 1.5, 0.04, Dw * 0.27, 2.3, -Zd / 2 + 0.12);
+        M(0x222222, 0.5, 0.16, 0.4, 0, 3.5, -Zd / 6);
+      }
+      if (r.eq.includes('ac')) {
+        M(0xf2f2f2, 0.3, 0.4, 1.6, -Dw / 2 + 0.25, 3.4, Zd / 6, 0x1e3a66);
+      }
+
+      // Teacher Desk
+      M(0x8b5a2b, 2, 0.8, 0.8, -Dw * 0.12, 0.4, -Zd / 2 + 1.5);
+
+      // Student Desks & Chairs
+      for (let i = 0; i < rw; i++) {
+        for (let j = 0; j < cl; j++) {
+          const x = (j - (cl - 1) / 2) * 1.5, z = (i - (rw - 1) / 2) * 1.4 + 0.9;
+          M(0xc9a27a, 1.2, 0.05, 0.6, x, 0.75, z);
+          M(0x666666, 1.1, 0.7, 0.05, x, 0.37, z + 0.25);
+          M(0x00F2FE, 0.42, 0.06, 0.42, x, 0.45, z + 0.65);
+          M(0x00F2FE, 0.42, 0.4, 0.05, x, 0.74, z + 0.85);
+          if (r.eq.includes('pc')) {
+            M(0x0a1a2a, 0.5, 0.32, 0.03, x, 1.08, z - 0.14, 0x0a4a8a);
+          }
+        }
+      }
+
+      sc.add(new THREE.HemisphereLight(0xcfe0ff, 0x222233, 0.9));
+      const sn = new THREE.DirectionalLight(0xffffff, 0.6);
+      sn.position.set(-Dw, 7, 3);
+      sc.add(sn);
+
+      let th = 0.6, ph = 1, ds = Math.max(Dw, Zd) + 3, dr = 0, lx = 0, ly = 0, run = 1;
+      el.onpointerdown = e => { dr = 1; lx = e.clientX; ly = e.clientY; };
+      addEventListener('pointerup', () => (dr = 0));
+      el.onpointermove = e => {
+        if (!dr) return;
+        th -= (e.clientX - lx) * 0.01;
+        ph = Math.max(0.3, Math.min(1.5, ph - (e.clientY - ly) * 0.01));
+        lx = e.clientX; ly = e.clientY;
+      };
+      el.onwheel = e => {
+        e.preventDefault();
+        ds = Math.max(5, Math.min(30, ds + e.deltaY * 0.01));
+      };
+
+      (function anim() {
+        if (!run) return;
+        if (!dr) th += 0.003;
+        cam.position.set(ds * Math.sin(ph) * Math.sin(th), ds * Math.cos(ph) + 1, ds * Math.sin(ph) * Math.cos(th));
+        cam.lookAt(0, 1.2, 0);
+        rd.render(sc, cam);
+        requestAnimationFrame(anim);
+      })();
+      W.stop = () => { run = 0; rd.dispose(); W.stop = null; };
+    }
+
+    // Booking Form Calculations
+    function populateRoomSelect() {
+      const sel = $('#bf-room');
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = R.map(r => `<option value="${r.c}" ${r.c === cur ? 'selected' : ''}>${r.c} — ${r.n} (${r.cap} chỗ)</option>`).join('');
+    }
+
+    function syncBookingFormRoom(roomCode) {
+      populateRoomSelect();
+      const sel = $('#bf-room');
+      if (sel) sel.value = roomCode;
+      onBookingFormRoomChange();
+    }
+
+    function selectRoomForBooking(roomCode) {
+      syncBookingFormRoom(roomCode);
+      $('#booking-form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function onBookingFormRoomChange() {
+      calcEstimatePrice();
+    }
+
+    function calcEstimatePrice() {
+      const roomCode = $('#bf-room').value;
+      const r = R.find(x => x.c === roomCode) || R[0];
+      const from = parseInt($('#bf-from').value) || 8;
+      const to = parseInt($('#bf-to').value) || 10;
+      const duration = Math.max(0, to - from);
+      const rate = PX(r);
+      const isRecurring = $('#bf-recurring') && $('#bf-recurring').checked;
+      const weeks = isRecurring ? (parseInt($('#bf-weeks').value) || 1) : 1;
+      const total = duration * rate * weeks;
+
+      $('#est-duration').textContent = duration + ' giờ' + (weeks > 1 ? ` × ${weeks} tuần` : '');
+      $('#est-rate').textContent = fm(rate) + '/giờ';
+      $('#est-location').textContent = r.loc + (r.cap ? ` (${r.cap} chỗ)` : '');
+      $('#est-total').textContent = fm(total);
+    }
+
+    function resetBookingForm() {
+      const sel = $('#bf-room');
+      if (sel && sel.options.length) sel.selectedIndex = 0;
+      $('#bf-date').value = new Date().toISOString().split('T')[0];
+      $('#bf-from').value = '8';
+      $('#bf-to').value = '10';
+      if ($('#bf-attendees')) $('#bf-attendees').value = '30';
+      if ($('#bf-recurring')) $('#bf-recurring').checked = false;
+      if ($('#bf-weeks-box')) $('#bf-weeks-box').style.display = 'none';
+      $('#bf-purpose').value = '';
+      $('#bf-status-msg').textContent = '';
+      calcEstimatePrice();
+    }
+
+    function submitCustomBooking() {
+      const room = $('#bf-room').value;
+      const dayStr = $('#bf-date').value;
+      const from = parseInt($('#bf-from').value);
+      const to = parseInt($('#bf-to').value);
+      const purpose = $('#bf-purpose').value.trim();
+      const attendees = parseInt($('#bf-attendees') ? $('#bf-attendees').value : 30) || 1;
+      const isRecurring = $('#bf-recurring') ? $('#bf-recurring').checked : false;
+      const recurringWeeks = isRecurring ? (parseInt($('#bf-weeks').value) || 1) : 1;
+      const msg = $('#bf-status-msg');
+
+      if (!room) { msg.textContent = '⚠ Vui lòng chọn phòng.'; msg.style.color = 'var(--rose)'; return; }
+      if (!dayStr) { msg.textContent = '⚠ Vui lòng chọn ngày đặt.'; msg.style.color = 'var(--rose)'; return; }
+      if (isNaN(from) || isNaN(to) || from >= to) {
+        msg.textContent = '⚠ Giờ kết thúc phải lớn hơn giờ bắt đầu.';
+        msg.style.color = 'var(--rose)';
+        return;
+      }
+
+      const r = R.find(x => x.c === room);
+      if (r && attendees > r.cap) {
+        msg.textContent = `⚠ Số người (${attendees}) vượt quá sức chứa phòng ${r.c} (${r.cap} chỗ).`;
+        msg.style.color = 'var(--rose)';
+        return;
+      }
+
+      const date = new Date(dayStr + 'T00:00:00');
+      const dayIdx = (date.getDay() + 6) % 7;
+
+      if (!isRecurring && ov(room, dayIdx, from, to).length) {
+        msg.textContent = '⚠ Phòng đã có lịch trong khung giờ này. Đang mở gợi ý thay thế...';
+        msg.style.color = 'var(--amber)';
+        warn(room, dayIdx, from, to);
+        return;
+      }
+
+      if (!D.u) {
+        msg.textContent = '⚠ Bạn cần đăng nhập để đặt phòng.';
+        msg.style.color = 'var(--amber)';
+        openAuthModal();
+        return;
+      }
+
+      msg.textContent = '';
+      bkg(room, dayIdx, from, to, purpose, {
+        attendees: attendees,
+        is_recurring: isRecurring,
+        recurring_weeks: recurringWeeks
+      });
+    }
+
+    // Admin Dashboard
+    let adminTab = 'ov';
+    let adminFilter = { q: '', st: '' };
+
+    function adm(t) {
+      if (!D.u || (!D.u.is_admin && D.u.role !== 'admin')) {
+        toast('⚠️ Bạn cần quyền Quản trị viên để truy cập.', 'warning');
+        return;
+      }
+      adminTab = t || adminTab;
+      document.body.style.overflow = 'hidden';
+
+      const ub = B.filter(b => b.u !== 'seed');
+      const aw = ub.filter(b => b.st === 'awaiting');
+      const tabs = [
+        ['ov', '📊 Tổng quan'],
+        ['bk', '📅 Đơn đặt phòng' + (aw.length ? ` (${aw.length})` : '')],
+        ['rm', '🏫 Quản lý phòng'],
+        ['us', '👥 Người dùng'],
+        ['cf', '⚙️ Cài đặt']
+      ];
+
+      $('#adp').innerHTML = `
+        <aside class="side">
+          <div style="padding:10px 14px 18px;display:flex;align-items:center;gap:10px">
+            <span style="font-size:22px">⚙️</span>
+            <div>
+              <b style="font-family:'Sora',sans-serif;font-size:16px;color:#fff;display:block">Quản trị Nexus</b>
+              <span style="font-size:11px;color:var(--cyan)">Superuser Admin</span>
+            </div>
+          </div>
+          ${tabs.map(x => `<button class="tab ${x[0] === adminTab ? 'on' : ''}" onclick="adm('${x[0]}')">${x[1]}</button>`).join('')}
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px solid var(--border-subtle)">
+            <a href="/admin/" target="_blank" class="tab" style="text-decoration:none;color:var(--cyan)">🔗 Django Admin ↗</a>
+            <button class="tab" onclick="closeAdmin()">↩ Về trang chủ</button>
+            <button class="tab" onclick="logoutAdmin()">🚪 Đăng xuất</button>
+          </div>
+        </aside>
+        <div class="ct" id="act"></div>
+      `;
+      $('#adp').classList.remove('hid');
+
+      ({ ov: renderAdminOv, bk: renderAdminBk, rm: renderAdminRm, us: renderAdminUs, cf: renderAdminCf })[adminTab](ub, aw);
+    }
+
+    function closeAdmin() {
+      $('#adp').classList.add('hid');
+      document.body.style.overflow = '';
+    }
+
+    function logoutAdmin() {
+      fetch('/api/nexus/logout/', { method: 'POST' }).finally(() => {
+        D.u = null;
+        sv();
+        closeAdmin();
+        renderUserAuth();
+        toast('Đã đăng xuất tài khoản quản trị.');
+      });
+    }
+
+    function renderAdminOv(ub, aw) {
+      const ok = ub.filter(b => b.st === 'ok');
+      const rev = ok.reduce((a, b) => a + b.tot, 0);
+      const all = B.filter(b => b.st !== 'cancelled');
+      const oc = Math.round(all.reduce((a, b) => a + (b.t - b.f), 0) / (R.length * 98) * 100);
+      const rr = R.map(r => [r, ok.filter(b => b.r === r.c).reduce((a, b) => a + b.tot, 0)]);
+      const mx = Math.max(1, ...rr.map(x => x[1]));
+
+      $('#act').innerHTML = `
+        <h2 style="font-size:26px;color:#fff;margin-bottom:18px">📊 Tổng quan hệ thống</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px">
+          ${[
+            ['📦 Tổng đơn đặt', ub.length],
+            ['💰 Doanh thu xác nhận', fm(rev)],
+            ['⏳ Đơn chờ duyệt', aw.length],
+            ['📈 Tỷ lệ lấp đầy', oc + '%']
+          ].map(x => `
+            <div class="glass" style="padding:16px 20px">
+              <span style="font-size:12px;color:var(--text-muted);text-transform:uppercase;font-weight:600">${x[0]}</span>
+              <b style="display:block;font-family:'Sora',sans-serif;font-size:24px;color:#fff;margin-top:4px">${x[1]}</b>
+            </div>
+          `).join('')}
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
+          <div class="glass" style="padding:20px">
+            <h4 style="font-family:'Sora',sans-serif;font-size:16px;color:#fff;margin-bottom:12px">💵 Doanh thu theo phòng</h4>
+            ${rr.map(x => `
+              <div style="display:grid;grid-template-columns:50px 1fr auto;gap:12px;align-items:center;font-size:13px;margin:8px 0">
+                <span style="font-weight:700;color:#fff">${x[0].c}</span>
+                <div style="height:8px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden">
+                  <div style="height:100%;width:${(x[1] / mx) * 100}%;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:99px"></div>
+                </div>
+                <b style="color:var(--emerald)">${fm(x[1])}</b>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="glass" style="padding:20px">
+            <h4 style="font-family:'Sora',sans-serif;font-size:16px;color:#fff;margin-bottom:12px">🔔 Đơn cần duyệt ngay (${aw.length})</h4>
+            ${aw.length ? aw.map(b => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px">
+                <div>
+                  <b style="color:#fff">#${b.id} — ${b.r}</b> (${DN[b.d]} ${hh(b.f)}→${hh(b.t)})<br>
+                  <span style="color:var(--text-muted);font-size:12px">${esc(b.u)} • ${fm(b.tot)}</span>
+                </div>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-sm" onclick="approveBooking(${b.id})">Duyệt</button>
+                  <button class="btn btn-sm btn-outline" onclick="rejectBooking(${b.id})">Từ chối</button>
+                </div>
+              </div>
+            `).join('') : '<p style="padding:20px 0;color:var(--text-muted)">Không có đơn nào cần duyệt.</p>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminBk(ub) {
+      $('#act').innerHTML = `
+        <h2 style="font-size:26px;color:#fff;margin-bottom:16px">📅 Quản lý đơn đặt phòng</h2>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+          <input class="form-control" placeholder="🔍 Tìm theo mã đơn, phòng, người đặt..." value="${esc(adminFilter.q)}" oninput="adminFilter.q=this.value;renderAdminBkTable()" style="max-width:280px">
+          <select class="form-control" onchange="adminFilter.st=this.value;renderAdminBkTable()" style="max-width:180px">
+            <option value="">Tất cả trạng thái</option>
+            <option value="pending">Chờ thanh toán</option>
+            <option value="awaiting">Chờ duyệt</option>
+            <option value="ok">Đã duyệt</option>
+            <option value="cancelled">Đã huỷ</option>
+          </select>
+          <button class="btn btn-sm btn-outline" style="margin-left:auto" onclick="exportCsv()">📥 Xuất báo cáo CSV</button>
+        </div>
+        <div class="glass" style="overflow-x:auto;padding:16px" id="admin-bk-table-container"></div>
+      `;
+      renderAdminBkTable();
+    }
+
+    function renderAdminBkTable() {
+      const q = adminFilter.q.toLowerCase();
+      const list = B.filter(b => b.u !== 'seed' && (!adminFilter.st || b.st === adminFilter.st) && (String(b.id) + b.r + b.u + (b.n || '')).toLowerCase().includes(q));
+      $('#admin-bk-table-container').innerHTML = `
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border-subtle);text-align:left;color:var(--text-muted)">
+              <th style="padding:10px 8px">Mã</th>
+              <th style="padding:10px 8px">Phòng</th>
+              <th style="padding:10px 8px">Ngày / Giờ</th>
+              <th style="padding:10px 8px">Người đặt</th>
+              <th style="padding:10px 8px">Số tiền</th>
+              <th style="padding:10px 8px">Trạng thái</th>
+              <th style="padding:10px 8px">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.length ? list.map(b => `
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
+                <td style="padding:10px 8px"><b>#${b.id}</b></td>
+                <td style="padding:10px 8px"><b>${b.r}</b><br><span style="font-size:11px;color:var(--text-muted)">${esc(b.n || '')}</span></td>
+                <td style="padding:10px 8px">${DN[b.d]}<br>${hh(b.f)} → ${hh(b.t)}</td>
+                <td style="padding:10px 8px">${esc(b.u)}</td>
+                <td style="padding:10px 8px;color:var(--emerald);font-weight:700">${fm(b.tot)}</td>
+                <td style="padding:10px 8px"><span class="pill ${b.st === 'ok' ? 'free' : (b.st === 'pending' ? 'cf' : (b.st === 'awaiting' ? 'hold' : 'occ'))}">${SL[b.st] || b.st}</span></td>
+                <td style="padding:10px 8px">
+                  ${(b.st === 'awaiting' || b.st === 'pending') ? `<button class="btn btn-sm" style="padding:4px 10px;font-size:11px" onclick="approveBooking(${b.id})">✅ Duyệt</button>` : ''}
+                  ${(b.st !== 'cancelled' && b.st !== 'rejected') ? `<button class="btn btn-sm btn-outline" style="padding:4px 10px;font-size:11px;margin-left:4px" onclick="rejectBooking(${b.id})">❌ Từ chối</button>` : ''}
+                  ${(b.st !== 'cancelled') ? `<button class="btn btn-sm btn-outline" style="padding:4px 8px;font-size:11px;margin-left:4px;color:var(--text-muted)" onclick="cancelBookingAdmin(${b.id})">🗑️ Huỷ</button>` : ''}
+                </td>
+              </tr>
+            `).join('') : '<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--text-muted)">Không tìm thấy đơn nào phù hợp.</td></tr>'}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function approveBooking(id) {
+      fetch('/api/nexus/approve/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ booking_id: id })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          toast('✅ ' + (data.message || 'Đã duyệt đơn #' + id));
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => {
+        const b = B.find(x => x.id === id);
+        if (b) b.st = 'ok';
+        sv();
+        tl();
+        adm();
+        toast('✅ Đã duyệt đơn #' + id);
+      });
+    }
+
+    function rejectBooking(id) {
+      const templates = [
+        'Trùng lịch thi học kỳ hoặc sự kiện chung của nhà trường',
+        'Bảo trì kỹ thuật và nâng cấp trang thiết bị phòng đột xuất',
+        'Quy mô số người đăng ký vượt quá sức chứa tối đa',
+        'Phòng họp ưu tiên phục vụ phiên họp Hội đồng Khoa',
+        'Thông tin mục đích sử dụng chưa cụ thể / hợp lệ'
+      ];
+      mo(`
+        <div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:20px;color:#fff;margin-bottom:6px">❌ Từ chối đơn #${id}</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Chọn lý do mẫu hoặc tự nhập lý do để giải thích rõ ràng cho người đặt:</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
+            ${templates.map(t => `<button type="button" class="btn btn-sm btn-outline" style="font-size:11px;padding:4px 8px;border-radius:99px" onclick="$('#rej-reason-txt').value='${t}'">${t}</button>`).join('')}
+          </div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Nội dung lý do từ chối *</label>
+            <textarea id="rej-reason-txt" class="form-control" style="min-height:75px" placeholder="Nhập lý do chi tiết...">${templates[0]}</textarea>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button class="btn" type="button" style="flex:1" onclick="confirmRejectBooking(${id})">Xác nhận từ chối</button>
+            <button class="btn btn-outline" type="button" onclick="cmm()">Đóng</button>
+          </div>
+        </div>
+      `, 'min(480px, 100%)');
+    }
+
+    function confirmRejectBooking(id) {
+      const reason = $('#rej-reason-txt').value.trim();
+      if (!reason) { alert('Vui lòng nhập lý do từ chối'); return; }
+      cmm();
+      fetch('/api/nexus/reject/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ booking_id: id, reason: reason })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          toast('❌ ' + (data.message || 'Đã từ chối đơn #' + id));
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => {
+        const b = B.find(x => x.id === id);
+        if (b) b.st = 'rejected';
+        sv();
+        tl();
+        adm();
+      });
+    }
+
+    function cancelBookingAdmin(id) {
+      if (!confirm(`Bạn có chắc muốn huỷ đơn #${id}?`)) return;
+      fetch('/api/nexus/cancel/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ booking_id: id })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          toast('🗑️ ' + data.message);
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
+    function exportCsv() {
+      const headers = 'Mã,Phòng,Mục đích,Ngày,Giờ bắt đầu,Giờ kết thúc,Người đặt,Số tiền,Trạng thái\n';
+      const rows = B.filter(b => b.u !== 'seed').map(b =>
+        `"${b.id}","${b.r}","${(b.n || '').replace(/"/g, '""')}","${DN[b.d]}","${b.f}:00","${b.t}:00","${b.u}","${b.tot}","${SL[b.st] || b.st}"`
+      ).join('\n');
+      const blob = new Blob(['\uFEFF' + headers + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nexus_bookings_report_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      toast('📥 Đã xuất báo cáo CSV thành công!');
+    }
+
+    function updateRoomBackend(roomCode, payload) {
+      fetch('/api/nexus/admin/room/update/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ room_code: roomCode, ...payload })
+      })
+      .then(res => res.json())
+      .then(d => {
+        if (d.success) {
+          toast('💾 ' + d.message);
+        } else {
+          toast('⚠️ ' + (d.message || 'Lỗi cập nhật phòng'), 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
+    function renderAdminRm() {
+      $('#act').innerHTML = `
+        <h2 style="font-size:26px;color:#fff;margin-bottom:8px">🏫 Quản lý danh mục phòng</h2>
+        <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:18px">Các thông số phòng được cập nhật trực tiếp vào hệ thống 3D và cơ sở dữ liệu phòng học.</p>
+        <div class="glass" style="overflow-x:auto;padding:16px">
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border-subtle);text-align:left;color:var(--text-muted)">
+                <th style="padding:10px 8px">Mã phòng</th>
+                <th style="padding:10px 8px">Tên phòng</th>
+                <th style="padding:10px 8px">Sức chứa</th>
+                <th style="padding:10px 8px">Vị trí</th>
+                <th style="padding:10px 8px">Giá thuê / giờ</th>
+                <th style="padding:10px 8px">Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${R.map(r => `
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
+                  <td style="padding:10px 8px"><b style="color:var(--cyan)">${r.c}</b></td>
+                  <td style="padding:10px 8px"><span style="font-weight:600;color:#fff">${r.n}</span></td>
+                  <td style="padding:10px 8px">
+                    <input class="form-control" type="number" style="width:80px;padding:6px 10px" value="${r.cap}" onchange="r.cap=+this.value;sv();tl();calcEstimatePrice();updateRoomBackend('${r.c}', { capacity: +this.value })">
+                  </td>
+                  <td style="padding:10px 8px">
+                    <input class="form-control" style="width:160px;padding:6px 10px" value="${esc(r.loc)}" onchange="r.loc=this.value;sv();calcEstimatePrice();updateRoomBackend('${r.c}', { location: this.value })">
+                  </td>
+                  <td style="padding:10px 8px">
+                    <input class="form-control" type="number" style="width:110px;padding:6px 10px" value="${PX(r)}" onchange="D.pr[r.c]=+this.value;sv();calcEstimatePrice();toast('Đã lưu cấu hình giá')">
+                  </td>
+                  <td style="padding:10px 8px">
+                    <select class="form-control" style="width:130px;padding:6px 10px" onchange="r.s=this.value;r.lk=1;sv();updateLiveStats();updateRoomBackend('${r.c}', { is_active: (this.value !== 'maint') })">
+                      ${Object.keys(SN).map(k => `<option value="${k}" ${r.s === k ? 'selected' : ''}>${SN[k]}</option>`).join('')}
+                    </select>
+                    ${r.lk ? `<button class="btn btn-sm btn-outline" style="font-size:11px;padding:2px 8px;margin-top:4px" onclick="r.lk=0;sv();adm('rm');updateRoomBackend('${r.c}', { is_active: true });toast('Đã mở tự động')">Mở tự động</button>` : ''}
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    let adminUserFilter = '';
+
+    function renderAdminUs() {
+      const users = D.users || [];
+      const q = adminUserFilter.toLowerCase().trim();
+      const filtered = users.filter(u => !q || (u.username + ' ' + (u.name || '') + ' ' + (u.email || '')).toLowerCase().includes(q));
+
+      const adminCount = users.filter(u => u.role === 'admin' || u.is_superuser || u.is_staff).length;
+      const teacherCount = users.filter(u => u.role === 'teacher').length;
+      const studentCount = users.filter(u => u.role === 'student' && !u.is_staff && !u.is_superuser).length;
+
+      $('#act').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:12px">
+          <div>
+            <h2 style="font-size:26px;color:#fff;margin:0 0 4px">👥 Quản lý người dùng</h2>
+            <p style="font-size:13.5px;color:var(--text-muted);margin:0">Quản trị danh sách tài khoản, phân quyền Giảng viên / Sinh viên / Admin và theo dõi hoạt động.</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm" onclick="toggleNewUserForm()">➕ Thêm tài khoản</button>
+            <button class="btn btn-sm btn-outline" onclick="syncDjangoBackend();toast('🔄 Đang làm mới dữ liệu người dùng...')">🔄 Làm mới</button>
+            <a href="/admin/auth/user/" target="_blank" class="btn btn-sm btn-outline" style="text-decoration:none">Django Admin ↗</a>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px">
+          <div class="glass" style="padding:14px 18px">
+            <span style="font-size:11.5px;color:var(--text-muted);text-transform:uppercase;font-weight:600">Tổng tài khoản</span>
+            <b style="display:block;font-size:22px;color:#fff;margin-top:2px">${users.length}</b>
+          </div>
+          <div class="glass" style="padding:14px 18px">
+            <span style="font-size:11.5px;color:var(--text-muted);text-transform:uppercase;font-weight:600">Quản trị viên</span>
+            <b style="display:block;font-size:22px;color:var(--cyan);margin-top:2px">${adminCount}</b>
+          </div>
+          <div class="glass" style="padding:14px 18px">
+            <span style="font-size:11.5px;color:var(--text-muted);text-transform:uppercase;font-weight:600">Giảng viên</span>
+            <b style="display:block;font-size:22px;color:var(--blue);margin-top:2px">${teacherCount}</b>
+          </div>
+          <div class="glass" style="padding:14px 18px">
+            <span style="font-size:11.5px;color:var(--text-muted);text-transform:uppercase;font-weight:600">Sinh viên</span>
+            <b style="display:block;font-size:22px;color:var(--emerald);margin-top:2px">${studentCount}</b>
+          </div>
+        </div>
+
+        <!-- Collapsible Add User Card -->
+        <div id="admin-new-user-card" class="glass" style="display:none;padding:20px;margin-bottom:18px;border:1px solid rgba(0,240,255,0.3)">
+          <h4 style="font-family:'Sora',sans-serif;font-size:16px;color:#fff;margin-bottom:12px">✨ Tạo tài khoản người dùng mới</h4>
+          <form id="form-admin-create-user" onsubmit="submitNewUser(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+            <div class="form-group">
+              <label>Tên tài khoản (Username) *</label>
+              <input class="form-control" id="anu-username" required placeholder="vd: le_van_a">
+            </div>
+            <div class="form-group">
+              <label>Mật khẩu ban đầu *</label>
+              <input class="form-control" id="anu-password" type="password" required placeholder="Tối thiểu 6 ký tự">
+            </div>
+            <div class="form-group">
+              <label>Họ và tên</label>
+              <input class="form-control" id="anu-name" placeholder="vd: Lê Văn A">
+            </div>
+            <div class="form-group">
+              <label>Email</label>
+              <input class="form-control" id="anu-email" type="email" placeholder="a@university.edu.vn">
+            </div>
+            <div class="form-group">
+              <label>Vai trò hệ thống</label>
+              <select class="form-control" id="anu-role">
+                <option value="student">Sinh viên (Student)</option>
+                <option value="teacher">Giảng viên (Teacher)</option>
+                <option value="admin">Ban quản lý (Admin)</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;gap:8px">
+              <button class="btn" type="submit" style="height:42px;flex:1">💾 Xác nhận tạo</button>
+              <button class="btn btn-outline" type="button" onclick="toggleNewUserForm()" style="height:42px">Đóng</button>
+            </div>
+          </form>
+        </div>
+
+        <div style="margin-bottom:14px">
+          <input class="form-control" placeholder="🔍 Tìm theo tài khoản, tên, email..." value="${esc(adminUserFilter)}" oninput="adminUserFilter=this.value;renderAdminUsTable()" style="max-width:320px">
+        </div>
+
+        <div class="glass" style="overflow-x:auto;padding:16px" id="admin-user-table-wrap"></div>
+      `;
+      renderAdminUsTable();
+    }
+
+    function toggleNewUserForm() {
+      const card = $('#admin-new-user-card');
+      if (card) {
+        card.style.display = card.style.display === 'none' ? 'block' : 'none';
+      }
+    }
+
+    function submitNewUser(e) {
+      e.preventDefault();
+      const u = $('#anu-username').value.trim();
+      const p = $('#anu-password').value;
+      const n = $('#anu-name').value.trim();
+      const em = $('#anu-email').value.trim();
+      const r = $('#anu-role').value;
+
+      fetch('/api/nexus/admin/user/create/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: u, password: p, name: n, email: em, role: r })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          toast('✅ ' + data.message);
+          $('#form-admin-create-user').reset();
+          toggleNewUserForm();
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi máy chủ', 'error'));
+    }
+
+    function renderAdminUsTable() {
+      const users = D.users || [];
+      const q = adminUserFilter.toLowerCase().trim();
+      const list = users.filter(u => !q || (u.username + ' ' + (u.name || '') + ' ' + (u.email || '')).toLowerCase().includes(q));
+
+      const roleBadges = {
+        'admin': '<span class="pill occ" style="background:rgba(168,85,247,0.15);color:#c084fc;border:1px solid rgba(168,85,247,0.3)">👑 Quản trị viên</span>',
+        'teacher': '<span class="pill cf" style="background:rgba(0,240,255,0.15);color:var(--cyan);border:1px solid rgba(0,240,255,0.3)">🎓 Giảng viên</span>',
+        'student': '<span class="pill free">🎒 Sinh viên</span>'
+      };
+
+      const wrap = $('#admin-user-table-wrap');
+      if (!wrap) return;
+
+      wrap.innerHTML = `
+        <table style="width:100%;border-collapse:collapse;font-size:13px">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border-subtle);text-align:left;color:var(--text-muted)">
+              <th style="padding:10px 8px">ID & Tài khoản</th>
+              <th style="padding:10px 8px">Họ và tên</th>
+              <th style="padding:10px 8px">Email</th>
+              <th style="padding:10px 8px">Vai trò</th>
+              <th style="padding:10px 8px">Ngày tham gia</th>
+              <th style="padding:10px 8px">Đơn đặt / Chi tiêu</th>
+              <th style="padding:10px 8px">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.length ? list.map(u => `
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
+                <td style="padding:10px 8px"><b style="color:#fff">#${u.id}</b> <span style="color:var(--cyan);font-weight:600">${esc(u.username)}</span></td>
+                <td style="padding:10px 8px">${esc(u.name || '—')}</td>
+                <td style="padding:10px 8px;color:var(--text-muted)">${esc(u.email || '—')}</td>
+                <td style="padding:10px 8px">${roleBadges[u.role] || `<span class="pill">${u.role}</span>`}</td>
+                <td style="padding:10px 8px">${u.date_joined}</td>
+                <td style="padding:10px 8px">
+                  <b>${u.bookings_count}</b> đơn<br>
+                  <span style="font-size:11px;color:var(--emerald);font-weight:700">${fm(u.total_spent)}</span>
+                </td>
+                <td style="padding:10px 8px">
+                  ${!u.is_superuser ? `
+                    <button class="btn btn-sm btn-outline" style="padding:3px 8px;font-size:11px" onclick="toggleUserRole(${u.id})">🔄 Đổi quyền</button>
+                    ${(D.u && D.u.username !== u.username) ? `
+                      <button class="btn btn-sm btn-outline" style="padding:3px 8px;font-size:11px;margin-left:4px;color:#f87171;border-color:rgba(239,68,68,0.3)" onclick="deleteUserAccount(${u.id}, '${esc(u.username)}')">🗑️ Xoá</button>
+                    ` : ''}
+                  ` : '<span style="font-size:11px;color:var(--text-muted)">Toàn quyền</span>'}
+                </td>
+              </tr>
+            `).join('') : '<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--text-muted)">Chưa có dữ liệu người dùng nào phù hợp.</td></tr>'}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function toggleUserRole(userId) {
+      fetch('/api/nexus/admin/user/toggle-role/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: userId })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          toast('✅ ' + data.message);
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
+    function deleteUserAccount(userId, username) {
+      if (!confirm(`Bạn có chắc chắn muốn xoá tài khoản ${username} (#${userId})?\nHành động này không thể hoàn tác!`)) return;
+      fetch('/api/nexus/admin/user/delete/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: userId })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          toast('🗑️ ' + data.message);
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
+    function renderAdminCf() {
+      $('#act').innerHTML = `
+        <h2 style="font-size:26px;color:#fff;margin-bottom:16px">⚙️ Cài đặt hệ thống</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px">
+          <div class="glass" style="padding:22px">
+            <h4 style="font-family:'Sora',sans-serif;font-size:16px;color:#fff;margin-bottom:14px">🏦 Tài khoản ngân hàng nhận tiền</h4>
+            <div class="form-group" style="margin-bottom:10px">
+              <label>Ngân hàng</label>
+              <select class="form-control" id="cfg-bank">
+                ${BKN.map(b => `<option value="${b[1]}" ${b[1] === D.bank.bin ? 'selected' : ''}>${b[0]}</option>`).join('')}
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:10px">
+              <label>Số tài khoản</label>
+              <input class="form-control" id="cfg-acc" value="${esc(D.bank.acc)}">
+            </div>
+            <div class="form-group" style="margin-bottom:14px">
+              <label>Tên chủ tài khoản</label>
+              <input class="form-control" id="cfg-name" value="${esc(D.bank.name)}">
+            </div>
+            <button class="btn" style="width:100%" onclick="saveBankConfig()">💾 Lưu cấu hình</button>
+          </div>
+
+          <div class="glass" style="padding:22px">
+            <h4 style="font-family:'Sora',sans-serif;font-size:16px;color:#fff;margin-bottom:14px">📱 Thử nghiệm mã VietQR</h4>
+            <div id="cfg-test-qr" style="background:#fff;padding:12px;border-radius:var(--radius-md);width:fit-content;margin:0 auto 10px"></div>
+            <p style="font-size:12px;color:var(--text-muted);text-align:center">Quét bằng ứng dụng ngân hàng bất kỳ để kiểm tra tên và STK.</p>
+          </div>
+        </div>
+      `;
+      testQrPreview();
+    }
+
+    function testQrPreview() {
+      const el = $('#cfg-test-qr');
+      if (el && window.QRCode) {
+        el.innerHTML = '';
+        new QRCode(el, { text: vq(10000, 'TEST'), width: 170, height: 170, correctLevel: QRCode.CorrectLevel.M });
+      }
+    }
+
+    function saveBankConfig() {
+      D.bank.bin = $('#cfg-bank').value;
+      D.bank.acc = $('#cfg-acc').value.trim();
+      D.bank.name = $('#cfg-name').value.trim();
+      sv();
+      testQrPreview();
+      toast('✅ Đã lưu cấu hình ngân hàng thành công!');
+    }
+
+    // AI Assistant Chatbot
+    const cm = $('#cm');
+    const say = (t, isUser) => {
+      const d = document.createElement('div');
+      d.className = 'chat-bubble ' + (isUser ? 'user' : 'bot');
+      d.textContent = t;
+      cm.append(d);
+      cm.scrollTop = cm.scrollHeight;
+    };
+
+    function botReply(txt) {
+      const t = txt.toLowerCase();
+
+      // 1. Phân tích mô tả tự nhiên thông minh: số người, thiết bị, thứ trong tuần, buổi
+      const capMatch = t.match(/(\d+)\s*(?:người|chỗ|sv|học sinh|bạn|thành viên)/);
+      const reqCap = capMatch ? parseInt(capMatch[1]) : null;
+
+      const reqPj = /máy chiếu|projector/.test(t);
+      const reqPc = /pc|máy tính|lab/.test(t);
+      const reqAc = /điều h[oò]a|máy lạnh/.test(t);
+
+      let targetDayIdx = null;
+      let dayName = '';
+      if (/thứ 2|thứ hai/.test(t)) { targetDayIdx = 0; dayName = 'Thứ Hai'; }
+      else if (/thứ 3|thứ ba/.test(t)) { targetDayIdx = 1; dayName = 'Thứ Ba'; }
+      else if (/thứ 4|thứ tư/.test(t)) { targetDayIdx = 2; dayName = 'Thứ Tư'; }
+      else if (/thứ 5|thứ năm/.test(t)) { targetDayIdx = 3; dayName = 'Thứ Năm'; }
+      else if (/thứ 6|thứ sáu/.test(t)) { targetDayIdx = 4; dayName = 'Thứ Sáu'; }
+      else if (/thứ 7|thứ bảy/.test(t)) { targetDayIdx = 5; dayName = 'Thứ Bảy'; }
+      else if (/chủ nhật/.test(t)) { targetDayIdx = 6; dayName = 'Chủ Nhật'; }
+
+      let fromH = 8, toH = 10;
+      let sessionName = '';
+      if (/chiều|buổi chiều/.test(t)) {
+        fromH = 13; toH = 16; sessionName = 'buổi chiều (13:00 - 16:00)';
+      } else if (/sáng|buổi sáng/.test(t)) {
+        fromH = 8; toH = 11; sessionName = 'buổi sáng (08:00 - 11:00)';
+      } else if (/tối|buổi tối/.test(t)) {
+        fromH = 18; toH = 20; sessionName = 'buổi tối (18:00 - 20:00)';
+      }
+
+      // Xử lý yêu cầu thông minh dạng: "Lớp 40 người cần máy chiếu chiều thứ 4"
+      if (reqCap || (reqPj && targetDayIdx !== null) || (reqPc && targetDayIdx !== null)) {
+        let candidates = R.filter(x => x.s !== 'maint');
+        if (reqCap) candidates = candidates.filter(x => x.cap >= reqCap);
+        if (reqPj) candidates = candidates.filter(x => x.eq.includes('pj'));
+        if (reqPc) candidates = candidates.filter(x => x.eq.includes('pc'));
+        if (reqAc) candidates = candidates.filter(x => x.eq.includes('ac'));
+
+        if (targetDayIdx !== null) {
+          const availableCandidates = candidates.filter(x => ov(x.c, targetDayIdx, fromH, toH).length === 0);
+          if (availableCandidates.length) candidates = availableCandidates;
+        }
+
+        candidates.sort((a, b) => a.cap - b.cap);
+
+        if (candidates.length) {
+          const best = candidates[0];
+          pick(best.c, 1);
+          if (reqCap && $('#bf-attendees')) $('#bf-attendees').value = reqCap;
+          $('#bf-from').value = fromH;
+          $('#bf-to').value = toH;
+          if (targetDayIdx !== null) {
+            const now = new Date();
+            const curDay = (now.getDay() + 6) % 7;
+            const diff = (targetDayIdx - curDay + 7) % 7 || 7;
+            const d = new Date(now.getTime() + diff * 86400000);
+            $('#bf-date').value = d.toISOString().split('T')[0];
+          }
+          calcEstimatePrice();
+
+          let details = [];
+          if (reqCap) details.push(`quy mô ${reqCap} người`);
+          if (reqPj) details.push('có máy chiếu');
+          if (reqPc) details.push('có dàn PC');
+          if (dayName) details.push(`${sessionName ? sessionName + ' ' : ''}${dayName}`);
+
+          return `🎯 Phân tích AI thông minh:\nĐã tìm thấy phòng tối ưu: **${best.c} - ${best.n}** (sức chứa ${best.cap} chỗ, thiết bị: ${best.eq.map(e => ({pc:'PC', pj:'Máy chiếu', ac:'Điều hòa'})[e]||e).join(', ')}).\n\n✨ Mình đã tự động điền các thông số (${details.join(', ')}) vào Form đặt phòng và bảng lịch cho bạn rồi nhé!`;
+        } else {
+          return `Rất tiếc, hiện không có phòng nào đáp ứng đồng thời sức chứa ${reqCap || ''} người và các thiết bị bạn yêu cầu. Bạn có thể giảm bớt tiêu chí hoặc chọn khung giờ khác nhé!`;
+        }
+      }
+
+      const r = R.find(x => t.includes(x.c.toLowerCase()));
+      if (r) {
+        pick(r.c, 1);
+        return `Phòng ${r.c} (${r.n}) hiện ${SN[r.s].toLowerCase()}, sức chứa ${r.cap} chỗ, đơn giá ${fm(PX(r))}/h. Mình đã chọn phòng này vào Form đặt phòng và bảng lịch cho bạn rồi nhé!`;
+      }
+      if (/trống|rảnh|free|khả dụng/.test(t)) {
+        const freeRooms = R.filter(x => x.s === 'free').map(x => x.c);
+        return freeRooms.length ? `Hiện tại các phòng đang trống là: ${freeRooms.join(', ')}.` : 'Hiện tại tất cả các phòng đang có người sử dụng.';
+      }
+      if (/lab|pc|máy tính/.test(t)) {
+        const labs = R.filter(x => x.eq.includes('pc')).map(x => `${x.c} (${x.cap} chỗ)`);
+        return `Các phòng Lab có dàn PC cấu hình cao: ${labs.join(', ')}.`;
+      }
+      if (/giá|chi phí|tiền|thuê/.test(t)) {
+        return `Bảng giá thuê theo giờ: ` + R.map(x => `${x.c}: ${fm(PX(x))}`).join(' • ');
+      }
+      if (/máy chiếu/.test(t)) {
+        const pjs = R.filter(x => x.eq.includes('pj')).map(x => x.c);
+        return `Các phòng có trang bị máy chiếu: ${pjs.join(', ')}.`;
+      }
+      if (/trùng|xung đột/.test(t)) {
+        return `Hệ thống kiểm tra mọi khung giờ đã đặt trước khi lưu bằng Transaction Lock. Nếu phát hiện trùng lịch, hệ thống sẽ gợi ý ngay phòng khác tương đương hoặc khung giờ gần nhất!`;
+      }
+      return `Bạn có thể hỏi tôi bằng ngôn ngữ tự nhiên như: "Lớp 40 người cần máy chiếu chiều thứ 4", "Phòng trống", "Lab có PC", hoặc gõ mã phòng như "A101", "B201" để mở đặt ngay.`;
+    }
+
+    function askBot(text) {
+      if (!text.trim()) return;
+      say(text, true);
+      $('#ct').value = '';
+      setTimeout(() => say(botReply(text), false), 400);
+    }
+
+    ['Lớp 40 người có máy chiếu chiều T4', 'Phòng trống', 'Lab có PC', 'Bảng giá'].forEach(q => {
+      const b = document.createElement('button');
+      b.textContent = q;
+      b.onclick = () => askBot(q);
+      $('#cq').append(b);
+    });
+
+    $('#cs').onclick = () => askBot($('#ct').value);
+    $('#ct').onkeydown = e => e.key === 'Enter' && askBot(e.target.value);
+    $('#cb').onclick = () => $('#cp').classList.toggle('on');
+    say('Xin chào! Tôi là trợ lý ảo Nexus. Tôi có thể hỗ trợ tìm phòng trống, báo giá hoặc chọn phòng nhanh giúp bạn.', false);
+
+    // Workflow Diagram
+    (() => {
+      const N = [
+        [80, 140, 'Chọn phòng', 'Bản đồ hoặc lịch', '#00F2FE', 'Bạn chọn phòng trên bản đồ 3D hoặc trong bảng lịch.'],
+        [250, 140, 'Kiểm tra lịch trống', 'Quét thời gian thực', '#00F2FE', 'Mọi lịch đã đặt của phòng trong ngày được so khớp tự động.'],
+        [430, 140, 'Có trùng lịch?', 'Dò chồng lấn', '#f59e0b', 'Chỉ cần chồng lấn 1 giờ hệ thống sẽ kích hoạt bộ giải quyết xung đột.'],
+        [640, 55, 'Gợi ý thông minh', 'Phòng và giờ khác', '#f59e0b', 'Nếu trùng, hệ thống gợi ý phòng tương tự còn trống để đổi 1-click.'],
+        [640, 225, 'Thanh toán QR', 'VietQR ngân hàng', '#10b981', 'Không trùng, hệ thống sinh mã VietQR động để chuyển khoản nhanh.'],
+        [850, 140, 'Admin phê duyệt', 'Xác nhận & Đồng bộ', '#38bdf8', 'Quản trị viên xác nhận tiền về và đồng bộ lịch toàn trường.']
+      ];
+      const Pa = [
+        'M145 140H185',
+        'M315 140H365',
+        'M495 140C550 140 530 55 575 55',
+        'M495 140C550 140 530 225 575 225',
+        'M705 55C760 55 740 140 785 140',
+        'M705 225C760 225 740 140 785 140'
+      ];
+      $('#wfw').innerHTML = `
+        <svg viewBox="0 0 940 280" role="img" aria-label="Quy trình đặt phòng">
+          <defs>
+            <linearGradient id="lineGrad">
+              <stop offset="0" stop-color="#00F2FE" />
+              <stop offset="1" stop-color="#38bdf8" />
+            </linearGradient>
+          </defs>
+          ${Pa.map((d, i) => `<path class="pt" pathLength="1" d="${d}" style="transition-delay:${0.3 + i * 0.25}s" />`).join('')}
+          <text x="530" y="82" fill="#f59e0b" font-size="12" font-weight="700">Có trùng</text>
+          <text x="530" y="212" fill="#10b981" font-size="12" font-weight="700">Trống</text>
+          ${N.map((n, i) => `
+            <g class="nd" tabindex="0" data-i="${i}" style="transition-delay:${i * 0.15}s;color:${n[4]}">
+              <rect x="${n[0] - 65}" y="${n[1] - 30}" width="130" height="60" rx="14" stroke="${n[4]}" />
+              <text x="${n[0]}" y="${n[1] - 3}" text-anchor="middle">${n[2]}</text>
+              <text class="subtext" x="${n[0]}" y="${n[1] + 16}" text-anchor="middle">${n[3]}</text>
+            </g>
+          `).join('')}
+        </svg>
+      `;
+      const showNode = i => {
+        $$('.nd').forEach(x => x.classList.toggle('sel', x.dataset.i === String(i)));
+        $('#wd').innerHTML = `<b style="font-family:'Sora',sans-serif;color:${N[i][4]}">${N[i][2]}</b><span style="font-size:13.5px;color:var(--text-muted);margin-left:12px">${N[i][5]}</span>`;
+      };
+      showNode(0);
+      $$('.nd').forEach(g => {
+        g.onmouseenter = g.onclick = () => showNode(+g.dataset.i);
+      });
+      new IntersectionObserver((entries, obs) => {
+        entries.forEach(i => {
+          if (i.isIntersecting) {
+            i.target.classList.add('on');
+            obs.unobserve(i.target);
+          }
+        });
+      }, { threshold: 0.3 }).observe($('#wfw'));
+    })();
+
+    // Synchronize Real Data with Django Database
+    function syncDjangoBackend() {
+      fetch('/api/nexus/data/')
+        .then(res => res.json())
+        .then(data => {
+          if (data.rooms && data.rooms.length) {
+            data.rooms.forEach(dbR => {
+              const found = R.find(x => x.c === dbR.c);
+              if (found) {
+                found.n = dbR.n;
+                found.cap = dbR.cap;
+                found.loc = dbR.loc;
+                found.p = dbR.p;
+                if (dbR.s) found.s = dbR.s;
+              }
+            });
+            populateRoomSelect();
+            calcEstimatePrice();
+          }
+
+          if (data.bookings) {
+            B = data.bookings.map(b => ({
+              id: b.id,
+              r: b.r,
+              d: b.d,
+              f: b.f,
+              t: b.t,
+              n: b.n,
+              u: b.u,
+              tot: b.tot,
+              st: b.st
+            }));
+            tl();
+          }
+
+          if (data.user) {
+            D.u = data.user;
+            sv();
+          }
+
+          if (data.users) {
+            D.users = data.users;
+            const adp = $('#adp');
+            if (adp && !adp.classList.contains('hid')) {
+              if (adminTab === 'us') renderAdminUsTable();
+              if (adminTab === 'bk') renderAdminBkTable();
+            }
+          }
+
+          renderUserAuth();
+          updateLiveStats();
+        })
+        .catch(err => {
+          console.log('Sync backend:', err);
+          renderUserAuth();
+          updateLiveStats();
+        });
+    }
+
+    // Init Page
+    (function init() {
+      const today = new Date().toISOString().split('T')[0];
+      const dateInput = $('#bf-date');
+      if (dateInput) {
+        dateInput.value = today;
+        dateInput.min = today;
+      }
+      populateRoomSelect();
+      calcEstimatePrice();
+      syncDjangoBackend();
+    })();
+  </script>
+</body>
+</html>

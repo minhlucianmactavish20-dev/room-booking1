@@ -1,0 +1,454 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sơ đồ tương tác Lab 3D{% endblock %}
+{% block nav_lab %}active{% endblock %}
+
+{% block extra_css %}
+<!-- Three.js & OrbitControls qua CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+<style>
+    .lab-3d-wrapper {
+        position: relative;
+        width: 100%;
+        height: 680px;
+        background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    #canvas-container {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+    .lab-top-bar {
+        position: absolute;
+        top: 20px;
+        left: 20px;
+        right: 20px;
+        z-index: 10;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+    }
+    .lab-top-bar .title-box {
+        pointer-events: auto;
+        background: rgba(15, 23, 42, 0.75);
+        backdrop-filter: blur(8px);
+        padding: 10px 18px;
+        border-radius: 10px;
+        border: 1px solid rgba(255,255,255,0.1);
+        color: #fff;
+    }
+    .lab-top-bar .filter-box {
+        pointer-events: auto;
+        display: flex;
+        gap: 8px;
+    }
+    .filter-btn {
+        padding: 8px 14px;
+        background: rgba(30, 41, 59, 0.85);
+        color: #cbd5e1;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        backdrop-filter: blur(8px);
+    }
+    .filter-btn:hover, .filter-btn.active {
+        background: #0284c7;
+        color: #fff;
+        border-color: #38bdf8;
+        font-weight: 600;
+    }
+    .lab-legend {
+        position: absolute;
+        bottom: 20px;
+        left: 20px;
+        z-index: 10;
+        display: flex;
+        gap: 16px;
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(8px);
+        padding: 8px 16px;
+        border-radius: 20px;
+        border: 1px solid #334155;
+        font-size: 0.8rem;
+        color: #cbd5e1;
+    }
+    .legend-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 6px;
+    }
+    .lab-sidebar {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        bottom: 20px;
+        width: 350px;
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(16px);
+        border: 1px solid #334155;
+        border-radius: 16px;
+        z-index: 20;
+        color: #fff;
+        display: none;
+        flex-direction: column;
+        overflow-y: auto;
+        box-shadow: -5px 0 25px rgba(0,0,0,0.5);
+    }
+    .lab-sidebar.show {
+        display: flex;
+    }
+    .lab-sidebar .close-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: rgba(0,0,0,0.6);
+        border: none;
+        color: #fff;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+    }
+    .lab-sidebar img {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+    }
+    .lab-sidebar .content {
+        padding: 16px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2><i class="bi bi-box-seam text-primary"></i> Sơ đồ tương tác Lab 3D</h2>
+        <p class="text-muted mb-0">Xem trực quan không gian phòng thực tế từ Cơ sở dữ liệu và đặt phòng nhanh.</p>
+    </div>
+    <a href="{% url 'booking_create' %}" class="btn btn-gradient">
+        <i class="bi bi-plus-lg"></i> Tạo lượt đặt phòng
+    </a>
+</div>
+
+<div class="lab-3d-wrapper">
+    <!-- Top bar -->
+    <div class="lab-top-bar">
+        <div class="title-box">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-cpu"></i> SƠ ĐỒ THỜI GIAN THỰC (REAL-TIME DB)</h6>
+            <small class="text-muted">Nhấp vào một phòng để xem thông tin chi tiết</small>
+        </div>
+        <div class="filter-box">
+            <button class="filter-btn active" onclick="filterRooms('all', this)">Tất cả</button>
+            <button class="filter-btn" onclick="filterRooms('available', this)">🟢 Phòng trống</button>
+            <button class="filter-btn" onclick="filterRooms('booked', this)">🔴 Đang có lớp</button>
+        </div>
+    </div>
+
+    <!-- Canvas 3D -->
+    <div id="canvas-container"></div>
+
+    <!-- Legend -->
+    <div class="lab-legend">
+        <div><span class="legend-dot" style="background: #10b981;"></span> Sẵn sàng (Trống)</div>
+        <div><span class="legend-dot" style="background: #ef4444;"></span> Đang bận (Đã đặt)</div>
+    </div>
+
+    <!-- Sidebar chi tiết phòng -->
+    <div class="lab-sidebar" id="roomDetailSidebar">
+        <button class="close-btn" onclick="closeSidebar()">✕</button>
+        <img id="detailImg" src="" alt="Room image">
+        <div class="content">
+            <span id="detailBadge" class="badge bg-success mb-2">Phòng trống</span>
+            <h5 id="detailName" class="fw-bold mb-1">Tên phòng</h5>
+            <p id="detailCode" class="text-muted small mb-3">Mã phòng • Tầng</p>
+
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <div class="p-2 bg-dark rounded border border-secondary text-center">
+                        <small class="text-muted d-block">Sức chứa</small>
+                        <strong id="detailCapacity">0</strong> người
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-2 bg-dark rounded border border-secondary text-center">
+                        <small class="text-muted d-block">Loại phòng</small>
+                        <strong id="detailType">Lab</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <small class="text-muted d-block fw-semibold">Thiết bị trong phòng:</small>
+                <ul id="detailSpecs" class="small ps-3 mb-0 text-light mt-1"></ul>
+            </div>
+
+            <div class="d-grid gap-2 mt-4">
+                <a id="btnBookNow" href="#" class="btn btn-primary fw-bold">
+                    <i class="bi bi-calendar-check"></i> ĐẶT PHÒNG NÀY
+                </a>
+                <a id="btnCalendar" href="#" class="btn btn-outline-light btn-sm">
+                    <i class="bi bi-calendar3"></i> Xem lịch sử dụng
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Nhận dữ liệu thực tế từ Database thông qua Django Context
+    const LABS_DATA = {{ labs_data_json|safe }};
+
+    let scene, camera, renderer, controls;
+    let roomMeshes = [];
+    let raycaster, mouse;
+    let selectedMesh = null;
+    let currentFilter = 'all';
+
+    function init3D() {
+        const container = document.getElementById('canvas-container');
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+
+        // Scene
+        scene = new THREE.Scene();
+
+        // Camera
+        camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+        camera.position.set(0, 10, 14);
+
+        // Renderer
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        // OrbitControls
+        controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxPolarAngle = Math.PI / 2.1;
+        controls.minDistance = 5;
+        controls.maxDistance = 25;
+
+        // Ánh sáng
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
+        scene.add(ambientLight);
+
+        const pointLight = new THREE.PointLight(0x38bdf8, 1.2, 50);
+        pointLight.position.set(10, 15, 10);
+        scene.add(pointLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(-10, 15, -10);
+        scene.add(dirLight);
+
+        // Lưới nền (Grid)
+        const grid = new THREE.GridHelper(30, 30, 0x334155, 0x1e293b);
+        grid.position.y = -0.05;
+        scene.add(grid);
+
+        // Dựng các phòng dựa vào dữ liệu DB
+        buildRooms();
+
+        // Tương tác chuột
+        raycaster = new THREE.Raycaster();
+        mouse = new THREE.Vector2();
+
+        container.addEventListener('pointerdown', onPointerDown);
+        window.addEventListener('resize', onWindowResize);
+
+        animate();
+    }
+
+    function buildRooms() {
+        roomMeshes.forEach(mesh => scene.remove(mesh));
+        roomMeshes = [];
+
+        LABS_DATA.forEach(lab => {
+            const group = new THREE.Group();
+            group.position.set(lab.pos[0], lab.pos[1], lab.pos[2]);
+            group.userData = lab;
+
+            const isBooked = lab.status === 'booked';
+            const baseColor = isBooked ? 0xef4444 : 0x10b981;
+
+            // Khối phòng (Bục phòng 3D)
+            const roomGeo = new THREE.BoxGeometry(3.2, 0.4, 2.6);
+            const roomMat = new THREE.MeshStandardMaterial({
+                color: 0x1e293b,
+                metalness: 0.5,
+                roughness: 0.2
+            });
+            const roomMesh = new THREE.Mesh(roomGeo, roomMat);
+            group.add(roomMesh);
+
+            // Mặt sàn phát sáng
+            const floorGeo = new THREE.PlaneGeometry(3.0, 2.4);
+            const floorMat = new THREE.MeshBasicMaterial({
+                color: baseColor,
+                transparent: true,
+                opacity: 0.35,
+                side: THREE.DoubleSide
+            });
+            const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+            floorMesh.rotation.x = -Math.PI / 2;
+            floorMesh.position.y = 0.21;
+            group.add(floorMesh);
+
+            // Viền phát sáng neon
+            const edges = new THREE.EdgesGeometry(roomGeo);
+            const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: baseColor, linewidth: 2 }));
+            group.add(line);
+
+            // Bàn máy tính mini bên trong
+            createDesk(group, -0.7, 0.2, -0.5);
+            createDesk(group, 0.7, 0.2, -0.5);
+            createDesk(group, -0.7, 0.2, 0.4);
+            createDesk(group, 0.7, 0.2, 0.4);
+
+            scene.add(group);
+            roomMeshes.push(group);
+        });
+    }
+
+    function createDesk(parent, x, y, z) {
+        const deskGroup = new THREE.Group();
+        deskGroup.position.set(x, y, z);
+
+        // Bàn
+        const tableGeo = new THREE.BoxGeometry(0.7, 0.05, 0.4);
+        const tableMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+        const table = new THREE.Mesh(tableGeo, tableMat);
+        table.position.y = 0.15;
+        deskGroup.add(table);
+
+        // Màn hình
+        const screenGeo = new THREE.BoxGeometry(0.4, 0.25, 0.02);
+        const screenMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+        const screen = new THREE.Mesh(screenGeo, screenMat);
+        screen.position.set(0, 0.35, -0.1);
+        deskGroup.add(screen);
+
+        parent.add(deskGroup);
+    }
+
+    function onPointerDown(event) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, camera);
+        const intersects = raycaster.intersectObjects(scene.children, true);
+
+        if (intersects.length > 0) {
+            let hitGroup = intersects[0].object;
+            while (hitGroup.parent && hitGroup.parent !== scene) {
+                hitGroup = hitGroup.parent;
+            }
+
+            if (hitGroup && hitGroup.userData && hitGroup.userData.id) {
+                selectRoom(hitGroup);
+            }
+        }
+    }
+
+    function selectRoom(group) {
+        if (selectedMesh) {
+            selectedMesh.position.y = selectedMesh.userData.pos[1];
+        }
+
+        selectedMesh = group;
+        selectedMesh.position.y = selectedMesh.userData.pos[1] + 0.4; // Hiệu ứng nhô lên
+
+        showRoomDetails(group.userData);
+    }
+
+    function showRoomDetails(lab) {
+        const sidebar = document.getElementById('roomDetailSidebar');
+        document.getElementById('detailImg').src = lab.image;
+        document.getElementById('detailName').innerText = lab.name;
+        document.getElementById('detailCode').innerText = `${lab.code} • ${lab.floor}`;
+        document.getElementById('detailCapacity').innerText = lab.capacity;
+        document.getElementById('detailType').innerText = lab.room_type;
+
+        const badge = document.getElementById('detailBadge');
+        if (lab.status === 'available') {
+            badge.className = 'badge bg-success mb-2';
+            badge.innerText = '🟢 Sẵn sàng (Trống)';
+        } else {
+            badge.className = 'badge bg-danger mb-2';
+            badge.innerText = '🔴 Đang có lớp';
+        }
+
+        const specsList = document.getElementById('detailSpecs');
+        specsList.innerHTML = '';
+        lab.specs.forEach(s => {
+            const li = document.createElement('li');
+            li.innerText = s;
+            specsList.appendChild(li);
+        });
+
+        document.getElementById('btnBookNow').href = `{% url 'booking_create' %}?room=${lab.id}`;
+        document.getElementById('btnCalendar').href = `/rooms/${lab.id}/calendar/`;
+
+        sidebar.classList.add('show');
+    }
+
+    function closeSidebar() {
+        document.getElementById('roomDetailSidebar').classList.remove('show');
+        if (selectedMesh) {
+            selectedMesh.position.y = selectedMesh.userData.pos[1];
+            selectedMesh = null;
+        }
+    }
+
+    function filterRooms(status, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = status;
+
+        roomMeshes.forEach(group => {
+            if (status === 'all') {
+                group.visible = true;
+            } else {
+                group.visible = (group.userData.status === status);
+            }
+        });
+    }
+
+    function onWindowResize() {
+        const container = document.getElementById('canvas-container');
+        if (!container) return;
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height);
+    }
+
+    function animate() {
+        requestAnimationFrame(animate);
+        controls.update();
+        renderer.render(scene, camera);
+    }
+
+    document.addEventListener('DOMContentLoaded', init3D);
+</script>
+{% endblock %}

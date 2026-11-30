@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Mã QR check-in{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="page-header text-center">
+            <h2><i class="bi bi-qr-code"></i> Mã QR Check-in</h2>
+        </div>
+        <div class="card text-center">
+            <div class="card-body p-4">
+                <h5 class="card-title fw-bold text-primary">{{ booking.room.name }}</h5>
+                <p class="text-muted mb-1">{{ booking.purpose }}</p>
+                <p class="text-muted small">
+                    <i class="bi bi-clock"></i>
+                    {{ booking.start_time|date:"d/m/Y H:i" }} – {{ booking.end_time|date:"d/m/Y H:i" }}
+                </p>
+
+                <div class="my-4 d-inline-block p-3 bg-white rounded shadow-sm" style="max-width:260px">
+                    {{ svg|safe }}
+                </div>
+
+                <p class="text-muted small">Đưa mã này cho người duyệt quét khi đến phòng.</p>
+                <p class="text-muted" style="font-size:.7rem; word-break:break-all;">{{ url }}</p>
+
+                {% if booking.checked_in_at %}
+                <div class="alert alert-success py-2 mt-2">
+                    <i class="bi bi-check-circle-fill"></i> Đã check-in lúc {{ booking.checked_in_at|date:"d/m/Y H:i" }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white">
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-arrow-left"></i> Quay lại trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

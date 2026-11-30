@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Lịch {{ room.name }}{% endblock %}
+{% block nav_rooms %}active{% endblock %}
+{% block extra_css %}
+<style>
+    .calendar-table th, .calendar-table td { font-size: .85rem; text-align: center; vertical-align: middle; min-width: 110px; }
+    .calendar-table td { height: 60px; }
+    .calendar-table .slot-booked { background: #e8f5e9; }
+    .calendar-table .slot-pending { background: #fff8e1; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2><i class="bi bi-calendar3"></i> Lịch tuần: {{ room.name }}</h2>
+    <div>
+        <a href="?week={{ prev_week|date:'Y-m-d' }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-chevron-left"></i> Tuần trước
+        </a>
+        <a href="?week={{ this_week|date:'Y-m-d' }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-calendar-week"></i> Tuần này
+        </a>
+        <a href="?week={{ next_week|date:'Y-m-d' }}" class="btn btn-outline-secondary btn-sm">
+            Tuần sau <i class="bi bi-chevron-right"></i>
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-bordered calendar-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="bg-light">Giờ</th>
+                        {% for d in days %}
+                        <th>{{ d|date:"D d/m" }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in rows %}
+                    <tr>
+                        <th class="bg-light fw-normal">{{ row.label }}</th>
+                        {% for cell in row.cells %}
+                        <td class="{% if cell %}{% if cell.status == 'approved' %}slot-booked{% elif cell.status == 'pending' %}slot-pending{% endif %}{% endif %}">
+                            {% if cell %}
+                                <span class="badge {% if cell.status == 'approved' %}bg-success{% elif cell.status == 'pending' %}bg-warning text-dark{% else %}bg-secondary{% endif %} mb-1">
+                                    {{ cell.get_status_display }}
+                                </span><br>
+                                <small>{{ cell.user.first_name|default:cell.user.username }}</small><br>
+                                <small class="text-muted">{{ cell.start_time|time:"H:i" }}-{{ cell.end_time|time:"H:i" }}</small>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="mt-3 d-flex gap-2">
+    <a href="{% url 'booking_create' %}?room={{ room.pk }}" class="btn btn-gradient">
+        <i class="bi bi-calendar-plus"></i> Đặt phòng này
+    </a>
+    <a href="{% url 'room_list' %}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Danh sách phòng
+    </a>
+</div>
+{% endblock %}

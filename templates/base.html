@@ -1,0 +1,170 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Đặt phòng{% endblock %} | SmartRoom</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-shadow: 0 2px 15px rgba(0,0,0,.08);
+        }
+        body { min-height: 100vh; display: flex; flex-direction: column; background: #f0f2f5; }
+        .navbar { background: var(--primary-gradient) !important; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+        .navbar-brand { font-weight: 700; letter-spacing: .5px; }
+        .navbar .nav-link, .navbar .navbar-brand, .navbar .navbar-text { color: #fff !important; }
+        .navbar .nav-link:hover { color: #e0e0e0 !important; }
+        .navbar .nav-link.active { background: rgba(255,255,255,.15); border-radius: .5rem; }
+        .content-wrapper { flex: 1; padding-top: 2rem; padding-bottom: 3rem; }
+        .page-header { margin-bottom: 1.5rem; }
+        .page-header h2 { font-weight: 700; color: #333; }
+        .card { border: none; border-radius: .75rem; box-shadow: var(--card-shadow); }
+        .card-header { background: var(--primary-gradient); color: #fff; border-radius: .75rem .75rem 0 0 !important; font-weight: 600; }
+        .table { margin-bottom: 0; }
+        .table thead th { background: #f8f9fc; border-bottom: 2px solid #e3e6f0; font-weight: 600; color: #555; font-size: .85rem; text-transform: uppercase; letter-spacing: .5px; }
+        .table tbody tr:hover { background: #f1f3ff; }
+        .btn-gradient { background: var(--primary-gradient); color: #fff; border: none; }
+        .btn-gradient:hover { opacity: .9; color: #fff; }
+        .badge-status-pending { background: #ffc107; color: #333; }
+        .badge-status-approved { background: #28a745; }
+        .badge-status-rejected { background: #dc3545; }
+        .badge-status-cancelled { background: #6c757d; }
+        .footer { background: #2d3436; color: #b2bec3; padding: 1.5rem 0; margin-top: auto; font-size: .85rem; }
+        .footer a { color: #dfe6e9; }
+        .empty-state { text-align: center; padding: 3rem 1rem; color: #aaa; }
+        .empty-state i { font-size: 3rem; margin-bottom: 1rem; display: block; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}/{% endif %}">
+                <i class="bi bi-building"></i> SmartRoom
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                {% if user.is_authenticated %}
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% block nav_dashboard %}{% endblock %}" href="{% url 'dashboard' %}">
+                            <i class="bi bi-speedometer2"></i> Trang chủ
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% block nav_rooms %}{% endblock %}" href="{% url 'room_list' %}">
+                            <i class="bi bi-door-open"></i> Phòng
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% block nav_booking %}{% endblock %}" href="{% url 'booking_create' %}">
+                            <i class="bi bi-calendar-plus"></i> Đặt phòng
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% block nav_lab %}{% endblock %}" href="{% url 'lab_view' %}">
+                            <i class="bi bi-box-seam"></i> Lab 3D
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-info fw-bold" href="{% url 'nexus_view' %}">
+                            <i class="bi bi-compass"></i> Bản đồ Nexus 3D
+                        </a>
+                    </li>
+                    {% if user.profile.is_approver %}
+                    <li class="nav-item">
+                        <a class="nav-link {% block nav_approval %}{% endblock %}" href="{% url 'approval_list' %}">
+                            <i class="bi bi-check2-square"></i> Duyệt phòng
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% block nav_report %}{% endblock %}" href="{% url 'report' %}">
+                            <i class="bi bi-bar-chart"></i> Báo cáo
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% if user.profile.is_admin %}
+                    <li class="nav-item">
+                        <a class="nav-link text-warning fw-semibold" href="{% url 'admin:index' %}" target="_blank">
+                            <i class="bi bi-shield-lock-fill"></i> Trang Quản trị (Admin)
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle"></i> {{ user.first_name|default:user.username }}
+                            <span class="badge bg-light text-dark ms-1">
+                                {% if user.profile.role == "admin" or user.is_superuser %}Quản trị viên
+                                {% elif user.profile.role == "teacher" %}Giáo viên
+                                {% else %}Sinh viên{% endif %}
+                            </span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><span class="dropdown-item-text text-muted small">Tài khoản: {{ user.username }}</span></li>
+                            <li><hr class="dropdown-divider"></li>
+                            {% if user.profile.is_admin %}
+                            <li>
+                                <a class="dropdown-item text-primary" href="{% url 'admin:index' %}" target="_blank">
+                                    <i class="bi bi-shield-lock"></i> Trang quản trị Django
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            {% endif %}
+                            <li>
+                                <form method="post" action="{% url 'logout' %}">
+                                    {% csrf_token %}
+                                    <button class="dropdown-item text-danger" type="submit">
+                                        <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                </ul>
+                {% else %}
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'register' %}"><i class="bi bi-person-plus"></i> Đăng ký</a>
+                    </li>
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    <div class="container content-wrapper">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            <i class="bi bi-info-circle-fill me-1"></i> {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container text-center">
+            <span>&copy; 2026 SmartRoom – Hệ thống đặt phòng thông minh</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

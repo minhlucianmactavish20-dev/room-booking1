@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Báo cáo sử dụng phòng{% endblock %}
+{% block nav_report %}active{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2><i class="bi bi-bar-chart"></i> Báo cáo tỉ lệ sử dụng phòng</h2>
+</div>
+
+<!-- Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-auto">
+                <label class="form-label fw-semibold">Từ ngày</label>
+                <input type="date" class="form-control" name="from" value="{{ date_from|date:'Y-m-d' }}">
+            </div>
+            <div class="col-auto">
+                <label class="form-label fw-semibold">Đến ngày</label>
+                <input type="date" class="form-control" name="to" value="{{ date_to|date:'Y-m-d' }}">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-gradient">
+                    <i class="bi bi-search"></i> Xem báo cáo
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Summary -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Khoảng thời gian</div>
+                <h5 class="fw-bold mt-1">{{ num_days }} ngày</h5>
+                <small class="text-muted">{{ date_from|date:"d/m/Y" }} – {{ date_to|date:"d/m/Y" }}</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Khung giờ hoạt động</div>
+                <h5 class="fw-bold mt-1">{{ open_hour }}:00 – {{ close_hour }}:00</h5>
+                <small class="text-muted">{{ available_hours }} giờ/phòng</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="text-muted small">Tổng giờ đã đặt</div>
+                <h5 class="fw-bold text-primary mt-1">{{ total_hours }} giờ</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center border-primary">
+            <div class="card-body">
+                <div class="text-muted small">Tỉ lệ sử dụng chung</div>
+                <h4 class="fw-bold text-primary mt-1">{{ overall_rate }}%</h4>
+                <div class="progress mt-2" style="height:8px">
+                    <div class="progress-bar" role="progressbar" style="width:{{ overall_rate }}%; background: var(--primary-gradient)"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detail Table -->
+{% if rows %}
+<div class="card">
+    <div class="card-header">
+        <i class="bi bi-table me-2"></i> Chi tiết theo phòng
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Phòng</th>
+                        <th class="text-center">Tổng lượt</th>
+                        <th class="text-center">Đã duyệt</th>
+                        <th class="text-center">Chờ duyệt</th>
+                        <th class="text-center">Từ chối</th>
+                        <th class="text-center">Đã hủy</th>
+                        <th class="text-center">Check-in</th>
+                        <th class="text-center">Vắng mặt</th>
+                        <th class="text-center">Giờ đã đặt</th>
+                        <th style="min-width:140px">Tỉ lệ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in rows %}
+                    <tr>
+                        <td class="fw-semibold">{{ r.room.name }}</td>
+                        <td class="text-center">{{ r.total }}</td>
+                        <td class="text-center"><span class="badge bg-success">{{ r.approved }}</span></td>
+                        <td class="text-center"><span class="badge bg-warning text-dark">{{ r.pending }}</span></td>
+                        <td class="text-center"><span class="badge bg-danger">{{ r.rejected }}</span></td>
+                        <td class="text-center"><span class="badge bg-secondary">{{ r.cancelled }}</span></td>
+                        <td class="text-center">{{ r.checked_in }}</td>
+                        <td class="text-center">
+                            {% if r.no_show > 0 %}
+                            <span class="text-danger fw-bold">{{ r.no_show }}</span>
+                            {% else %}
+                            {{ r.no_show }}
+                            {% endif %}
+                        </td>
+                        <td class="text-center">{{ r.hours }} / {{ available_hours }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-fill" style="height:8px">
+                                    <div class="progress-bar {% if r.rate >= 70 %}bg-success{% elif r.rate >= 40 %}bg-warning{% else %}bg-danger{% endif %}"
+                                         role="progressbar" style="width:{{ r.rate }}%"></div>
+                                </div>
+                                <small class="fw-bold">{{ r.rate }}%</small>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer bg-light">
+        <small class="text-muted">
+            <i class="bi bi-info-circle"></i> Giờ đã đặt chỉ tính các lượt <strong>Đã duyệt</strong>. Vắng mặt là lượt đã duyệt, đã qua giờ kết thúc mà không check-in.
+        </small>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body empty-state">
+        <i class="bi bi-clipboard-x"></i>
+        <p>Chưa có phòng nào đang hoạt động.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
