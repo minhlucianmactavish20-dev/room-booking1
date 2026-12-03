@@ -14,8 +14,8 @@
         }
         body { min-height: 100vh; display: flex; flex-direction: column; background: #f0f2f5; }
         .navbar { background: var(--primary-gradient) !important; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
-        .navbar-brand { font-weight: 700; letter-spacing: .5px; }
-        .navbar .nav-link, .navbar .navbar-brand, .navbar .navbar-text { color: #fff !important; }
+        .navbar-brand { font-weight: 700; letter-spacing: .5px; white-space: nowrap; }
+        .navbar .nav-link, .navbar .navbar-brand, .navbar .navbar-text { color: #fff !important; white-space: nowrap; }
         .navbar .nav-link:hover { color: #e0e0e0 !important; }
         .navbar .nav-link.active { background: rgba(255,255,255,.15); border-radius: .5rem; }
         .content-wrapper { flex: 1; padding-top: 2rem; padding-bottom: 3rem; }
@@ -86,7 +86,7 @@
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container">
-            <a class="navbar-brand" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}/{% endif %}">
+            <a class="navbar-brand" href="{% if user.is_authenticated %}{% url 'role_home' %}{% else %}/{% endif %}">
                 <i class="bi bi-building"></i> SmartRoom
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
@@ -95,21 +95,25 @@
             <div class="collapse navbar-collapse" id="mainNav">
                 {% if user.is_authenticated %}
                 <ul class="navbar-nav me-auto">
+                    {% if not user.profile.is_admin %}
                     <li class="nav-item">
                         <a class="nav-link {% block nav_dashboard %}{% endblock %}" href="{% url 'dashboard' %}">
                             <i class="bi bi-speedometer2"></i> Trang chủ
                         </a>
                     </li>
+                    {% endif %}
                     <li class="nav-item">
                         <a class="nav-link {% block nav_rooms %}{% endblock %}" href="{% url 'room_list' %}">
                             <i class="bi bi-door-open"></i> Phòng
                         </a>
                     </li>
+                    {% if not user.profile.is_admin %}
                     <li class="nav-item">
                         <a class="nav-link {% block nav_booking %}{% endblock %}" href="{% url 'booking_create' %}">
                             <i class="bi bi-calendar-plus"></i> Đặt phòng
                         </a>
                     </li>
+                    {% endif %}
                     <li class="nav-item">
                         <a class="nav-link {% block nav_lab %}{% endblock %}" href="{% url 'lab_view' %}">
                             <i class="bi bi-box-seam"></i> Lab 3D
@@ -130,13 +134,18 @@
                     {% if user.profile.is_admin %}
                     <li class="nav-item">
                         <a class="nav-link text-warning fw-semibold" href="{% url 'nexus_view' %}?admin=1">
-                            <i class="bi bi-shield-lock-fill"></i> Quản trị Admin
+                            <i class="bi bi-shield-lock-fill"></i> Điều hành Admin
                         </a>
                     </li>
                     {% endif %}
                 </ul>
                 <ul class="navbar-nav align-items-lg-center gap-2">
                     <li class="nav-item me-lg-1">
+                        {% if user.profile.is_admin %}
+                        <a href="{% url 'nexus_view' %}" class="btn btn-sm btn-info fw-bold text-dark rounded-pill px-3" onclick="document.body.classList.add('switching-ui')">
+                            <i class="bi bi-boxes"></i> Về Mô phỏng 3D Admin
+                        </a>
+                        {% else %}
                         <div class="ui-mode-switcher" title="Chuyển đổi qua lại giữa Mô phỏng 3D và Cổng Đặt phòng">
                             <a href="{% url 'nexus_view' %}" class="ui-mode-btn nexus-mode" onclick="document.body.classList.add('switching-ui')">
                                 <i class="bi bi-boxes"></i> Mô phỏng 3D
@@ -145,6 +154,7 @@
                                 <i class="bi bi-calendar2-check"></i> Cổng Đặt phòng
                             </span>
                         </div>
+                        {% endif %}
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">

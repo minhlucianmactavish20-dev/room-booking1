@@ -151,6 +151,71 @@ class RoleRoutingAndAdminApiTests(TestCase):
         self.student.refresh_from_db()
         self.assertTrue(self.student.check_password("newpass123"))
 
+    def test_admin_cannot_self_book_and_redirects_to_nexus(self):
+        self.client.force_login(self.admin)
+        res_dash = self.client.get(reverse("dashboard"))
+        self.assertRedirects(res_dash, reverse("nexus_view"), fetch_redirect_response=False)
+
+        res_book = self.client.get(reverse("booking_create"))
+        self.assertRedirects(res_book, reverse("nexus_view"), fetch_redirect_response=False)
+
+        res_api_book = self.client.post(
+            reverse("api_nexus_book"),
+            data=json.dumps({"room": "B201", "from": 8, "to": 10}),
+            content_type="application/json",
+        )
+        self.assertEqual(res_api_book.status_code, 403)
+
+    def test_task5_ai_recommend_draft_and_weekly_summary(self):
+        start = timezone.now() + timedelta(hours=4)
+        end = start + timedelta(hours=2)
+        Booking.objects.create(
+            room=self.lab1, user=self.teacher, purpose="Lớp thực hành",
+            start_time=start, end_time=end, attendees=25, status=Booking.Status.APPROVED
+        )
+
+        # 1. AI Recommend rooms for Teacher (lab1 is booked at [start, end), so lab2 should rank available!)
+        self.client.force_login(self.teacher)
+        rec_res = self.client.post(
+            reverse("api_ai_recommend_rooms"),
+            data=json.dumps({
+                "query": "Lớp 30 sinh viên cần Lab máy tính và máy chiếu",
+                "start_time": timezone.localtime(start).strftime("%Y-%m-%dT%H:%M"),
+                "end_time": timezone.localtime(end).strftime("%Y-%m-%dT%H:%M"),
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(rec_res.status_code, 200)
+        recs = rec_res.json()["recommendations"]
+        self.assertTrue(len(recs) >= 2)
+        self.assertEqual(recs[0]["id"], self.lab2.id)
+        self.assertTrue(recs[0]["is_available"])
+
+        # 2. AI Draft approval/rejection feedback
+        pending_conflict = Booking.objects.create(
+            room=self.lab1, user=self.student, purpose="Ôn thi",
+            start_time=start, end_time=end, attendees=15, status=Booking.Status.PENDING
+        )
+        pending_ok = Booking.objects.create(
+            room=self.lab2, user=self.teacher, purpose="Seminar đồ họa",
+            start_time=start, end_time=end, attendees=20, status=Booking.Status.PENDING
+        )
+
+        self.client.force_login(self.admin)
+        draft_rej = self.client.get(reverse("api_ai_draft_feedback", args=[pending_conflict.id])).json()
+        self.assertEqual(draft_rej["recommended_action"], "reject")
+        self.assertIn("Trùng lịch", draft_rej["reject_draft"])
+
+        draft_ok = self.client.get(reverse("api_ai_draft_feedback", args=[pending_ok.id])).json()
+        self.assertEqual(draft_ok["recommended_action"], "approve")
+        self.assertIn("Đã duyệt", draft_ok["approve_draft"])
+
+        # 3. AI Weekly Summary
+        ws_res = self.client.get(reverse("api_ai_weekly_summary")).json()
+        self.assertTrue(ws_res["success"])
+        self.assertGreaterEqual(ws_res["summary"]["total"], 3)
+        self.assertTrue(len(ws_res["summary"]["highlights"]) >= 1)
+
     def test_non_admin_cannot_call_admin_apis(self):
         self.client.force_login(self.student)
         res = self.client.post(

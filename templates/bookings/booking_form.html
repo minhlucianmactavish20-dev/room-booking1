@@ -2,8 +2,40 @@
 {% block title %}Đặt phòng{% endblock %}
 {% block nav_booking %}active{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-8 col-lg-6">
+<div class="row justify-content-center g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100" style="background: linear-gradient(160deg, #0f172a 0%, #1e293b 100%); color: #fff;">
+            <div class="card-body p-4 d-flex flex-column">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="badge bg-info text-dark fw-bold">Task 5 • AI Assistant</span>
+                    <h5 class="fw-bold mb-0"><i class="bi bi-stars text-info"></i> AI Gợi ý phòng phù hợp</h5>
+                </div>
+                <p class="text-white-50 small mb-3">
+                    Nhập nhu cầu tự nhiên (số lượng người, thiết bị cần dùng, loại phòng). AI sẽ chấm điểm và kiểm tra trùng lịch thực tế để đề xuất phòng tối ưu nhất.
+                </p>
+                <div class="mb-2">
+                    <label class="form-label small text-white-50 fw-semibold">Mô tả yêu cầu của bạn</label>
+                    <textarea id="ai-query-input" class="form-control bg-dark text-white border-secondary" rows="2"
+                              placeholder="Ví dụ: Lớp 30 sinh viên cần Lab máy tính và máy chiếu"></textarea>
+                </div>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                    <button type="button" class="btn btn-outline-info btn-sm py-0 px-2" onclick="quickAiQuery('Lớp 30 sinh viên cần Lab PC và máy chiếu')">30 người + Lab PC</button>
+                    <button type="button" class="btn btn-outline-info btn-sm py-0 px-2" onclick="quickAiQuery('Hội thảo 60 người có máy chiếu điều hòa')">60 người + Máy chiếu</button>
+                    <button type="button" class="btn btn-outline-info btn-sm py-0 px-2" onclick="quickAiQuery('Phòng họp studio 15 người')">Họp 15 người</button>
+                </div>
+                <button type="button" class="btn btn-info fw-bold text-dark w-100 mb-3" onclick="runAiRoomRecommend()">
+                    <i class="bi bi-robot"></i> Phân tích & Gợi ý phòng ngay
+                </button>
+                <div id="ai-recommend-results" class="flex-grow-1 small">
+                    <div class="text-white-50 text-center py-4 border border-secondary border-opacity-50 rounded-3">
+                        <i class="bi bi-lightbulb fs-3 d-block mb-1 text-info"></i>
+                        Bấm nút trên để nhận gợi ý phòng phù hợp theo sức chứa, thiết bị & khung giờ bạn chọn.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
         <div class="page-header">
             <h2><i class="bi bi-calendar-plus"></i> Đặt phòng</h2>
         </div>
@@ -76,4 +108,81 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function quickAiQuery(txt) {
+    document.getElementById('ai-query-input').value = txt;
+    runAiRoomRecommend();
+}
+
+function runAiRoomRecommend() {
+    const query = document.getElementById('ai-query-input').value.trim();
+    const attendeesEl = document.getElementById('id_attendees');
+    const startEl = document.getElementById('id_start_time');
+    const endEl = document.getElementById('id_end_time');
+    const resBox = document.getElementById('ai-recommend-results');
+
+    resBox.innerHTML = '<div class="text-center py-4 text-info"><div class="spinner-border spinner-border-sm me-2"></div>AI đang phân tích sức chứa, thiết bị và lịch trống...</div>';
+
+    fetch("{% url 'api_ai_recommend_rooms' %}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            query: query,
+            attendees: attendeesEl && attendeesEl.value ? attendeesEl.value : null,
+            start_time: startEl ? startEl.value : "",
+            end_time: endEl ? endEl.value : ""
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (!data.success || !data.recommendations || !data.recommendations.length) {
+            resBox.innerHTML = '<div class="alert alert-warning mb-0">Không tìm thấy phòng phù hợp với tiêu chí hiện tại.</div>';
+            return;
+        }
+        const parsed = data.parsed || {};
+        resBox.innerHTML = `
+            <div class="mb-2 text-info small">
+                <i class="bi bi-cpu"></i> Đã hiểu: <b>${parsed.attendees || 1}+ chỗ</b>${parsed.equipment && parsed.equipment.length ? ' • <b>' + parsed.equipment.join(', ') + '</b>' : ''}
+            </div>
+            <div class="d-flex flex-column gap-2">
+                ${data.recommendations.map((rm, idx) => `
+                    <div class="p-2 rounded-3 border ${rm.is_available ? 'border-info border-opacity-50 bg-white bg-opacity-10' : 'border-danger border-opacity-50 bg-danger bg-opacity-10'}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge ${idx === 0 && rm.is_available ? 'bg-success' : 'bg-secondary'} me-1">${rm.score}% phù hợp</span>
+                                <strong class="text-white">${rm.name}</strong>
+                            </div>
+                            <button type="button" class="btn btn-sm ${rm.is_available ? 'btn-info text-dark fw-bold' : 'btn-outline-warning'} py-0 px-2"
+                                    onclick="applyAiRoom(${rm.id}, ${parsed.attendees || rm.capacity}, '${query.replace(/'/g, "\\'")}')">
+                                ${rm.is_available ? 'Chọn phòng này' : 'Chọn (Cần đổi giờ)'}
+                            </button>
+                        </div>
+                        <div class="text-white-50 mt-1" style="font-size: 0.78rem;">
+                            👥 ${rm.capacity} chỗ • 📍 ${rm.location} • ${rm.equipment}
+                        </div>
+                        <div class="mt-1" style="font-size: 0.76rem; color: ${rm.is_available ? '#6ee7b7' : '#fda4af'};">
+                            ${rm.is_available ? '✅ ' + (rm.reasons || []).join(' • ') : '⚠️ ' + (rm.warnings || []).join(' • ')}
+                        </div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    })
+    .catch(() => {
+        resBox.innerHTML = '<div class="alert alert-danger mb-0">Lỗi kết nối dịch vụ AI.</div>';
+    });
+}
+
+function applyAiRoom(roomId, attendees, query) {
+    const roomSelect = document.getElementById('id_room');
+    const attendeesEl = document.getElementById('id_attendees');
+    const purposeEl = document.getElementById('id_purpose');
+    if (roomSelect) roomSelect.value = String(roomId);
+    if (attendeesEl && attendees) attendeesEl.value = attendees;
+    if (purposeEl && !purposeEl.value.trim() && query) purposeEl.value = query;
+}
+</script>
 {% endblock %}

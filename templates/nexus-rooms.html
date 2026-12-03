@@ -137,6 +137,8 @@
       text-decoration: none;
       margin-right: auto;
       letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .brand-logo-icon {
       width: 34px; height: 34px;
@@ -150,15 +152,16 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 22px;
+      gap: 16px;
     }
     .nav-links a {
       color: var(--text-muted);
       text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
+      font-size: 13.5px;
+      font-weight: 600;
       transition: color .2s;
       cursor: pointer;
+      white-space: nowrap;
     }
     .nav-links a:hover { color: var(--text-main); }
     .nav-badge-pill {
@@ -172,6 +175,7 @@
       background: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(16, 185, 129, 0.28);
       color: var(--emerald);
+      white-space: nowrap;
     }
     .nav-badge-dot {
       width: 7px; height: 7px;
@@ -1078,14 +1082,17 @@
     </a>
     <div class="nav-links">
       <a href="#map">Mô phỏng 3D</a>
-      <a href="#booking-form">Đặt phòng</a>
-      <a href="#book">Lịch trống</a>
+      <a href="#booking-form" id="nav-book-link">Đặt phòng</a>
+      <a href="#book" id="nav-schedule-link">Lịch trống</a>
       <a href="#flow">Quy trình</a>
-      <a onclick="myBookingsModal()">Lịch của tôi</a>
-      <a id="nav-admin-btn" style="display:none;color:var(--cyan);font-weight:700;padding:6px 12px;border-radius:99px;background:rgba(0,242,254,0.12);border:1px solid rgba(0,242,254,0.3)" onclick="adm()">🛡️ Điều hành Admin <span id="nav-admin-badge" style="display:none;background:var(--amber);color:#030a16;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:4px">0</span></a>
+      <a onclick="myBookingsModal()" id="nav-mybookings-link">Lịch của tôi</a>
+      <a id="nav-admin-btn" style="display:none;align-items:center;gap:6px;color:var(--cyan);font-weight:700;padding:6px 12px;border-radius:99px;background:rgba(0,242,254,0.12);border:1px solid rgba(0,242,254,0.3)" onclick="adm()">
+        <span>🛡️ Điều hành Admin</span>
+        <span id="nav-admin-badge" style="display:none;background:var(--amber);color:#030a16;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:800">0</span>
+      </a>
     </div>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end">
-      <div class="ui-mode-switcher" title="Chuyển đổi qua lại giữa Mô phỏng 3D và Cổng Đặt phòng (GV/SV)">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:nowrap;justify-content:flex-end">
+      <div id="ui-switcher-wrap" class="ui-mode-switcher" title="Chuyển đổi qua lại giữa Mô phỏng 3D và Cổng Đặt phòng (GV/SV)">
         <span class="ui-mode-btn active-mode">🧊 Mô phỏng 3D</span>
         <a href="/dashboard/" class="ui-mode-btn" onclick="document.body.classList.add('switching-ui')">📋 Cổng Đặt phòng</a>
       </div>
@@ -1176,6 +1183,19 @@
       </div>
 
       <div class="glass bform-panel">
+        <!-- Task 5: AI Gợi ý phòng theo sức chứa & thiết bị -->
+        <div style="padding:14px 16px;border-radius:14px;background:rgba(0,242,254,0.06);border:1px solid rgba(0,242,254,0.22);margin-bottom:20px">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+            <span style="font-family:'Sora',sans-serif;font-weight:700;font-size:14px;color:var(--cyan)">✨ AI Gợi ý phòng phù hợp theo yêu cầu (Task 5)</span>
+            <span style="font-size:12px;color:var(--text-muted)">Nhập số người, thiết bị cần dùng → AI kiểm tra lịch trống & chọn phòng tối ưu</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="nexus-ai-query" class="form-control" style="flex:1;min-width:240px;padding:10px 14px" placeholder="Ví dụ: Lớp 30 người cần Lab PC và máy chiếu...">
+            <button type="button" class="btn btn-sm" onclick="runNexusAiRecommend()">🤖 Gợi ý phòng ngay</button>
+          </div>
+          <div id="nexus-ai-results" style="margin-top:10px;display:none"></div>
+        </div>
+
         <div class="bform-grid">
           <div class="form-group">
             <label>Phòng học / Phòng Lab</label>
@@ -1294,11 +1314,17 @@
       <div class="glass timeline-container" id="tl"></div>
     </section>
 
-    <!-- Quy trình kiểm tra xung đột -->
+    <!-- Quy trình kiểm tra xung đột & Lưu đồ AI (Task 5) -->
     <section id="flow">
-      <div class="section-header">
-        <h2>Quy trình kiểm tra & xử lý đơn đặt phòng</h2>
-        <p class="section-desc">Hệ thống áp dụng thuật toán kiểm tra chồng lấn thời gian thực và tự động đề xuất giải pháp khi trùng lịch.</p>
+      <div class="section-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px">
+        <div>
+          <h2 id="flow-title">Quy trình kiểm tra & xử lý đơn đặt phòng</h2>
+          <p class="section-desc" id="flow-desc">Hệ thống áp dụng thuật toán kiểm tra chồng lấn thời gian thực và AI gợi ý phòng tối ưu.</p>
+        </div>
+        <div class="segmented" id="flow-switch">
+          <button class="on" onclick="renderWorkflow('conflict', this)">🔄 Lưu đồ Xung đột (T3/T4)</button>
+          <button onclick="renderWorkflow('ai', this)">🤖 Lưu đồ AI Gợi ý phòng (T5)</button>
+        </div>
       </div>
       <div class="glass wf-container" id="wfw"></div>
       <div class="glass" id="wd" style="padding:16px 20px;margin-top:14px;min-height:56px"></div>
@@ -1828,10 +1854,10 @@
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="btn btn-sm btn-outline" onclick="v3('${esc(r.c)}')">🧊 Chi tiết 3D</button>
-            ${!r.maint ? `<button class="btn btn-sm" onclick="selectRoomForBooking('${esc(r.c)}')">📝 Đặt phòng</button>` : ''}
+            ${(!isAdmin && !r.maint) ? `<button class="btn btn-sm" onclick="selectRoomForBooking('${esc(r.c)}')">📝 Đặt phòng</button>` : ''}
             ${isAdmin ? `
               <button class="btn btn-sm btn-outline" style="border-color:rgba(0,242,254,0.4);color:var(--cyan)" onclick="toggleRoomMaintQuick(${r.id}, ${!r.maint})">${r.maint ? '✅ Mở lại' : '🔧 Bảo trì'}</button>
-              <button class="btn btn-sm btn-outline" onclick="adm('cf_tab')">⚙️ Xử lý đơn</button>
+              <button class="btn btn-sm" onclick="adminFilter.q='${esc(r.c)}';adm('cf_tab')">⚙️ Điều phối phòng này</button>
             ` : ''}
           </div>
         `;
@@ -1924,6 +1950,16 @@
       const c = e.target.closest('.cell-slot');
       if (!c) return;
       const r = c.dataset.r, h = +c.dataset.h, [room, d] = rdr(r);
+      const isAdm = D.u && (D.u.is_admin || D.u.role === 'admin');
+      if (isAdm) {
+        if (ov(room, d, h, h + 1).length) {
+          adminFilter.q = room;
+          adm('cf_tab');
+        } else {
+          toast('🛡️ Chế độ Admin dùng để giám sát & điều phối lịch toàn trường (GV/SV tự đặt phòng).');
+        }
+        return;
+      }
       if (!sel || sel.r !== r) {
         if (ov(room, d, h, h + 1).length) {
           warn(room, d, h, h + 1);
@@ -2421,30 +2457,53 @@
       const container = $('#auth-actions');
       const adminBtn = $('#nav-admin-btn');
       const heroTag = $('#hero-role-tag');
+      const bookLink = $('#nav-book-link');
+      const myBookingsLink = $('#nav-mybookings-link');
+      const scheduleLink = $('#nav-schedule-link');
+      const switcherWrap = $('#ui-switcher-wrap');
+      const bookingFormSec = $('#booking-form');
+      const timelineHint = $('#th');
+
+      const isAdm = !!(D.u && (D.u.is_admin || D.u.role === 'admin'));
+
       if (D.u) {
-        const isAdm = D.u.is_admin || D.u.role === 'admin';
         const roleName = isAdm ? 'Quản trị viên' : (D.u.role === 'teacher' ? 'Giảng viên' : 'Sinh viên');
         container.innerHTML = `
-          <div style="display:flex;align-items:center;gap:8px">
+          <div style="display:flex;align-items:center;gap:8px;white-space:nowrap">
             <div style="text-align:right">
-              <span style="font-size:13.5px;font-weight:700;color:#fff;display:block">${esc(D.u.name || D.u.username)}</span>
+              <span style="font-size:13px;font-weight:700;color:#fff;display:block">${esc(D.u.name || D.u.username)}</span>
               <span style="font-size:11px;color:var(--cyan);font-weight:600">${roleName}</span>
             </div>
             <button class="btn btn-sm btn-outline" onclick="openChangePasswordModal()" title="Đổi mật khẩu tài khoản" style="padding:6px 10px;font-size:12px">🔑 Đổi MK</button>
             <button class="btn btn-sm btn-outline" onclick="openAuthModal()" title="Bấm để đăng xuất" style="padding:6px 12px">Đăng xuất</button>
           </div>
         `;
-        if (isAdm) {
-          adminBtn.style.display = 'inline-flex';
-          if (heroTag) heroTag.textContent = '🛡️ Chế độ Quản trị Trường học • Mô phỏng 3D & Điều hành phòng Lab';
-        } else {
-          adminBtn.style.display = 'none';
-          if (heroTag) heroTag.textContent = '✦ Chế độ Mô phỏng 3D trực quan • Dùng nút trên thanh menu để về Cổng Đặt phòng';
-        }
       } else {
         container.innerHTML = `<button class="btn btn-sm" onclick="openAuthModal()">Đăng nhập</button>`;
-        adminBtn.style.display = 'none';
-        if (heroTag) heroTag.textContent = '✦ Hệ thống mô phỏng phòng học & phòng lab 3D thời gian thực';
+      }
+
+      if (isAdm) {
+        if (adminBtn) adminBtn.style.display = 'inline-flex';
+        if (bookLink) bookLink.style.display = 'none';
+        if (myBookingsLink) myBookingsLink.style.display = 'none';
+        if (scheduleLink) scheduleLink.textContent = 'Lịch toàn trường';
+        if (switcherWrap) switcherWrap.style.display = 'none';
+        if (bookingFormSec) bookingFormSec.style.display = 'none';
+        if (timelineHint) timelineHint.textContent = '🛡️ Bấm vào ô lịch đã đặt để điều phối hoặc xử lý xung đột';
+        if (heroTag) heroTag.textContent = '🛡️ Chế độ Quản trị Toàn trường • Mô phỏng 3D & Điều phối hệ thống phòng Lab';
+      } else {
+        if (adminBtn) adminBtn.style.display = 'none';
+        if (bookLink) bookLink.style.display = '';
+        if (myBookingsLink) myBookingsLink.style.display = '';
+        if (scheduleLink) scheduleLink.textContent = 'Lịch trống';
+        if (switcherWrap) switcherWrap.style.display = 'inline-flex';
+        if (bookingFormSec) bookingFormSec.style.display = '';
+        if (timelineHint) timelineHint.textContent = '💡 Bấm giờ bắt đầu, sau đó bấm giờ kết thúc';
+        if (heroTag) {
+          heroTag.textContent = D.u
+            ? '✦ Chế độ Mô phỏng 3D trực quan • Dùng nút trên thanh menu để về Cổng Đặt phòng'
+            : '✦ Hệ thống mô phỏng phòng học & phòng lab 3D thời gian thực';
+        }
       }
       tl();
     }
@@ -2499,6 +2558,7 @@
     // 3D Room Interior Inspection
     function v3(c) {
       const r = R.find(x => x.c === c);
+      const isAdm = D.u && (D.u.is_admin || D.u.role === 'admin');
       mo(`
         <div>
           <h3 style="font-family:'Sora',sans-serif;font-size:22px;color:#fff">${r.n} — Mô phỏng 3D nội thất</h3>
@@ -2507,7 +2567,10 @@
           <div class="tags" style="margin-bottom:14px">
             ${r.eq.map(e => `<span class="tag-item">✔ ${E[e] || e}</span>`).join('')}
           </div>
-          <button class="btn" style="width:100%" onclick="cmm();pick('${c}',1)">📝 Đặt phòng ${c} ngay</button>
+          ${isAdm
+            ? `<button class="btn" style="width:100%" onclick="cmm();adminFilter.q='${esc(c)}';adm('cf_tab')">⚙️ Điều phối & Xử lý lịch phòng ${esc(c)}</button>`
+            : `<button class="btn" style="width:100%" onclick="cmm();pick('${esc(c)}',1)">📝 Đặt phòng ${esc(c)} ngay</button>`
+          }
         </div>
       `, 'min(840px, 100%)');
 
@@ -2594,7 +2657,65 @@
       W.stop = () => { run = 0; rd.dispose(); W.stop = null; };
     }
 
-    // Booking Form Calculations
+    // Booking Form Calculations & Task 5 AI Recommender
+    function runNexusAiRecommend() {
+      const q = ($('#nexus-ai-query') ? $('#nexus-ai-query').value.trim() : '');
+      const att = parseInt($('#bf-attendees') ? $('#bf-attendees').value : 0) || null;
+      const dateStr = $('#bf-date') ? $('#bf-date').value : '';
+      const fromH = $('#bf-from') ? $('#bf-from').value : '';
+      const toH = $('#bf-to') ? $('#bf-to').value : '';
+      const box = $('#nexus-ai-results');
+      if (!box) return;
+      box.style.display = 'block';
+      box.innerHTML = '<span style="font-size:12.5px;color:var(--cyan)">🤖 AI đang phân tích sức chứa, thiết bị và lịch trống...</span>';
+
+      fetch('/api/ai/recommend-rooms/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query: q, attendees: att, date: dateStr, from: fromH, to: toH })
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (!data.success || !data.recommendations || !data.recommendations.length) {
+          box.innerHTML = '<span style="font-size:12.5px;color:var(--amber)">Không tìm thấy phòng phù hợp với yêu cầu.</span>';
+          return;
+        }
+        box.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:6px">
+            ${data.recommendations.slice(0, 3).map((rm, idx) => {
+              const foundR = R.find(x => x.id === rm.id || x.n === rm.name);
+              const code = foundR ? foundR.c : '';
+              return `
+                <div style="padding:10px 12px;border-radius:10px;background:rgba(10,18,36,0.75);border:1px solid ${rm.is_available ? 'rgba(16,185,129,0.4)' : 'rgba(244,63,94,0.4)'}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                    <b style="color:#fff;font-size:13px">${esc(rm.name)}</b>
+                    <span class="pill ${rm.is_available ? 'free' : 'occ'}" style="font-size:10.5px;padding:2px 7px">${rm.score}%</span>
+                  </div>
+                  <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px">👥 ${rm.capacity} chỗ • ${esc(rm.equipment)}</div>
+                  <div style="font-size:11px;color:${rm.is_available ? 'var(--emerald)' : '#fda4af'};margin-bottom:8px">
+                    ${rm.is_available ? '✅ ' + (rm.reasons || []).slice(0, 2).join(' • ') : '⚠️ ' + (rm.warnings || []).slice(0, 1).join('')}
+                  </div>
+                  ${code ? `<button type="button" class="btn btn-sm" style="width:100%;padding:5px 8px;font-size:11.5px" onclick="applyNexusAiRoom('${esc(code)}', ${data.parsed.attendees || rm.capacity}, '${esc(q)}')">Chọn ${esc(code)}</button>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      })
+      .catch(() => {
+        box.innerHTML = '<span style="font-size:12.5px;color:var(--rose)">Lỗi kết nối dịch vụ AI.</span>';
+      });
+    }
+
+    function applyNexusAiRoom(code, attendees, purpose) {
+      syncBookingFormRoom(code);
+      if ($('#bf-attendees') && attendees) $('#bf-attendees').value = attendees;
+      if ($('#bf-purpose') && !$('#bf-purpose').value.trim() && purpose) $('#bf-purpose').value = purpose;
+      calcEstimatePrice();
+      pick(code);
+      toast('✨ AI đã chọn phòng ' + code + ' phù hợp nhất!');
+    }
+
     function populateRoomSelect() {
       const sel = $('#bf-room');
       if (!sel) return;
@@ -2784,6 +2905,41 @@
       });
     }
 
+    function renderWeeklySummaryBlock() {
+      const ws = D.weekly_summary;
+      if (!ws) return '';
+      return `
+        <div class="glass" style="padding:20px;margin-bottom:18px;border:1px solid rgba(0,242,254,0.28);background:linear-gradient(135deg,rgba(14,22,41,0.9),rgba(15,35,70,0.65))">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+            <div>
+              <span style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--cyan);letter-spacing:0.06em">✨ Task 5 • AI Tóm tắt Tuần (Weekly Summary)</span>
+              <h4 style="font-family:'Sora',sans-serif;font-size:16.5px;color:#fff;margin-top:2px">Tuần ${esc(ws.week_label)}</h4>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px">
+              <span class="pill" style="background:rgba(56,189,248,0.15);color:var(--cyan)">📦 ${ws.total} lượt</span>
+              <span class="pill free">✅ ${ws.approved} duyệt (${ws.total_hours}h)</span>
+              <span class="pill hold">⏳ ${ws.pending} chờ</span>
+              <span class="pill occ">🚫 ${ws.no_show} no-show</span>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;font-size:12.5px">
+            <div style="padding:12px 14px;border-radius:12px;background:rgba(255,255,255,0.04)">
+              <b style="color:var(--cyan);display:block;margin-bottom:6px">📌 Tổng hợp hoạt động tuần</b>
+              <ul style="padding-left:18px;color:var(--text-main);line-height:1.6">
+                ${(ws.highlights || []).map(h => `<li>${esc(h)}</li>`).join('')}
+              </ul>
+            </div>
+            <div style="padding:12px 14px;border-radius:12px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2)">
+              <b style="color:var(--amber);display:block;margin-bottom:6px">💡 Đề xuất điều phối cho Admin</b>
+              <ul style="padding-left:18px;color:var(--text-main);line-height:1.6">
+                ${(ws.advice || []).map(a => `<li>${esc(a)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     // TAB 1: Tổng quan Điều hành Trường học
     function renderAdminOv(ub, aw) {
       const ok = ub.filter(b => b.st === 'ok');
@@ -2840,6 +2996,8 @@
             <span style="font-size:12px;color:${noShowTotal ? 'var(--rose)' : 'var(--emerald)'}">${noShowTotal} ca vắng mặt (No-show)</span>
           </div>
         </div>
+
+        ${renderWeeklySummaryBlock()}
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;margin-bottom:18px">
           <div class="glass" style="padding:20px">
@@ -3049,6 +3207,7 @@
                 <td style="padding:10px 8px"><span class="pill ${b.st === 'ok' ? 'free' : (b.st === 'awaiting' ? 'hold' : 'occ')}">${SL[b.st] || b.st}</span></td>
                 <td style="padding:10px 8px">
                   <div style="display:flex;gap:4px;flex-wrap:wrap">
+                    ${(b.st === 'awaiting' || b.st === 'pending') ? `<button class="btn btn-sm btn-outline" style="padding:4px 8px;font-size:11px;color:#7dd3fc;border-color:rgba(56,189,248,0.4)" onclick="openAiDraftModal(${b.id})" title="AI nháp lý do duyệt/từ chối">🤖 AI Nháp</button>` : ''}
                     ${(b.st === 'awaiting' || b.st === 'pending') ? (b.has_conflict
                       ? `<button class="btn btn-sm" style="padding:4px 8px;font-size:11px" onclick="resolveConflictBooking(${b.id})">⚖️ Ưu tiên duyệt</button>`
                       : `<button class="btn btn-sm" style="padding:4px 8px;font-size:11px" onclick="approveBooking(${b.id})">✅ Duyệt</button>`)
@@ -3195,6 +3354,68 @@
       .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
     }
 
+    function openAiDraftModal(id) {
+      mo(`
+        <div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:20px;color:#fff;margin-bottom:6px">🤖 AI Nháp phản hồi duyệt / từ chối (#${id})</h3>
+          <div id="ai-draft-content" style="padding:14px 0;color:var(--cyan);font-size:13px">Đang phân tích xung đột lịch, sức chứa và lịch sử vắng mặt...</div>
+        </div>
+      `, 'min(540px, 100%)');
+
+      fetch('/api/ai/draft-feedback/' + id + '/')
+        .then(r => r.json())
+        .then(d => {
+          const el = $('#ai-draft-content');
+          if (!el) return;
+          if (!d.success) {
+            el.innerHTML = '<span style="color:var(--rose)">Không thể tạo nháp phản hồi.</span>';
+            return;
+          }
+          const isApprove = d.recommended_action === 'approve';
+          el.innerHTML = `
+            <div style="padding:10px 12px;border-radius:10px;background:${isApprove ? 'rgba(16,185,129,0.12)' : 'rgba(244,63,94,0.12)'};border:1px solid ${isApprove ? 'rgba(16,185,129,0.35)' : 'rgba(244,63,94,0.35)'};margin-bottom:14px">
+              <b style="color:${isApprove ? 'var(--emerald)' : '#fda4af'}">${isApprove ? '✅ Đề xuất AI: Nên duyệt đơn này' : '⚠️ Đề xuất AI: Cảnh báo xung đột / Nên từ chối'}</b><br>
+              <span style="color:var(--text-main);font-size:12.5px">${esc(d.summary)}</span>
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+              <label>Nháp nội dung Duyệt (có thể chỉnh sửa)</label>
+              <textarea id="ai-draft-approve-txt" class="form-control" style="min-height:66px;font-size:12.5px">${esc(d.approve_draft)}</textarea>
+            </div>
+            <div class="form-group" style="margin-bottom:14px">
+              <label>Nháp lý do Từ chối (có thể chỉnh sửa)</label>
+              <textarea id="ai-draft-reject-txt" class="form-control" style="min-height:66px;font-size:12.5px">${esc(d.reject_draft)}</textarea>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" style="flex:1" onclick="cmm();approveBooking(${id})">✅ Duyệt đơn</button>
+              <button class="btn btn-sm btn-danger" style="flex:1" onclick="const rs=$('#ai-draft-reject-txt').value.trim();cmm();submitDraftReject(${id}, rs)">❌ Từ chối theo nháp</button>
+              <button class="btn btn-sm btn-outline" onclick="cmm()">Đóng</button>
+            </div>
+          `;
+        })
+        .catch(() => {
+          const el = $('#ai-draft-content');
+          if (el) el.innerHTML = '<span style="color:var(--rose)">Lỗi kết nối dịch vụ AI.</span>';
+        });
+    }
+
+    function submitDraftReject(id, reason) {
+      fetch('/api/nexus/reject/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ booking_id: id, reason: reason || 'Từ chối bởi Quản trị viên' })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          toast('❌ ' + data.message);
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
     function rejectBooking(id) {
       const templates = [
         'Trùng lịch thi học kỳ hoặc sự kiện chung của nhà trường',
@@ -3206,20 +3427,28 @@
       mo(`
         <div>
           <h3 style="font-family:'Sora',sans-serif;font-size:20px;color:#fff;margin-bottom:6px">❌ Từ chối đơn #${id}</h3>
-          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Chọn lý do mẫu của nhà trường hoặc tự nhập lý do chi tiết:</p>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px">AI đang tự động nháp lý do theo ngữ cảnh đơn hoặc bạn chọn mẫu bên dưới:</p>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
             ${templates.map(t => `<button type="button" class="btn btn-sm btn-outline" style="font-size:11px;padding:4px 8px;border-radius:99px" onclick="$('#rej-reason-txt').value='${t}'">${t}</button>`).join('')}
           </div>
           <div class="form-group" style="margin-bottom:14px">
             <label>Nội dung lý do từ chối *</label>
-            <textarea id="rej-reason-txt" class="form-control" style="min-height:75px" placeholder="Nhập lý do chi tiết...">${templates[0]}</textarea>
+            <textarea id="rej-reason-txt" class="form-control" style="min-height:80px" placeholder="Đang tải nháp AI...">${templates[0]}</textarea>
           </div>
           <div style="display:flex;gap:10px">
             <button class="btn" type="button" style="flex:1" onclick="confirmRejectBooking(${id})">Xác nhận từ chối</button>
             <button class="btn btn-outline" type="button" onclick="cmm()">Đóng</button>
           </div>
         </div>
-      `, 'min(480px, 100%)');
+      `, 'min(500px, 100%)');
+
+      fetch('/api/ai/draft-feedback/' + id + '/')
+        .then(r => r.json())
+        .then(d => {
+          const el = $('#rej-reason-txt');
+          if (el && d.success && d.reject_draft) el.value = d.reject_draft;
+        })
+        .catch(() => {});
     }
 
     function confirmRejectBooking(id) {
@@ -3771,6 +4000,8 @@
           </div>
         </div>
 
+        ${renderWeeklySummaryBlock()}
+
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px">
           <div class="glass" style="padding:16px"><span style="font-size:11.5px;color:var(--text-muted);font-weight:700">TỔNG GIỜ ĐÃ DUYỆT</span><b style="display:block;font-size:24px;color:var(--cyan);margin-top:4px">${Math.round(totalHours * 10) / 10} giờ</b></div>
           <div class="glass" style="padding:16px"><span style="font-size:11.5px;color:var(--text-muted);font-weight:700">TỶ LỆ CHECK-IN QR</span><b style="display:block;font-size:24px;color:var(--emerald);margin-top:4px">${checkinRate}%</b></div>
@@ -4022,15 +4253,35 @@
     $('#cb').onclick = () => $('#cp').classList.toggle('on');
     say('Xin chào! Tôi là trợ lý ảo Nexus. Tôi có thể hỗ trợ tìm phòng trống, báo giá hoặc chọn phòng nhanh giúp bạn.', false);
 
-    // Workflow Diagram
-    (() => {
-      const N = [
+    // Workflow Diagrams (Conflict T3/T4 + AI Room Suggestion T5)
+    function renderWorkflow(mode, btn) {
+      if (btn) $$('#flow-switch button').forEach(x => x.classList.toggle('on', x === btn));
+      const isAi = (mode === 'ai');
+      if ($('#flow-title')) {
+        $('#flow-title').textContent = isAi
+          ? 'Lưu đồ AI Gợi ý phòng & Nháp phản hồi (Task 5)'
+          : 'Quy trình kiểm tra & xử lý đơn đặt phòng';
+      }
+      if ($('#flow-desc')) {
+        $('#flow-desc').textContent = isAi
+          ? 'AI trích xuất sức chứa/thiết bị từ yêu cầu, lọc phòng đang hoạt động, kiểm tra trùng lịch DB và chấm điểm xếp hạng tối ưu.'
+          : 'Hệ thống áp dụng thuật toán kiểm tra chồng lấn thời gian thực và tự động đề xuất giải pháp khi trùng lịch.';
+      }
+
+      const N = isAi ? [
+        [80, 140, 'Nhập yêu cầu', 'Sức chứa & thiết bị', '#00F2FE', 'GV/SV nhập mô tả tự nhiên (vd: Lớp 30 người cần Lab PC + máy chiếu).'],
+        [250, 140, 'Phân tích NLP', 'Trích xuất tiêu chí', '#38bdf8', 'Module AI tách số lượng người, thiết bị bắt buộc (PC/Máy chiếu/AC) và loại phòng.'],
+        [430, 140, 'Lọc & Quét lịch', 'Kiểm tra xung đột DB', '#f59e0b', 'Loại phòng bảo trì, kiểm tra sức chứa và đối chiếu khung giờ trên Database.'],
+        [640, 55, 'Chấm điểm AI', 'Xếp hạng Top 3 phòng', '#10b981', 'Tính điểm tương thích sức chứa, thiết bị và ưu tiên phòng trống hoàn toàn.'],
+        [640, 225, 'Nháp duyệt/từ chối', 'Hỗ trợ Admin & Báo cáo', '#a78bfa', 'Task 5 tự động nháp lý do duyệt/từ chối theo ngữ cảnh và tóm tắt tuần.'],
+        [850, 140, 'Chọn 1-Click', 'Điền form & Đặt ngay', '#00F2FE', 'Người dùng chọn phòng gợi ý tốt nhất để điền nhanh và xác nhận đặt.']
+      ] : [
         [80, 140, 'Chọn phòng', 'Bản đồ hoặc lịch', '#00F2FE', 'Bạn chọn phòng trên bản đồ 3D hoặc trong bảng lịch.'],
         [250, 140, 'Kiểm tra lịch trống', 'Quét thời gian thực', '#00F2FE', 'Mọi lịch đã đặt của phòng trong ngày được so khớp tự động.'],
         [430, 140, 'Có trùng lịch?', 'Dò chồng lấn', '#f59e0b', 'Chỉ cần chồng lấn 1 giờ hệ thống sẽ kích hoạt bộ giải quyết xung đột.'],
         [640, 55, 'Gợi ý thông minh', 'Phòng và giờ khác', '#f59e0b', 'Nếu trùng, hệ thống gợi ý phòng tương tự còn trống để đổi 1-click.'],
         [640, 225, 'Thanh toán QR', 'VietQR ngân hàng', '#10b981', 'Không trùng, hệ thống sinh mã VietQR động để chuyển khoản nhanh.'],
-        [850, 140, 'Admin phê duyệt', 'Xác nhận & Đồng bộ', '#38bdf8', 'Quản trị viên xác nhận tiền về và đồng bộ lịch toàn trường.']
+        [850, 140, 'Admin phê duyệt', 'Xác nhận & Đồng bộ', '#38bdf8', 'Quản trị viên duyệt đơn và đồng bộ lịch toàn trường.']
       ];
       const Pa = [
         'M145 140H185',
@@ -4041,18 +4292,18 @@
         'M705 225C760 225 740 140 785 140'
       ];
       $('#wfw').innerHTML = `
-        <svg viewBox="0 0 940 280" role="img" aria-label="Quy trình đặt phòng">
+        <svg viewBox="0 0 940 280" role="img" aria-label="Lưu đồ hệ thống">
           <defs>
             <linearGradient id="lineGrad">
               <stop offset="0" stop-color="#00F2FE" />
               <stop offset="1" stop-color="#38bdf8" />
             </linearGradient>
           </defs>
-          ${Pa.map((d, i) => `<path class="pt" pathLength="1" d="${d}" style="transition-delay:${0.3 + i * 0.25}s" />`).join('')}
-          <text x="530" y="82" fill="#f59e0b" font-size="12" font-weight="700">Có trùng</text>
-          <text x="530" y="212" fill="#10b981" font-size="12" font-weight="700">Trống</text>
+          ${Pa.map((d, i) => `<path class="pt" pathLength="1" d="${d}" style="transition-delay:${0.15 + i * 0.12}s" />`).join('')}
+          <text x="530" y="82" fill="${isAi ? '#10b981' : '#f59e0b'}" font-size="12" font-weight="700">${isAi ? 'Gợi ý GV/SV' : 'Có trùng'}</text>
+          <text x="530" y="212" fill="${isAi ? '#a78bfa' : '#10b981'}" font-size="12" font-weight="700">${isAi ? 'Hỗ trợ Admin' : 'Trống'}</text>
           ${N.map((n, i) => `
-            <g class="nd" tabindex="0" data-i="${i}" style="transition-delay:${i * 0.15}s;color:${n[4]}">
+            <g class="nd" tabindex="0" data-i="${i}" style="transition-delay:${i * 0.08}s;color:${n[4]}">
               <rect x="${n[0] - 65}" y="${n[1] - 30}" width="130" height="60" rx="14" stroke="${n[4]}" />
               <text x="${n[0]}" y="${n[1] - 3}" text-anchor="middle">${n[2]}</text>
               <text class="subtext" x="${n[0]}" y="${n[1] + 16}" text-anchor="middle">${n[3]}</text>
@@ -4068,14 +4319,10 @@
       $$('.nd').forEach(g => {
         g.onmouseenter = g.onclick = () => showNode(+g.dataset.i);
       });
-      new IntersectionObserver((entries, obs) => {
-        entries.forEach(i => {
-          if (i.isIntersecting) {
-            i.target.classList.add('on');
-            obs.unobserve(i.target);
-          }
-        });
-      }, { threshold: 0.3 }).observe($('#wfw'));
+      requestAnimationFrame(() => $('#wfw').classList.add('on'));
+    }
+    (() => {
+      renderWorkflow('conflict');
     })();
 
     // Synchronize Real Data with Django Database
@@ -4153,6 +4400,7 @@
 
           if (data.users) D.users = data.users;
           if (data.waitlist) D.waitlist = data.waitlist;
+          D.weekly_summary = data.weekly_summary || null;
 
           renderUserAuth();
           refreshRoomStatus();

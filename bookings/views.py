@@ -15,6 +15,7 @@ from django.views.decorators.http import require_POST
 from accounts.decorators import approver_required
 from accounts.models import Profile
 
+from .ai_assistant import draft_approval_feedback, generate_weekly_summary, recommend_rooms
 from .forms import BookingForm, WaitlistForm
 from .models import Booking, Room, Waitlist
 
@@ -73,6 +74,8 @@ def role_home(request):
 
 @login_required
 def dashboard(request):
+    if _is_admin_user(request.user):
+        return redirect("nexus_view")
     auto_cancel_no_show_bookings()
     my_bookings = (
         Booking.objects.filter(user=request.user)
@@ -150,6 +153,9 @@ def room_list(request):
 
 @login_required
 def booking_create(request):
+    if _is_admin_user(request.user):
+        messages.info(request, "Tài khoản Quản trị viên dùng để điều phối toàn trường, không tự đặt phòng cá nhân.")
+        return redirect("nexus_view")
     if request.method == "POST":
         form = BookingForm(request.POST)
         if form.is_valid():
@@ -471,12 +477,15 @@ def api_nexus_data(request):
                     'available': not Booking.find_conflicts(w.room, w.start_time, w.end_time).exists(),
                 })
 
+    weekly_summary = generate_weekly_summary() if is_admin else None
+
     return JsonResponse({
         'rooms': rooms_data,
         'bookings': bookings_data,
         'user': user_info,
         'users': users_list,
         'waitlist': waitlist_data,
+        'weekly_summary': weekly_summary,
     })
 
 @csrf_exempt
@@ -577,6 +586,8 @@ def api_nexus_book(request):
     """API lưu lượt đặt phòng trực tiếp từ giao diện Nexus vào Database với Transaction Lock & Rules Engine."""
     if not request.user.is_authenticated:
         return JsonResponse({'success': False, 'message': 'Vui lòng đăng nhập trước khi đặt phòng!'}, status=401)
+    if _is_admin_user(request.user):
+        return JsonResponse({'success': False, 'message': 'Tài khoản Quản trị viên dùng để điều hành & điều phối toàn trường, không tự đặt phòng cá nhân.'}, status=403)
 
     if request.method != 'POST':
         return JsonResponse({'success': False, 'message': 'Phương thức không hợp lệ'}, status=405)
@@ -1260,3 +1271,72 @@ def api_nexus_admin_user_delete(request):
         return JsonResponse({'success': True, 'message': f'Đã xoá tài khoản {username} thành công!'})
     except Exception as e:
         return JsonResponse({'success': False, 'message': str(e)}, status=500)
+
+
+@csrf_exempt
+def api_ai_recommend_rooms(request):
+    """Task 5: AI gợi ý phòng theo sức chứa, thiết bị và kiểm tra lịch trống thời gian thực."""
+    try:
+        if request.method == 'POST':
+            data = json.loads(request.body or '{}')
+        else:
+            data = request.GET
+
+        query = data.get('query', '')
+        attendees = data.get('attendees')
+        room_type = data.get('room_type', '')
+        eq = data.get('equipment', [])
+        if isinstance(eq, str):
+            eq = [x.strip() for x in eq.split(',') if x.strip()]
+
+        start_dt = None
+        end_dt = None
+        start_str = (data.get('start_time') or '').strip()
+        end_str = (data.get('end_time') or '').strip()
+        if start_str and end_str:
+            for fmt in ('%Y-%m-%dT%H:%M', '%Y-%m-%d %H:%M'):
+                try:
+                    start_dt = timezone.make_aware(datetime.strptime(start_str, fmt))
+                    end_dt = timezone.make_aware(datetime.strptime(end_str, fmt))
+                    break
+                except ValueError:
+                    continue
+        elif data.get('date') and data.get('from') and data.get('to'):
+            try:
+                d = datetime.strptime(str(data.get('date')).strip(), '%Y-%m-%d').date()
+                start_dt = timezone.make_aware(datetime.combine(d, time(hour=int(data.get('from')), minute=0)))
+                end_dt = timezone.make_aware(datetime.combine(d, time(hour=int(data.get('to')), minute=0)))
+            except Exception:
+                pass
+
+        result = recommend_rooms(
+            query_text=query,
+            attendees=int(attendees) if attendees else None,
+            equipment_codes=eq,
+            room_type=room_type,
+            start_time=start_dt,
+            end_time=end_dt,
+            user=request.user,
+        )
+        return JsonResponse({'success': True, **result})
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)}, status=500)
+
+
+def api_ai_draft_feedback(request, pk):
+    """Task 5: AI nháp lý do duyệt / từ chối dựa trên ngữ cảnh xung đột & sức chứa của đơn."""
+    err = _require_admin_json(request)
+    if err:
+        return err
+    booking = get_object_or_404(Booking.objects.select_related('room', 'user', 'user__profile'), pk=pk)
+    draft = draft_approval_feedback(booking)
+    return JsonResponse({'success': True, **draft})
+
+
+def api_ai_weekly_summary(request):
+    """Task 5: AI tổng hợp tóm tắt tuần và khuyến nghị điều phối cho Admin."""
+    err = _require_admin_json(request)
+    if err:
+        return err
+    summary = generate_weekly_summary()
+    return JsonResponse({'success': True, 'summary': summary})

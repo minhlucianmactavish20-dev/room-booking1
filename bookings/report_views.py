@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from accounts.decorators import approver_required
 
+from .ai_assistant import generate_weekly_summary
 from .models import Booking, Room
 
 OPEN_HOUR = 7
@@ -118,4 +119,5 @@ def report(request):
         "overall_rate": overall_rate,
         "open_hour": OPEN_HOUR,
         "close_hour": CLOSE_HOUR,
+        "weekly_summary": generate_weekly_summary(),
     })

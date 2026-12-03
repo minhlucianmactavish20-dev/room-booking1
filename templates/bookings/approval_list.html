@@ -31,6 +31,9 @@
                         <td>{{ b.end_time|date:"d/m/Y H:i" }}</td>
                         <td>
                             <div class="d-flex gap-1 justify-content-center align-items-center flex-wrap">
+                                <button type="button" class="btn btn-sm btn-outline-info" onclick="fetchAiDraft({{ b.pk }}, this)" title="AI phân tích xung đột và nháp lý do duyệt / từ chối">
+                                    <i class="bi bi-stars"></i> AI Nháp
+                                </button>
                                 <form method="post" action="{% url 'booking_approve' b.pk %}" class="d-inline">
                                     {% csrf_token %}
                                     <button type="submit" class="btn btn-sm btn-success">
@@ -39,13 +42,14 @@
                                 </form>
                                 <form method="post" action="{% url 'booking_reject' b.pk %}" class="d-inline-flex gap-1 align-items-center">
                                     {% csrf_token %}
-                                    <input type="text" name="reason" placeholder="Lý do từ chối" required
-                                           class="form-control form-control-sm" style="min-width:140px">
+                                    <input type="text" name="reason" id="reject-reason-{{ b.pk }}" placeholder="Lý do từ chối" required
+                                           class="form-control form-control-sm" style="min-width:170px">
                                     <button type="submit" class="btn btn-sm btn-danger">
                                         <i class="bi bi-x-lg"></i> Từ chối
                                     </button>
                                 </form>
                             </div>
+                            <div id="ai-draft-box-{{ b.pk }}" class="small mt-2 d-none text-start p-2 rounded bg-light border"></div>
                         </td>
                     </tr>
                     {% endfor %}
@@ -60,4 +64,39 @@
         {% endif %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function fetchAiDraft(bookingId, btn) {
+    const box = document.getElementById('ai-draft-box-' + bookingId);
+    const reasonInput = document.getElementById('reject-reason-' + bookingId);
+    if (!box) return;
+    box.classList.remove('d-none');
+    box.innerHTML = '<span class="text-info"><i class="bi bi-hourglass-split"></i> AI đang kiểm tra xung đột & nháp phản hồi...</span>';
+
+    fetch('/api/ai/draft-feedback/' + bookingId + '/')
+        .then(r => r.json())
+        .then(d => {
+            if (!d.success) {
+                box.innerHTML = '<span class="text-danger">Không thể tạo nháp phản hồi.</span>';
+                return;
+            }
+            const recBadge = d.recommended_action === 'approve'
+                ? '<span class="badge bg-success me-1">AI đề xuất: Nên duyệt</span>'
+                : '<span class="badge bg-danger me-1">AI cảnh báo: Nên từ chối</span>';
+            if (reasonInput && d.reject_draft) {
+                reasonInput.value = d.reject_draft;
+            }
+            box.innerHTML = `
+                <div class="mb-1">${recBadge} <span class="text-muted">${d.summary}</span></div>
+                <div class="text-success"><strong>Nháp duyệt:</strong> ${d.approve_draft}</div>
+                <div class="text-danger mt-1"><strong>Nháp từ chối (đã điền vào ô):</strong> ${d.reject_draft}</div>
+            `;
+        })
+        .catch(() => {
+            box.innerHTML = '<span class="text-danger">Lỗi kết nối dịch vụ AI.</span>';
+        });
+}
+</script>
 {% endblock %}
