@@ -45,6 +45,32 @@ def notify_waitlist(room):
             entry.save(update_fields=["notified"])
 
 
+def _is_admin_user(user):
+    if not user or not user.is_authenticated:
+        return False
+    profile = getattr(user, "profile", None)
+    return bool(user.is_superuser or user.is_staff or (profile and profile.is_admin))
+
+
+def _room_code(room):
+    tokens = room.name.strip().split()
+    last = tokens[-1].upper() if tokens else ""
+    if last and any(ch.isdigit() for ch in last) and len(last) <= 8:
+        return last
+    return f"P{room.id}"
+
+
+@login_required
+def role_home(request):
+    """Điều hướng sau đăng nhập theo vai trò:
+    - Quản trị viên -> Giao diện mô phỏng 3D & Điều hành (Nexus)
+    - Giáo viên / Sinh viên -> Cổng đăng ký & đặt phòng (SmartRoom Dashboard)
+    """
+    if _is_admin_user(request.user):
+        return redirect("nexus_view")
+    return redirect("dashboard")
+
+
 @login_required
 def dashboard(request):
     auto_cancel_no_show_bookings()
@@ -69,8 +95,7 @@ def dashboard(request):
     approved_count = my_bookings.filter(status=Booking.Status.APPROVED).count()
     pending_count = my_bookings.filter(status=Booking.Status.PENDING).count()
     admin_stats = None
-    profile = getattr(request.user, "profile", None)
-    if request.user.is_superuser or request.user.is_staff or (profile and profile.is_admin):
+    if _is_admin_user(request.user):
         from django.db.models import Count
         now = timezone.now()
         today = timezone.localdate()
@@ -108,15 +133,6 @@ def dashboard(request):
 
     return render(request, "bookings/dashboard.html", {
         "admin_stats": admin_stats,
-        "bookings": my_bookings,
-        "waitlist": waitlist,
-        "featured_rooms": featured_rooms,
-        "total_rooms_count": total_rooms_count,
-        "approved_count": approved_count,
-        "pending_count": pending_count,
-    })
-
-    return render(request, "bookings/dashboard.html", {
         "bookings": my_bookings,
         "waitlist": waitlist,
         "featured_rooms": featured_rooms,
@@ -262,9 +278,10 @@ def nexus_view(request):
     return render(request, "nexus-rooms.html")
 
 def api_nexus_data(request):
-    """Cung cấp dữ liệu phòng và các lượt đặt phòng thực tế từ Database."""
+    """Cung cấp dữ liệu phòng, lịch đặt, xung đột, hàng chờ và thống kê thực tế từ Database."""
     auto_cancel_no_show_bookings()
-    rooms = Room.objects.filter(is_active=True).order_by("name")
+    is_admin = _is_admin_user(request.user)
+    rooms = Room.objects.all().order_by("name")
     rooms_data = []
 
     coord_map = {
@@ -281,63 +298,122 @@ def api_nexus_data(request):
         'C303': 120000, 'C304': 350000
     }
 
-    for idx, r in enumerate(rooms):
-        code = r.name.split()[-1] if any(c in r.name for c in ['A1', 'B2', 'C3']) else f"P{r.id}"
-        if code not in coord_map:
-            coord_map[code] = ((idx % 4 - 1.5) * 5.6, 3.4 if idx >= 4 else -3.4, 'A')
+    extra_idx = 0
+    for r in rooms:
+        code = _room_code(r)
+        if code in coord_map:
+            x, z, building = coord_map[code]
+        else:
+            col = extra_idx % 4
+            row = extra_idx // 4
+            x = (col - 1.5) * 5.6
+            z = 10.2 + row * 6.8
+            building = code[0] if code and code[0].isalpha() else 'D'
+            extra_idx += 1
 
         eq_list = []
-        eq_lower = r.equipment.lower()
-        if 'pc' in eq_lower or 'máy tính' in eq_lower: eq_list.append('pc')
-        if 'chiếu' in eq_lower: eq_list.append('pj')
-        if 'hòa' in eq_lower or 'hoà' in eq_lower: eq_list.append('ac')
-        if not eq_list: eq_list = ['pj', 'ac']
+        eq_lower = (r.equipment or "").lower()
+        if 'pc' in eq_lower or 'máy tính' in eq_lower or 'rtx' in eq_lower:
+            eq_list.append('pc')
+        if 'chiếu' in eq_lower or 'projector' in eq_lower:
+            eq_list.append('pj')
+        if 'hòa' in eq_lower or 'hoà' in eq_lower or 'ac' in eq_lower:
+            eq_list.append('ac')
+        if not eq_list:
+            eq_list = ['pj', 'ac']
 
-        x, z, building = coord_map[code]
         rooms_data.append({
+            'id': r.id,
             'c': code,
             'n': r.name,
             'b': building,
+            'room_type': r.room_type,
+            'room_type_display': r.get_room_type_display(),
             'cap': r.capacity,
             'eq': eq_list,
+            'equipment_text': r.equipment,
+            'description': r.description,
+            'image_url': r.image_url,
+            'is_active': r.is_active,
+            'maint': not r.is_active,
             'x': x,
             'z': z,
             'w': 5,
             'd': 5,
-            'h': 0.7 + r.capacity / 120.0 * 1.6,
-            's': 'free',
+            'h': round(0.7 + min(r.capacity, 150) / 120.0 * 1.6, 2),
+            's': 'free' if r.is_active else 'maint',
             'loc': r.location or f"Tòa {building}",
-            'p': price_map.get(code, 200000),
-            'id': r.id
+            'p': price_map.get(code, 250000 if r.room_type == Room.RoomType.LAB else 180000),
         })
 
-    bookings = Booking.objects.select_related('room', 'user').exclude(status=Booking.Status.CANCELLED)
+    bookings = list(
+        Booking.objects.select_related('room', 'user', 'user__profile')
+        .exclude(status=Booking.Status.CANCELLED)
+        .order_by('-start_time')
+    )
+    active_bookings = [
+        b for b in bookings
+        if b.status in (Booking.Status.PENDING, Booking.Status.APPROVED)
+    ]
+
+    # Map conflicts across active (PENDING + APPROVED) bookings on the same room
+    conflict_map = {b.id: [] for b in active_bookings}
+    for i, b1 in enumerate(active_bookings):
+        for b2 in active_bookings[i + 1:]:
+            if b1.room_id == b2.room_id and b1.start_time < b2.end_time and b1.end_time > b2.start_time:
+                conflict_map[b1.id].append(b2.id)
+                conflict_map[b2.id].append(b1.id)
+
+    now = timezone.now()
     bookings_data = []
     for b in bookings:
-        code = b.room.name.split()[-1] if any(c in b.room.name for c in ['A1', 'B2', 'C3']) else f"P{b.room.id}"
-        day_idx = b.start_time.weekday()
-        f_hour = b.start_time.hour
-        t_hour = b.end_time.hour if b.end_time.hour > f_hour else f_hour + 2
+        code = _room_code(b.room)
+        local_start = timezone.localtime(b.start_time)
+        local_end = timezone.localtime(b.end_time)
+        f_hour = local_start.hour + (local_start.minute / 60.0)
+        t_hour = local_end.hour + (local_end.minute / 60.0)
+        if t_hour <= f_hour:
+            t_hour = min(22.0, f_hour + 2.0)
+
+        u_profile = getattr(b.user, 'profile', None)
+        u_role = u_profile.role if u_profile else ('admin' if b.user.is_staff or b.user.is_superuser else 'student')
+        c_ids = conflict_map.get(b.id, [])
+        rate = price_map.get(code, 250000 if b.room.room_type == Room.RoomType.LAB else 180000)
 
         bookings_data.append({
             'id': b.id,
+            'room_id': b.room_id,
             'r': code,
-            'd': day_idx,
-            'date': b.start_time.strftime('%Y-%m-%d'),
-            'f': f_hour,
-            't': t_hour,
+            'room_name': b.room.name,
+            'd': local_start.weekday(),
+            'date': local_start.strftime('%Y-%m-%d'),
+            'start_iso': local_start.strftime('%d/%m/%Y %H:%M'),
+            'end_iso': local_end.strftime('%H:%M'),
+            'f': round(f_hour, 2),
+            't': round(t_hour, 2),
             'n': b.purpose or f"Đặt phòng ({b.user.first_name or b.user.username})",
             'u': b.user.username,
-            'tot': (t_hour - f_hour) * price_map.get(code, 200000),
+            'user_name': b.user.first_name or b.user.username,
+            'user_role': u_role,
+            'attendees': b.attendees,
+            'is_recurring': b.is_recurring,
+            'recurring_weeks': b.recurring_weeks,
+            'checked_in': bool(b.checked_in_at),
+            'checked_in_at': timezone.localtime(b.checked_in_at).strftime('%H:%M %d/%m') if b.checked_in_at else None,
+            'is_no_show': bool(b.status == Booking.Status.APPROVED and not b.checked_in_at and b.end_time < now),
+            'reject_reason': b.reject_reason,
+            'has_conflict': len(c_ids) > 0,
+            'conflict_ids': c_ids,
+            'tot': int(round((t_hour - f_hour) * rate)),
             'st': 'ok' if b.status == Booking.Status.APPROVED else ('awaiting' if b.status == Booking.Status.PENDING else b.status)
         })
 
     user_info = None
     users_list = []
+    waitlist_data = []
     if request.user.is_authenticated:
         profile = getattr(request.user, 'profile', None)
         role = profile.role if profile else ('admin' if request.user.is_staff or request.user.is_superuser else 'student')
-        is_admin = profile.is_admin if profile else (request.user.is_staff or request.user.is_superuser)
         user_info = {
             'username': request.user.username,
             'name': request.user.first_name or request.user.username,
@@ -346,29 +422,61 @@ def api_nexus_data(request):
             'email': request.user.email
         }
         if is_admin:
-            for u in User.objects.all().order_by('-date_joined'):
+            for u in User.objects.all().select_related('profile').order_by('-date_joined'):
                 p = getattr(u, 'profile', None)
                 u_role = p.role if p else ('admin' if u.is_superuser or u.is_staff else 'student')
-                u_bookings = u.bookings.all()
-                approved_spent = sum((b.end_time.hour - b.start_time.hour) * price_map.get(b.room.name.split()[-1], 200000) for b in u_bookings if b.status == Booking.Status.APPROVED)
+                u_bookings = list(u.bookings.select_related('room').all())
+                approved_spent = 0
+                no_show_cnt = 0
+                approved_cnt = 0
+                for ub_item in u_bookings:
+                    if ub_item.status == Booking.Status.APPROVED:
+                        approved_cnt += 1
+                        u_code = _room_code(ub_item.room)
+                        u_rate = price_map.get(u_code, 250000 if ub_item.room.room_type == Room.RoomType.LAB else 180000)
+                        hrs = max(0, (ub_item.end_time - ub_item.start_time).total_seconds() / 3600.0)
+                        approved_spent += int(round(hrs * u_rate))
+                        if not ub_item.checked_in_at and ub_item.end_time < now:
+                            no_show_cnt += 1
                 users_list.append({
                     'id': u.id,
                     'username': u.username,
                     'name': u.first_name or u.username,
                     'email': u.email,
                     'role': u_role,
+                    'is_active': u.is_active,
                     'is_superuser': u.is_superuser,
                     'is_staff': u.is_staff,
-                    'date_joined': u.date_joined.strftime('%d/%m/%Y'),
-                    'bookings_count': u_bookings.exclude(status=Booking.Status.CANCELLED).count(),
+                    'date_joined': timezone.localtime(u.date_joined).strftime('%d/%m/%Y'),
+                    'bookings_count': len([x for x in u_bookings if x.status != Booking.Status.CANCELLED]),
+                    'approved_count': approved_cnt,
+                    'no_show_count': no_show_cnt,
                     'total_spent': approved_spent
+                })
+
+            for w in Waitlist.objects.select_related('room', 'user').order_by('-created_at')[:50]:
+                ls = timezone.localtime(w.start_time)
+                le = timezone.localtime(w.end_time)
+                waitlist_data.append({
+                    'id': w.id,
+                    'room_id': w.room_id,
+                    'room_code': _room_code(w.room),
+                    'room_name': w.room.name,
+                    'username': w.user.username,
+                    'user_name': w.user.first_name or w.user.username,
+                    'purpose': w.purpose or 'Đăng ký hàng chờ',
+                    'start_iso': ls.strftime('%d/%m/%Y %H:%M'),
+                    'end_iso': le.strftime('%H:%M'),
+                    'notified': w.notified,
+                    'available': not Booking.find_conflicts(w.room, w.start_time, w.end_time).exists(),
                 })
 
     return JsonResponse({
         'rooms': rooms_data,
         'bookings': bookings_data,
         'user': user_info,
-        'users': users_list
+        'users': users_list,
+        'waitlist': waitlist_data,
     })
 
 @csrf_exempt
@@ -395,10 +503,11 @@ def api_nexus_login(request):
             auth_login(request, user)
             profile = getattr(user, 'profile', None)
             role = profile.role if profile else ('admin' if user.is_staff or user.is_superuser else 'student')
-            is_admin = profile.is_admin if profile else (user.is_staff or user.is_superuser)
+            is_admin = _is_admin_user(user)
             return JsonResponse({
                 'success': True,
                 'message': 'Đăng nhập thành công!',
+                'redirect_url': '/nexus/' if is_admin else '/dashboard/',
                 'user': {
                     'username': user.username,
                     'name': user.first_name or user.username,
@@ -424,7 +533,7 @@ def api_nexus_register(request):
         name = data.get('name', '').strip() or username
         email = data.get('email', '').strip() or f"{username}@example.com"
         role_choice = data.get('role', Profile.Role.STUDENT)
-        if role_choice not in [Profile.Role.STUDENT, Profile.Role.TEACHER, Profile.Role.ADMIN]:
+        if role_choice not in [Profile.Role.STUDENT, Profile.Role.TEACHER]:
             role_choice = Profile.Role.STUDENT
 
         if not username or not password:
@@ -445,6 +554,7 @@ def api_nexus_register(request):
         return JsonResponse({
             'success': True,
             'message': 'Đăng ký tài khoản thành công!',
+            'redirect_url': '/dashboard/',
             'user': {
                 'username': user.username,
                 'name': user.first_name or user.username,
@@ -536,9 +646,13 @@ def api_nexus_book(request):
 
         # 5. Khóa dòng phòng (Concurrency select_for_update) để chống double-booking
         with transaction.atomic():
-            room = Room.objects.filter(name__icontains=room_code).first()
+            room_id = data.get('room_id')
+            if room_id:
+                room = Room.objects.filter(pk=room_id).first()
+            else:
+                room = Room.objects.filter(name__icontains=room_code).first()
             if not room:
-                room = Room.objects.first()
+                return JsonResponse({'success': False, 'message': f'Không tìm thấy phòng {room_code}!'}, status=404)
             locked_room = Room.objects.select_for_update().get(pk=room.pk)
 
             if not locked_room.is_active:
@@ -719,14 +833,67 @@ def api_nexus_cancel(request):
     except Exception as e:
         return JsonResponse({'success': False, 'message': str(e)}, status=500)
 
-@csrf_exempt
-def api_nexus_admin_room_update(request):
-    """Cập nhật thông tin phòng học trong Database."""
+def _require_admin_json(request):
     if not request.user.is_authenticated:
         return JsonResponse({'success': False, 'message': 'Chưa đăng nhập'}, status=401)
-    profile = getattr(request.user, 'profile', None)
-    if not (request.user.is_superuser or request.user.is_staff or (profile and profile.is_admin)):
+    if not _is_admin_user(request.user):
         return JsonResponse({'success': False, 'message': 'Không có quyền quản trị'}, status=403)
+    return None
+
+
+@csrf_exempt
+def api_nexus_admin_room_create(request):
+    """Tạo phòng học / phòng lab mới trong Database."""
+    err = _require_admin_json(request)
+    if err:
+        return err
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'Phương thức không hợp lệ'}, status=405)
+    try:
+        data = json.loads(request.body)
+        name = data.get('name', '').strip()
+        room_type = data.get('room_type', Room.RoomType.LAB)
+        if room_type not in [Room.RoomType.CLASSROOM, Room.RoomType.LAB, Room.RoomType.MEETING]:
+            room_type = Room.RoomType.LAB
+        location = data.get('location', '').strip()
+        capacity = int(data.get('capacity', 30) or 30)
+        equipment = data.get('equipment', '').strip()
+        description = data.get('description', '').strip()
+        image_url = data.get('image_url', '').strip()
+        is_active = bool(data.get('is_active', True))
+
+        if not name:
+            return JsonResponse({'success': False, 'message': 'Vui lòng nhập tên phòng / mã phòng'}, status=400)
+        if capacity < 1:
+            return JsonResponse({'success': False, 'message': 'Sức chứa phải lớn hơn 0'}, status=400)
+        if Room.objects.filter(name__iexact=name).exists():
+            return JsonResponse({'success': False, 'message': f'Phòng "{name}" đã tồn tại!'}, status=400)
+
+        room = Room.objects.create(
+            name=name,
+            room_type=room_type,
+            location=location,
+            capacity=capacity,
+            equipment=equipment,
+            description=description,
+            image_url=image_url,
+            is_active=is_active,
+        )
+        return JsonResponse({
+            'success': True,
+            'message': f'Đã thêm phòng {room.name} thành công!',
+            'room_id': room.id
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)}, status=500)
+
+
+@csrf_exempt
+def api_nexus_admin_room_update(request):
+    """Cập nhật thông tin phòng học / phòng lab trong Database."""
+    err = _require_admin_json(request)
+    if err:
+        return err
     try:
         data = json.loads(request.body)
         room_code = data.get('room_code', '').strip()
@@ -740,22 +907,36 @@ def api_nexus_admin_room_update(request):
         else:
             return JsonResponse({'success': False, 'message': 'Thiếu mã phòng'}, status=400)
 
+        name = data.get('name')
+        room_type = data.get('room_type')
         capacity = data.get('capacity')
         location = data.get('location')
         equipment = data.get('equipment')
+        description = data.get('description')
+        image_url = data.get('image_url')
         is_active = data.get('is_active')
 
+        if name is not None and str(name).strip():
+            new_name = str(name).strip()
+            if Room.objects.filter(name__iexact=new_name).exclude(pk=room.pk).exists():
+                return JsonResponse({'success': False, 'message': f'Tên phòng "{new_name}" đã tồn tại!'}, status=400)
+            room.name = new_name
+        if room_type in [Room.RoomType.CLASSROOM, Room.RoomType.LAB, Room.RoomType.MEETING]:
+            room.room_type = room_type
         if capacity is not None:
-            room.capacity = int(capacity)
+            room.capacity = max(1, int(capacity))
         if location is not None:
             room.location = str(location).strip()
         if equipment is not None:
             if isinstance(equipment, list):
-                # map list like ['pc', 'pj', 'ac'] to readable string
                 eq_map = {'pc': 'PC cấu hình cao', 'pj': 'Máy chiếu', 'ac': 'Điều hoà'}
                 room.equipment = ', '.join(eq_map.get(e, e) for e in equipment)
             else:
                 room.equipment = str(equipment).strip()
+        if description is not None:
+            room.description = str(description).strip()
+        if image_url is not None:
+            room.image_url = str(image_url).strip()
         if is_active is not None:
             room.is_active = bool(is_active)
         room.save()
@@ -763,14 +944,188 @@ def api_nexus_admin_room_update(request):
     except Exception as e:
         return JsonResponse({'success': False, 'message': str(e)}, status=500)
 
+
+@csrf_exempt
+def api_nexus_admin_room_delete(request):
+    """Xóa phòng học / phòng lab khỏi Database."""
+    err = _require_admin_json(request)
+    if err:
+        return err
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'Phương thức không hợp lệ'}, status=405)
+    try:
+        data = json.loads(request.body)
+        room_id = data.get('room_id')
+        room = get_object_or_404(Room, pk=room_id)
+        name = room.name
+        room.delete()
+        return JsonResponse({'success': True, 'message': f'Đã xóa phòng {name} thành công!'})
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)}, status=500)
+
+
+@csrf_exempt
+def api_nexus_admin_booking_resolve_conflict(request):
+    """Duyệt 1 đơn ưu tiên và tự động từ chối các đơn chờ duyệt bị trùng lịch."""
+    err = _require_admin_json(request)
+    if err:
+        return err
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'Phương thức không hợp lệ'}, status=405)
+    try:
+        data = json.loads(request.body)
+        booking_id = data.get('booking_id')
+        reject_reason = data.get('reason', '').strip()
+        with transaction.atomic():
+            winner = get_object_or_404(Booking.objects.select_for_update(), pk=booking_id)
+            if winner.status != Booking.Status.PENDING:
+                return JsonResponse({'success': False, 'message': 'Đơn này không ở trạng thái chờ duyệt.'}, status=400)
+
+            approved_conflicts = Booking.find_conflicts(
+                winner.room, winner.start_time, winner.end_time, exclude_pk=winner.pk
+            ).filter(status=Booking.Status.APPROVED)
+            if approved_conflicts.exists():
+                return JsonResponse({
+                    'success': False,
+                    'message': 'Không thể duyệt: khung giờ này đã có đơn được duyệt trước đó!'
+                }, status=400)
+
+            pending_conflicts = list(
+                Booking.find_conflicts(
+                    winner.room, winner.start_time, winner.end_time, exclude_pk=winner.pk
+                ).filter(status=Booking.Status.PENDING).select_for_update()
+            )
+
+            winner.status = Booking.Status.APPROVED
+            winner.approver = request.user
+            winner.save()
+
+            auto_reason = reject_reason or f"Phòng {winner.room.name} đã được điều phối ưu tiên cho đơn #{winner.id} ({winner.user.first_name or winner.user.username}) trong cùng khung giờ."
+            for loser in pending_conflicts:
+                loser.status = Booking.Status.REJECTED
+                loser.reject_reason = auto_reason
+                loser.approver = request.user
+                loser.save()
+
+            return JsonResponse({
+                'success': True,
+                'message': f'Đã duyệt đơn #{winner.id} và tự động từ chối {len(pending_conflicts)} đơn trùng lịch!'
+            })
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)}, status=500)
+
+
+@csrf_exempt
+def api_nexus_admin_booking_reassign(request):
+    """Điều chuyển đơn đặt sang phòng trống tương đương và duyệt ngay (tuỳ chọn)."""
+    err = _require_admin_json(request)
+    if err:
+        return err
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'Phương thức không hợp lệ'}, status=405)
+    try:
+        data = json.loads(request.body)
+        booking_id = data.get('booking_id')
+        target_room_id = data.get('target_room_id')
+        auto_approve = bool(data.get('auto_approve', True))
+        with transaction.atomic():
+            booking = get_object_or_404(Booking.objects.select_for_update(), pk=booking_id)
+            target_room = get_object_or_404(Room.objects.select_for_update(), pk=target_room_id)
+            if not target_room.is_active:
+                return JsonResponse({'success': False, 'message': f'Phòng {target_room.name} đang bảo trì!'}, status=400)
+            if booking.attendees > target_room.capacity:
+                return JsonResponse({
+                    'success': False,
+                    'message': f'Sức chứa {target_room.name} ({target_room.capacity}) nhỏ hơn số người ({booking.attendees})!'
+                }, status=400)
+            if Booking.find_conflicts(target_room, booking.start_time, booking.end_time, exclude_pk=booking.pk).exists():
+                return JsonResponse({'success': False, 'message': f'Phòng {target_room.name} cũng bị trùng lịch trong khung giờ này!'}, status=400)
+
+            old_room = booking.room
+            booking.room = target_room
+            if auto_approve and booking.status == Booking.Status.PENDING:
+                booking.status = Booking.Status.APPROVED
+                booking.approver = request.user
+            booking.save()
+            notify_waitlist(old_room)
+            return JsonResponse({
+                'success': True,
+                'message': f'Đã điều chuyển đơn #{booking.id} sang {target_room.name}' + (' và duyệt!' if auto_approve else '!')
+            })
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)}, status=500)
+
+
+@csrf_exempt
+def api_nexus_admin_booking_checkin(request):
+    """Admin xác nhận check-in hộ hoặc kết thúc sớm ca sử dụng để nhả phòng."""
+    err = _require_admin_json(request)
+    if err:
+        return err
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'Phương thức không hợp lệ'}, status=405)
+    try:
+        data = json.loads(request.body)
+        booking_id = data.get('booking_id')
+        action = data.get('action', 'checkin')
+        booking = get_object_or_404(Booking, pk=booking_id)
+        if action == 'release':
+            now = timezone.now()
+            if booking.end_time > now and booking.start_time <= now:
+                booking.end_time = now
+                booking.save(update_fields=['end_time'])
+                notify_waitlist(booking.room)
+                return JsonResponse({'success': True, 'message': f'Đã kết thúc sớm và nhả phòng {booking.room.name}!'})
+            return JsonResponse({'success': False, 'message': 'Ca này không đang diễn ra.'}, status=400)
+        if booking.status != Booking.Status.APPROVED:
+            return JsonResponse({'success': False, 'message': 'Chỉ check-in được đơn đã duyệt!'}, status=400)
+        if booking.checked_in_at:
+            return JsonResponse({'success': False, 'message': 'Đơn này đã check-in rồi.'}, status=400)
+        booking.checked_in_at = timezone.now()
+        booking.save(update_fields=['checked_in_at'])
+        return JsonResponse({'success': True, 'message': f'Đã xác nhận Check-in cho đơn #{booking.id}!'})
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)}, status=500)
+
+
+@csrf_exempt
+def api_nexus_admin_booking_bulk_approve(request):
+    """Duyệt nhanh toàn bộ đơn chờ không bị xung đột."""
+    err = _require_admin_json(request)
+    if err:
+        return err
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'Phương thức không hợp lệ'}, status=405)
+    try:
+        approved_cnt = 0
+        skipped_cnt = 0
+        with transaction.atomic():
+            pending_qs = Booking.objects.filter(status=Booking.Status.PENDING).select_for_update().order_by('start_time')
+            for b in pending_qs:
+                has_conflict = Booking.find_conflicts(
+                    b.room, b.start_time, b.end_time, exclude_pk=b.pk
+                ).exists()
+                if has_conflict:
+                    skipped_cnt += 1
+                else:
+                    b.status = Booking.Status.APPROVED
+                    b.approver = request.user
+                    b.save()
+                    approved_cnt += 1
+        return JsonResponse({
+            'success': True,
+            'message': f'Đã duyệt {approved_cnt} đơn hợp lệ' + (f' (bỏ qua {skipped_cnt} đơn có xung đột để xử lý riêng).' if skipped_cnt else '!')
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)}, status=500)
+
+
 @csrf_exempt
 def api_nexus_admin_user_create(request):
     """Tạo tài khoản người dùng mới từ trang quản trị."""
-    if not request.user.is_authenticated:
-        return JsonResponse({'success': False, 'message': 'Chưa đăng nhập'}, status=401)
-    profile = getattr(request.user, 'profile', None)
-    if not (request.user.is_superuser or request.user.is_staff or (profile and profile.is_admin)):
-        return JsonResponse({'success': False, 'message': 'Không có quyền quản trị'}, status=403)
+    err = _require_admin_json(request)
+    if err:
+        return err
     try:
         data = json.loads(request.body)
         username = data.get('username', '').strip()
@@ -800,14 +1155,13 @@ def api_nexus_admin_user_create(request):
     except Exception as e:
         return JsonResponse({'success': False, 'message': str(e)}, status=500)
 
+
 @csrf_exempt
 def api_nexus_admin_user_toggle_role(request):
     """Nâng/hạ quyền người dùng từ trang quản trị."""
-    if not request.user.is_authenticated:
-        return JsonResponse({'success': False, 'message': 'Chưa đăng nhập'}, status=401)
-    profile = getattr(request.user, 'profile', None)
-    if not (request.user.is_superuser or request.user.is_staff or (profile and profile.is_admin)):
-        return JsonResponse({'success': False, 'message': 'Không có quyền quản trị'}, status=403)
+    err = _require_admin_json(request)
+    if err:
+        return err
     try:
         data = json.loads(request.body)
         user_id = data.get('user_id')
@@ -820,8 +1174,7 @@ def api_nexus_admin_user_toggle_role(request):
             p = Profile.objects.create(user=target_user, role=Profile.Role.STUDENT)
 
         new_role = data.get('role')
-        if not new_role:
-            # Cycle role: student -> teacher -> admin -> student
+        if new_role not in [Profile.Role.STUDENT, Profile.Role.TEACHER, Profile.Role.ADMIN]:
             if p.role == Profile.Role.STUDENT:
                 new_role = Profile.Role.TEACHER
             elif p.role == Profile.Role.TEACHER:
@@ -841,14 +1194,59 @@ def api_nexus_admin_user_toggle_role(request):
     except Exception as e:
         return JsonResponse({'success': False, 'message': str(e)}, status=500)
 
+
+@csrf_exempt
+def api_nexus_admin_user_toggle_active(request):
+    """Khóa hoặc mở khóa tài khoản người dùng."""
+    err = _require_admin_json(request)
+    if err:
+        return err
+    try:
+        data = json.loads(request.body)
+        user_id = data.get('user_id')
+        target_user = get_object_or_404(User, pk=user_id)
+        if target_user.is_superuser or target_user == request.user:
+            return JsonResponse({'success': False, 'message': 'Không thể khóa tài khoản này!'}, status=400)
+        target_user.is_active = not target_user.is_active
+        target_user.save(update_fields=['is_active'])
+        state_txt = 'mở khóa' if target_user.is_active else 'khóa'
+        return JsonResponse({
+            'success': True,
+            'message': f'Đã {state_txt} tài khoản {target_user.username}!',
+            'is_active': target_user.is_active
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)}, status=500)
+
+
+@csrf_exempt
+def api_nexus_admin_user_reset_password(request):
+    """Admin đặt lại mật khẩu cho giảng viên / sinh viên."""
+    err = _require_admin_json(request)
+    if err:
+        return err
+    try:
+        data = json.loads(request.body)
+        user_id = data.get('user_id')
+        new_password = data.get('new_password', '')
+        if len(new_password) < 6:
+            return JsonResponse({'success': False, 'message': 'Mật khẩu mới phải có ít nhất 6 ký tự!'}, status=400)
+        target_user = get_object_or_404(User, pk=user_id)
+        if target_user.is_superuser and not request.user.is_superuser:
+            return JsonResponse({'success': False, 'message': 'Không có quyền đổi mật khẩu Superuser!'}, status=403)
+        target_user.set_password(new_password)
+        target_user.save()
+        return JsonResponse({'success': True, 'message': f'Đã đặt lại mật khẩu cho {target_user.username}!'})
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)}, status=500)
+
+
 @csrf_exempt
 def api_nexus_admin_user_delete(request):
     """Xoá người dùng từ trang quản trị."""
-    if not request.user.is_authenticated:
-        return JsonResponse({'success': False, 'message': 'Chưa đăng nhập'}, status=401)
-    profile = getattr(request.user, 'profile', None)
-    if not (request.user.is_superuser or request.user.is_staff or (profile and profile.is_admin)):
-        return JsonResponse({'success': False, 'message': 'Không có quyền quản trị'}, status=403)
+    err = _require_admin_json(request)
+    if err:
+        return err
     try:
         data = json.loads(request.body)
         user_id = data.get('user_id')

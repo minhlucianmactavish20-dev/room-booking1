@@ -376,6 +376,141 @@
     .pill.free { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3); }
     .pill.occ { background: rgba(244, 63, 94, 0.15); color: var(--rose); border: 1px solid rgba(244, 63, 94, 0.3); }
     .pill.cf { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .pill.hold { background: rgba(245, 158, 11, 0.15); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .pill.maint { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.4); }
+    .bd.maint { color: #a78bfa; border-color: rgba(139, 92, 246, 0.45); box-shadow: 0 0 16px -4px #8b5cf6; }
+
+    /* Modern Dual-Interface Switcher */
+    .ui-mode-switcher {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      gap: 3px;
+    }
+    .ui-mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .ui-mode-btn:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+    .ui-mode-btn.active-mode {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #030a16;
+      box-shadow: 0 2px 14px rgba(0, 242, 254, 0.35);
+    }
+    body.switching-ui { opacity: 0.45; transform: scale(0.99); transition: opacity 0.22s ease, transform 0.22s ease; }
+
+    /* 3D Simulation Controls Bar */
+    .stage-sim-bar {
+      position: absolute;
+      left: 18px;
+      top: 18px;
+      z-index: 6;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100% - 340px);
+    }
+    .sim-pill-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: rgba(8, 14, 28, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-main);
+    }
+    .sim-filter-chip {
+      border: 1px solid var(--border-subtle);
+      background: rgba(8, 14, 28, 0.72);
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      backdrop-filter: blur(8px);
+    }
+    .sim-filter-chip:hover { color: #fff; border-color: rgba(56, 189, 248, 0.4); }
+    .sim-filter-chip.on {
+      background: rgba(0, 242, 254, 0.16);
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    /* Admin Quick Monitor Strip on 3D View */
+    .admin-live-strip {
+      margin-top: 22px;
+      padding: 20px 22px;
+      border-radius: var(--radius-xl);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: linear-gradient(135deg, rgba(14, 22, 41, 0.88), rgba(15, 23, 42, 0.75));
+      text-align: left;
+    }
+    .admin-room-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .admin-room-mini-card {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .admin-room-mini-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.08);
+      transform: translateY(-2px);
+    }
+
+    /* Enhanced Admin Command Center */
+    .adm-badge-count {
+      margin-left: auto;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .adm-badge-count.danger {
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+    .conflict-card {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: rgba(245, 158, 11, 0.06);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      margin-bottom: 12px;
+    }
+    @media (max-width: 980px) {
+      .stage-sim-bar { max-width: calc(100% - 36px); }
+      .stage-legend { top: auto; bottom: 60px; right: 18px; }
+    }
 
     /* Sections */
     section { padding: 60px 0 20px; }
@@ -776,14 +911,17 @@
       background: #080d1a;
     }
     #adp .tab {
-      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 14px;
       border-radius: var(--radius-md);
       cursor: pointer;
       color: var(--text-muted);
       border: 0;
       background: none;
       font-weight: 600;
-      font-size: 14px;
+      font-size: 13.5px;
       text-align: left;
       white-space: nowrap;
       transition: all .2s;
@@ -935,18 +1073,22 @@
       <div class="brand-logo-icon">🏢</div>
       <div>
         <span>NEXUS</span>
-        <span style="font-size:11px;font-weight:600;display:block;color:var(--cyan);letter-spacing:0.08em;margin-top:-2px">ROOM BOOKING</span>
+        <span style="font-size:11px;font-weight:600;display:block;color:var(--cyan);letter-spacing:0.08em;margin-top:-2px">LAB & CAMPUS 3D</span>
       </div>
     </a>
     <div class="nav-links">
-      <a href="#map">Bản đồ 3D</a>
+      <a href="#map">Mô phỏng 3D</a>
       <a href="#booking-form">Đặt phòng</a>
       <a href="#book">Lịch trống</a>
       <a href="#flow">Quy trình</a>
       <a onclick="myBookingsModal()">Lịch của tôi</a>
-      <a id="nav-admin-btn" style="display:none;color:var(--cyan);font-weight:700" onclick="adm()">Quản trị ⚙️</a>
+      <a id="nav-admin-btn" style="display:none;color:var(--cyan);font-weight:700;padding:6px 12px;border-radius:99px;background:rgba(0,242,254,0.12);border:1px solid rgba(0,242,254,0.3)" onclick="adm()">🛡️ Điều hành Admin <span id="nav-admin-badge" style="display:none;background:var(--amber);color:#030a16;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:4px">0</span></a>
     </div>
-    <div style="display:flex;align-items:center;gap:12px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+      <div class="ui-mode-switcher" title="Chuyển đổi qua lại giữa Mô phỏng 3D và Cổng Đặt phòng (GV/SV)">
+        <span class="ui-mode-btn active-mode">🧊 Mô phỏng 3D</span>
+        <a href="/dashboard/" class="ui-mode-btn" onclick="document.body.classList.add('switching-ui')">📋 Cổng Đặt phòng</a>
+      </div>
       <div class="nav-badge-pill">
         <span class="nav-badge-dot"></span>
         <span id="nav-rooms-count">Đang tải...</span>
@@ -959,27 +1101,27 @@
 
   <!-- Hero Section -->
   <header class="hero wrap" id="map">
-    <div class="hero-tag">✦ Hệ thống đặt phòng học & phòng lab thế hệ mới</div>
-    <h1>Đặt phòng học, phòng lab dễ dàng.<br>Tuyệt đối không trùng lịch.</h1>
-    <p class="hero-sub">Tương tác trực tiếp trên bản đồ 3D khuôn viên trường, kiểm tra xung đột thời gian thực, thanh toán tự động qua VietQR và duyệt đơn tức thì.</p>
+    <div class="hero-tag" id="hero-role-tag">✦ Hệ thống mô phỏng phòng học & phòng lab 3D thời gian thực</div>
+    <h1>Mô phỏng phòng Lab & Giảng đường.<br>Kiểm soát xung đột tức thì.</h1>
+    <p class="hero-sub">Quan sát trực quan trạng thái từng phòng Lab trên bản đồ 3D khuôn viên trường, phát hiện chồng lấn lịch theo thời gian thực và điều hành tập trung.</p>
 
     <!-- Quick Stats -->
     <div class="stats-row">
       <div class="glass stat-card">
         <span class="stat-num" id="stat-total-rooms">8</span>
-        <span class="stat-label">Phòng học & Lab</span>
+        <span class="stat-label">Tổng phòng học & Lab</span>
       </div>
       <div class="glass stat-card">
-        <span class="stat-num" id="stat-free-rooms">--</span>
-        <span class="stat-label">Phòng đang trống</span>
+        <span class="stat-num" id="stat-free-rooms" style="color:var(--emerald)">--</span>
+        <span class="stat-label">Đang trống</span>
       </div>
       <div class="glass stat-card">
-        <span class="stat-num" style="color:var(--cyan)">100%</span>
-        <span class="stat-label">Tự động chống trùng</span>
+        <span class="stat-num" id="stat-occ-rooms" style="color:var(--rose)">0</span>
+        <span class="stat-label">Đang sử dụng</span>
       </div>
       <div class="glass stat-card">
-        <span class="stat-num" style="color:var(--emerald)">VietQR</span>
-        <span class="stat-label">Thanh toán chuẩn hóa</span>
+        <span class="stat-num" id="stat-cf-rooms" style="color:var(--amber)">0</span>
+        <span class="stat-label">Chờ duyệt / Xung đột</span>
       </div>
     </div>
 
@@ -988,15 +1130,40 @@
       <div id="cv"></div>
       <div id="bds"></div>
 
+      <!-- Simulation Time & Filter Bar -->
+      <div class="stage-sim-bar">
+        <div class="sim-pill-box">
+          <span style="font-weight:700;color:var(--cyan)">🕒 Mô phỏng:</span>
+          <button type="button" class="sim-filter-chip on" id="sim-live-btn" onclick="setSimLive()">Live hiện tại</button>
+          <input type="date" id="sim-date" onchange="updateSimTime()" style="background:transparent;border:1px solid var(--border-subtle);color:#fff;border-radius:8px;padding:3px 7px;font-size:11.5px">
+          <select id="sim-hour" onchange="updateSimTime()" style="background:#081022;border:1px solid var(--border-subtle);color:#fff;border-radius:8px;padding:3px 7px;font-size:11.5px">
+            <option value="">Theo giờ</option>
+            <option value="7">07:00</option><option value="8">08:00</option><option value="9">09:00</option>
+            <option value="10">10:00</option><option value="11">11:00</option><option value="13">13:00</option>
+            <option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option>
+            <option value="17">17:00</option><option value="18">18:00</option><option value="19">19:00</option>
+            <option value="20">20:00</option>
+          </select>
+        </div>
+        <button type="button" class="sim-filter-chip on" data-sf="all" onclick="setStageFilter('all', this)">Tất cả</button>
+        <button type="button" class="sim-filter-chip" data-sf="lab" onclick="setStageFilter('lab', this)">🧪 Phòng Lab</button>
+        <button type="button" class="sim-filter-chip" data-sf="free" onclick="setStageFilter('free', this)">🟢 Đang trống</button>
+        <button type="button" class="sim-filter-chip" data-sf="busy" onclick="setStageFilter('busy', this)">🔴 Đang dùng / Xung đột</button>
+      </div>
+
       <div class="stage-legend">
         <span style="--c:var(--emerald)">Trống</span>
         <span style="--c:var(--rose)">Đang dùng</span>
-        <span style="--c:var(--amber)">Xung đột</span>
+        <span style="--c:var(--amber)">Xung đột / Chờ</span>
+        <span style="--c:#8b5cf6">Bảo trì</span>
       </div>
 
       <div class="glass stage-info" id="info"></div>
       <div class="stage-hint">🖱️ Kéo để xoay góc nhìn • Cuộn để phóng to / thu nhỏ</div>
     </div>
+
+    <!-- Admin Live Operations Strip (Only visible to Admin) -->
+    <div id="admin-live-strip" class="admin-live-strip" style="display:none"></div>
   </header>
 
   <!-- Main Content -->
@@ -1186,27 +1353,31 @@
     const $$ = q => document.querySelectorAll(q);
 
     const E = { pc: 'PC cấu hình cao', pj: 'Máy chiếu', ac: 'Điều hoà' };
-    const C = { free: 0x10b981, occ: 0xf43f5e, cf: 0xf59e0b };
-    const SN = { free: 'Trống', occ: 'Đang dùng', cf: 'Xung đột' };
+    const C = { free: 0x10b981, occ: 0xf43f5e, cf: 0xf59e0b, maint: 0x8b5cf6 };
+    const SN = { free: 'Trống', occ: 'Đang dùng', cf: 'Xung đột / Chờ', maint: 'Bảo trì' };
     const DN = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ nhật'];
-    const hh = h => (h < 10 ? '0' + h : h) + ':00';
+    const hh = h => (h < 10 ? '0' + Math.floor(h) : Math.floor(h)) + ':00';
     const fm = n => (n || 0).toLocaleString('vi-VN') + 'đ';
     const esc = x => String(x || '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
 
     // State & Data
     const R = [
-      ['A101', 'Phòng học A101', 'A', 40, ['pj', 'ac'], -8.4, -3.4],
-      ['A102', 'Phòng học A102', 'A', 30, ['pj', 'ac'], -8.4, 3.4],
-      ['B201', 'Lab AI B201', 'B', 30, ['pc', 'pj', 'ac'], -2.8, -3.4],
-      ['B202', 'Lab máy tính B202', 'B', 24, ['pc', 'ac'], -2.8, 3.4],
-      ['C301', 'Giảng đường C301', 'C', 120, ['pj', 'ac'], 2.8, -3.4],
-      ['C302', 'Phòng seminar C302', 'C', 60, ['pj', 'ac'], 2.8, 3.4],
-      ['C303', 'Phòng studio C303', 'C', 20, ['ac'], 8.4, -3.4],
-      ['C304', 'Lab đồ hoạ C304', 'C', 36, ['pc', 'pj', 'ac'], 8.4, 3.4]
+      ['A101', 'Phòng học A101', 'A', 40, ['pj', 'ac'], -8.4, -3.4, 'classroom'],
+      ['A102', 'Phòng học A102', 'A', 30, ['pj', 'ac'], -8.4, 3.4, 'classroom'],
+      ['B201', 'Lab AI B201', 'B', 30, ['pc', 'pj', 'ac'], -2.8, -3.4, 'lab'],
+      ['B202', 'Lab máy tính B202', 'B', 24, ['pc', 'ac'], -2.8, 3.4, 'lab'],
+      ['C301', 'Giảng đường C301', 'C', 120, ['pj', 'ac'], 2.8, -3.4, 'classroom'],
+      ['C302', 'Phòng seminar C302', 'C', 60, ['pj', 'ac'], 2.8, 3.4, 'meeting'],
+      ['C303', 'Phòng studio C303', 'C', 20, ['ac'], 8.4, -3.4, 'meeting'],
+      ['C304', 'Lab đồ hoạ C304', 'C', 36, ['pc', 'pj', 'ac'], 8.4, 3.4, 'lab']
     ].map((a, i) => ({
       c: a[0], n: a[1], b: a[2], cap: a[3], eq: a[4], x: a[5], z: a[6],
+      room_type: a[7],
+      room_type_display: a[7] === 'lab' ? 'Phòng lab' : (a[7] === 'meeting' ? 'Phòng họp' : 'Phòng học'),
+      is_active: true,
+      maint: false,
       w: 5, d: 5, h: 0.7 + a[3] / 120 * 1.6,
-      s: ['free', 'free', 'free', 'free', 'free', 'free', 'free', 'free'][i],
+      s: 'free',
       loc: 'Tòa ' + a[2],
       p: 200000
     }));
@@ -1218,13 +1389,22 @@
     let B = [];
     const S = { v: 'd', day: (new Date().getDay() + 6) % 7, room: 'A101' };
     const F = { cap: 0, eq: [], b: [] };
-    const match = r => r.cap >= F.cap && F.eq.every(e => r.eq.includes(e)) && (!F.b.length || F.b.includes(r.b));
+    let stageFilter = 'all';
+    const simState = { live: true, date: '', hour: null };
+    const matchStage = r => {
+      if (stageFilter === 'lab') return r.room_type === 'lab' || r.eq.includes('pc');
+      if (stageFilter === 'free') return r.s === 'free';
+      if (stageFilter === 'busy') return r.s === 'occ' || r.s === 'cf';
+      return true;
+    };
+    const match = r => r.cap >= F.cap && F.eq.every(e => r.eq.includes(e)) && (!F.b.length || F.b.includes(r.b)) && matchStage(r);
     const PX = r => (D.pr && D.pr[r.c]) ? D.pr[r.c] : r.p;
 
     let D = {
       us: [],
       ub: [],
       users: [],
+      waitlist: [],
       pr: {},
       bank: { bin: '970436', acc: '0123456789', name: 'TRUONG DAI HOC - NEXUS ROOMS' },
       nid: 2000,
@@ -1352,9 +1532,11 @@
 
         // Room Boxes & Badges
         const bl = $('#bds');
-        R.forEach(r => {
+        const ms = [];
+        function attachRoomToScene(r) {
+          if (r.m) return;
           const m = new THREE.Mesh(
-            new THREE.BoxGeometry(r.w, r.h, r.d),
+            new THREE.BoxGeometry(r.w || 5, r.h || 1.2, r.d || 5),
             new THREE.MeshStandardMaterial({
               color: 0x0f2347,
               emissive: C[r.s] || 0x10b981,
@@ -1365,23 +1547,42 @@
               roughness: 0.35
             })
           );
-          m.position.set(r.x, r.h / 2, r.z);
+          m.position.set(r.x, (r.h || 1.2) / 2, r.z);
           r.m = m;
-
           r.e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: C[r.s] || 0x10b981 }));
           m.add(r.e);
           sc.add(m);
+          ms.push(m);
 
           r.bd = document.createElement('div');
           r.bd.className = 'bd ' + r.s;
           r.bd.innerHTML = `<i></i><b>${r.c}</b>`;
           r.bd.onclick = () => pick(r.c);
           bl.append(r.bd);
-        });
+        }
+
+        R.forEach(attachRoomToScene);
+
+        window.sync3DRooms = function() {
+          // Remove meshes for rooms no longer in R
+          for (let i = ms.length - 1; i >= 0; i--) {
+            const mesh = ms[i];
+            if (!R.some(r => r.m === mesh)) {
+              sc.remove(mesh);
+              ms.splice(i, 1);
+            }
+          }
+          // Remove orphan badges
+          Array.from(bl.children).forEach(el => {
+            if (!R.some(r => r.bd === el)) el.remove();
+          });
+          // Attach any newly added rooms
+          R.forEach(attachRoomToScene);
+        };
 
         // Orbit Camera Controls
         let th = 0.8, ph = 0.95, ds = 28, dr = 0, lx = 0, ly = 0, mv = 0, auto = 1, tm;
-        const rc = new THREE.Raycaster(), pt = new THREE.Vector2(), v = new THREE.Vector3(), cv = rd.domElement, ms = R.map(r => r.m);
+        const rc = new THREE.Raycaster(), pt = new THREE.Vector2(), v = new THREE.Vector3(), cv = rd.domElement;
 
         const hit = e => {
           const b = cv.getBoundingClientRect();
@@ -1450,70 +1651,200 @@
       }
     })();
 
+    function getSimPoint() {
+      const now = new Date();
+      if (simState.live || (!simState.date && simState.hour === null)) {
+        return {
+          date: now.toLocaleDateString('en-CA'),
+          hour: now.getHours() + now.getMinutes() / 60
+        };
+      }
+      return {
+        date: simState.date || now.toLocaleDateString('en-CA'),
+        hour: simState.hour !== null ? simState.hour : (now.getHours() + now.getMinutes() / 60)
+      };
+    }
+
+    function getRoomActiveAtSim(r) {
+      const pt = getSimPoint();
+      return B.filter(b => b.r === r.c && b.date === pt.date && b.f <= pt.hour && pt.hour < b.t
+        && b.st !== 'cancelled' && b.st !== 'rejected');
+    }
+
     // Update Room Availability Status
     function updateLiveStats() {
       const freeCount = R.filter(r => r.s === 'free').length;
+      const occCount = R.filter(r => r.s === 'occ').length;
+      const cfCount = R.filter(r => r.s === 'cf').length;
       $('#nav-rooms-count').textContent = `${freeCount}/${R.length} phòng trống`;
       $('#stat-free-rooms').textContent = freeCount;
       $('#stat-total-rooms').textContent = R.length;
+      if ($('#stat-occ-rooms')) $('#stat-occ-rooms').textContent = occCount;
+      if ($('#stat-cf-rooms')) $('#stat-cf-rooms').textContent = cfCount;
+
+      const isAdmin = D.u && (D.u.is_admin || D.u.role === 'admin');
+      const badgeEl = $('#nav-admin-badge');
+      if (badgeEl && isAdmin) {
+        const awCount = B.filter(b => b.st === 'awaiting').length;
+        badgeEl.textContent = awCount;
+        badgeEl.style.display = awCount ? 'inline-block' : 'none';
+      }
+
       R.forEach(r => {
         if (r.bd) r.bd.className = 'bd ' + r.s;
       });
       inf();
+      renderAdminLiveStrip();
     }
 
-        // Trạng thái phòng theo lịch đặt thật tại thời điểm hiện tại:
-    //  xanh (free) = không có lượt đặt nào đang diễn ra
-    //  đỏ (occ)    = có lượt đặt ĐÃ DUYỆT đang diễn ra
-    //  cam (cf)    = chỉ có yêu cầu CHỜ DUYỆT / chưa thanh toán đang giữ khung giờ này (hoặc có >= 2 lượt chồng nhau)
+    function setSimLive() {
+      simState.live = true;
+      simState.date = '';
+      simState.hour = null;
+      if ($('#sim-date')) $('#sim-date').value = new Date().toLocaleDateString('en-CA');
+      if ($('#sim-hour')) $('#sim-hour').value = '';
+      if ($('#sim-live-btn')) $('#sim-live-btn').classList.add('on');
+      refreshRoomStatus();
+    }
+
+    function updateSimTime() {
+      const d = $('#sim-date') ? $('#sim-date').value : '';
+      const hVal = $('#sim-hour') ? $('#sim-hour').value : '';
+      simState.live = !hVal;
+      simState.date = d;
+      simState.hour = hVal ? parseFloat(hVal) + 0.1 : null;
+      if ($('#sim-live-btn')) $('#sim-live-btn').classList.toggle('on', simState.live);
+      refreshRoomStatus();
+    }
+
+    function setStageFilter(val, btn) {
+      stageFilter = val;
+      $$('[data-sf]').forEach(x => x.classList.toggle('on', x === btn));
+    }
+
+    // Trạng thái phòng theo lịch đặt thật tại thời điểm đang mô phỏng:
+    //  xanh (free)   = trống sẵn sàng
+    //  đỏ (occ)      = đang có lớp / lượt đặt ĐÃ DUYỆT
+    //  cam (cf)      = có đơn CHỜ DUYỆT hoặc XUNG ĐỘT (>= 2 đơn chồng giờ)
+    //  tím (maint)   = đang bảo trì
     function computeRoomStatus(r) {
-      if (r.lk) return r.s;            // admin đã chỉnh tay
-      if (r.maint) return 'occ';       // phòng đang bảo trì
-      const now = new Date();
-      const h = now.getHours() + now.getMinutes() / 60;
-      const today = now.toLocaleDateString('en-CA'); // YYYY-MM-DD theo giờ máy
-      const act = B.filter(b => b.r === r.c && b.date === today && b.f <= h && h < b.t
-        && b.st !== 'cancelled' && b.st !== 'rejected');
+      if (r.maint || r.is_active === false) return 'maint';
+      if (r.lk) return r.s;
+      const act = getRoomActiveAtSim(r);
       if (!act.length) return 'free';
-      if (act.length > 1) return 'cf';
+      if (act.length > 1 || act.some(x => x.has_conflict)) return 'cf';
       return act[0].st === 'ok' ? 'occ' : 'cf';
     }
+
     function refreshRoomStatus() {
       R.forEach(r => { r.s = computeRoomStatus(r); });
       updateLiveStats();
     }
-    // Cập nhật lại mỗi phút (khi sang khung giờ mới thì màu tự đổi theo)
     setInterval(refreshRoomStatus, 60000);
+
+    function renderAdminLiveStrip() {
+      const strip = $('#admin-live-strip');
+      if (!strip) return;
+      const isAdmin = D.u && (D.u.is_admin || D.u.role === 'admin');
+      if (!isAdmin) {
+        strip.style.display = 'none';
+        return;
+      }
+      strip.style.display = 'block';
+      const aw = B.filter(b => b.st === 'awaiting');
+      const cfCount = aw.filter(b => b.has_conflict).length;
+      const noShowToday = B.filter(b => b.is_no_show).length;
+
+      strip.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-family:'Sora',sans-serif;font-weight:800;font-size:16px;color:#fff">🛡️ Trung tâm Điều hành Quản trị Trường học</span>
+              ${cfCount ? `<span class="pill cf">⚠️ ${cfCount} đơn xung đột lịch</span>` : ''}
+              ${aw.length ? `<span class="pill hold">⏳ ${aw.length} chờ duyệt</span>` : '<span class="pill free">✅ Không có đơn tồn</span>'}
+              ${noShowToday ? `<span class="pill occ">🚫 ${noShowToday} ca vắng mặt (No-show)</span>` : ''}
+            </div>
+            <p style="font-size:12.5px;color:var(--text-muted);margin-top:4px">
+              Bấm vào từng phòng bên dưới hoặc trên bản đồ 3D để kiểm tra lớp đang học, check-in, bật bảo trì hoặc xử lý trùng lịch.
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${cfCount ? `<button class="btn btn-sm" style="background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff" onclick="adm('cf_tab')">⚠️ Xử lý ${cfCount} xung đột</button>` : ''}
+            <button class="btn btn-sm" onclick="adm('ov')">📊 Mở Trang Quản trị Đầy đủ</button>
+            <button class="btn btn-sm btn-outline" onclick="adm('rm')">🧪 Quản lý Phòng Lab</button>
+            <button class="btn btn-sm btn-outline" onclick="adm('us')">👥 GV & Sinh viên</button>
+          </div>
+        </div>
+        <div class="admin-room-mini-grid">
+          ${R.map(r => {
+            const act = getRoomActiveAtSim(r);
+            const cur = act[0];
+            const dotColor = r.s === 'free' ? 'var(--emerald)' : (r.s === 'occ' ? 'var(--rose)' : (r.s === 'cf' ? 'var(--amber)' : '#a78bfa'));
+            return `
+              <div class="admin-room-mini-card" onclick="pick('${r.c}')">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+                  <b style="font-family:'Sora',sans-serif;color:#fff;font-size:14px">${esc(r.c)}</b>
+                  <span style="font-size:11px;font-weight:700;color:${dotColor}">● ${SN[r.s] || 'Trống'}</span>
+                </div>
+                <div style="font-size:12px;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.n)}</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                  ${r.s === 'maint' ? '🔧 Đang tạm ngưng bảo trì' : (cur ? `👤 ${esc(cur.user_name || cur.u)} (${hh(cur.f)}–${hh(cur.t)})` : `✨ Sẵn sàng • ${r.cap} chỗ`)}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
 
     // Selected Room Quick Card
     function inf() {
       const r = R.find(x => x.c === S.room) || R[0];
+      if (!r) return;
       const infoEl = $('#info');
+      const isAdmin = D.u && (D.u.is_admin || D.u.role === 'admin');
       if (selOn) {
+        const act = getRoomActiveAtSim(r);
+        const cur = act[0];
         infoEl.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <b style="font-family:'Sora',sans-serif;font-size:18px;color:#fff">${r.c}</b>
+            <b style="font-family:'Sora',sans-serif;font-size:18px;color:#fff">${esc(r.c)}</b>
             <span class="pill ${r.s}">${SN[r.s] || 'Trống'}</span>
           </div>
-          <div style="font-weight:600;font-size:14px;color:#fff">${r.n}</div>
-          <div style="font-size:13px;color:var(--text-muted);margin-top:2px">📍 ${r.loc} • 👥 ${r.cap} chỗ ngồi</div>
+          <div style="font-weight:600;font-size:14px;color:#fff">${esc(r.n)}</div>
+          <div style="font-size:12.5px;color:var(--text-muted);margin-top:2px">📍 ${esc(r.loc)} • 👥 ${r.cap} chỗ • 🏷️ ${esc(r.room_type_display || 'Phòng học')}</div>
+          ${cur ? `
+            <div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.28);font-size:12px">
+              <b style="color:#fda4af">📌 ${act.length > 1 ? `Có ${act.length} lịch chồng giờ!` : (cur.st === 'ok' ? 'Đang có lớp sử dụng:' : 'Đang giữ chỗ chờ duyệt:')}</b><br>
+              <span style="color:#fff">${esc(cur.n)}</span><br>
+              <span style="color:var(--text-muted)">👤 ${esc(cur.user_name || cur.u)} • ${hh(cur.f)} → ${hh(cur.t)} ${cur.checked_in ? '• ✅ Đã check-in' : ''}</span>
+            </div>
+          ` : ''}
           <div class="tags">
             ${r.eq.map(e => `<span class="tag-item">✔ ${E[e] || e}</span>`).join('')}
           </div>
-          <div style="font-family:'Sora',sans-serif;font-size:18px;font-weight:800;color:var(--emerald);margin:10px 0 12px">
+          <div style="font-family:'Sora',sans-serif;font-size:17px;font-weight:800;color:var(--emerald);margin:8px 0 10px">
             ${fm(PX(r))}<span style="font-size:12px;font-weight:500;color:var(--text-muted)">/giờ</span>
           </div>
-          <div style="display:flex;gap:8px">
-            <button class="btn btn-sm btn-outline" onclick="v3('${r.c}')">🧊 Chi tiết 3D</button>
-            <button class="btn btn-sm" onclick="selectRoomForBooking('${r.c}')">📝 Đặt phòng này</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-outline" onclick="v3('${esc(r.c)}')">🧊 Chi tiết 3D</button>
+            ${!r.maint ? `<button class="btn btn-sm" onclick="selectRoomForBooking('${esc(r.c)}')">📝 Đặt phòng</button>` : ''}
+            ${isAdmin ? `
+              <button class="btn btn-sm btn-outline" style="border-color:rgba(0,242,254,0.4);color:var(--cyan)" onclick="toggleRoomMaintQuick(${r.id}, ${!r.maint})">${r.maint ? '✅ Mở lại' : '🔧 Bảo trì'}</button>
+              <button class="btn btn-sm btn-outline" onclick="adm('cf_tab')">⚙️ Xử lý đơn</button>
+            ` : ''}
           </div>
         `;
       } else {
         infoEl.innerHTML = `
           <b style="font-family:'Sora',sans-serif;font-size:15px;color:#fff;display:block">Khuôn viên Nexus 3D</b>
-          <p style="font-size:13px;color:var(--text-muted);margin-top:4px">Bấm vào khối phòng trên bản đồ 3D để xem trang thiết bị, đơn giá và chọn đặt nhanh.</p>
+          <p style="font-size:13px;color:var(--text-muted);margin-top:4px">Bấm vào khối phòng trên bản đồ 3D để xem trạng thái sử dụng thực tế, trang thiết bị và điều phối nhanh.</p>
         `;
       }
+    }
+
+    function toggleRoomMaintQuick(roomId, setMaint) {
+      updateRoomBackendById(roomId, { is_active: !setMaint });
     }
 
     function pick(c, sc) {
@@ -2052,8 +2383,8 @@
             D.u = data.user;
             sv();
             cmm();
-            renderUserAuth();
-            toast('🎉 Đăng ký thành công! Chào mừng ' + (D.u.name || D.u.username));
+            toast('🎉 Đăng ký thành công! Đang chuyển sang Cổng Đặt phòng...');
+            setTimeout(() => { window.location.href = data.redirect_url || '/dashboard/'; }, 650);
           } else {
             errEl.textContent = data.message || 'Đăng ký thất bại.';
           }
@@ -2071,8 +2402,13 @@
             D.u = data.user;
             sv();
             cmm();
-            renderUserAuth();
-            toast('🎉 Đăng nhập thành công! Chào mừng ' + (D.u.name || D.u.username));
+            if (!data.user.is_admin && data.user.role !== 'admin') {
+              toast('🎉 Đăng nhập thành công! Đang chuyển sang Cổng Đặt phòng...');
+              setTimeout(() => { window.location.href = data.redirect_url || '/dashboard/'; }, 600);
+            } else {
+              syncDjangoBackend();
+              toast('🛡️ Chào mừng Quản trị viên ' + (D.u.name || D.u.username));
+            }
           } else {
             errEl.textContent = data.message || 'Sai tài khoản hoặc mật khẩu.';
           }
@@ -2084,8 +2420,10 @@
     function renderUserAuth() {
       const container = $('#auth-actions');
       const adminBtn = $('#nav-admin-btn');
+      const heroTag = $('#hero-role-tag');
       if (D.u) {
-        const roleName = D.u.is_admin ? 'Quản trị viên' : (D.u.role === 'teacher' ? 'Giảng viên' : 'Sinh viên');
+        const isAdm = D.u.is_admin || D.u.role === 'admin';
+        const roleName = isAdm ? 'Quản trị viên' : (D.u.role === 'teacher' ? 'Giảng viên' : 'Sinh viên');
         container.innerHTML = `
           <div style="display:flex;align-items:center;gap:8px">
             <div style="text-align:right">
@@ -2096,14 +2434,17 @@
             <button class="btn btn-sm btn-outline" onclick="openAuthModal()" title="Bấm để đăng xuất" style="padding:6px 12px">Đăng xuất</button>
           </div>
         `;
-        if (D.u.is_admin || D.u.role === 'admin') {
-          adminBtn.style.display = 'block';
+        if (isAdm) {
+          adminBtn.style.display = 'inline-flex';
+          if (heroTag) heroTag.textContent = '🛡️ Chế độ Quản trị Trường học • Mô phỏng 3D & Điều hành phòng Lab';
         } else {
           adminBtn.style.display = 'none';
+          if (heroTag) heroTag.textContent = '✦ Chế độ Mô phỏng 3D trực quan • Dùng nút trên thanh menu để về Cổng Đặt phòng';
         }
       } else {
         container.innerHTML = `<button class="btn btn-sm" onclick="openAuthModal()">Đăng nhập</button>`;
         adminBtn.style.display = 'none';
+        if (heroTag) heroTag.textContent = '✦ Hệ thống mô phỏng phòng học & phòng lab 3D thời gian thực';
       }
       tl();
     }
@@ -2258,7 +2599,14 @@
       const sel = $('#bf-room');
       if (!sel) return;
       const cur = sel.value;
-      sel.innerHTML = R.map(r => `<option value="${r.c}" ${r.c === cur ? 'selected' : ''}>${r.c} — ${r.n} (${r.cap} chỗ)</option>`).join('');
+      sel.innerHTML = R.map(r => {
+        const isM = r.maint || r.is_active === false;
+        return `<option value="${r.c}" ${r.c === cur ? 'selected' : ''} ${isM ? 'disabled' : ''}>${r.c} — ${r.n} (${r.cap} chỗ)${isM ? ' [Đang bảo trì]' : ''}</option>`;
+      }).join('');
+      if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled) {
+        const firstActive = R.find(x => !x.maint && x.is_active !== false);
+        if (firstActive) sel.value = firstActive.c;
+      }
     }
 
     function syncBookingFormRoom(roomCode) {
@@ -2359,9 +2707,12 @@
       });
     }
 
-    // Admin Dashboard
+    // School Lab Admin Command Center
     let adminTab = 'ov';
     let adminFilter = { q: '', st: '' };
+    let adminRoomFilter = 'all';
+    let adminUserFilter = '';
+    let adminUserRoleFilter = 'all';
 
     function adm(t) {
       if (!D.u || (!D.u.is_admin && D.u.role !== 'admin')) {
@@ -2373,35 +2724,48 @@
 
       const ub = B.filter(b => b.u !== 'seed');
       const aw = ub.filter(b => b.st === 'awaiting');
+      const cfAw = aw.filter(b => b.has_conflict);
+      const maintCnt = R.filter(r => r.maint || r.is_active === false).length;
+
       const tabs = [
-        ['ov', '📊 Tổng quan'],
-        ['bk', '📅 Đơn đặt phòng' + (aw.length ? ` (${aw.length})` : '')],
-        ['rm', '🏫 Quản lý phòng'],
-        ['us', '👥 Người dùng'],
-        ['cf', '⚙️ Cài đặt']
+        ['ov', '📊 Tổng quan Điều hành', ''],
+        ['cf_tab', '⚠️ Xung đột & Duyệt đơn', aw.length ? `<span class="adm-badge-count ${cfAw.length ? 'danger' : ''}">${cfAw.length ? cfAw.length + ' trùng' : aw.length}</span>` : ''],
+        ['rm', '🧪 Phòng Lab & Thiết bị', maintCnt ? `<span class="adm-badge-count">${maintCnt} bảo trì</span>` : ''],
+        ['us', '👥 Tài khoản GV / SV', `<span class="adm-badge-count" style="background:rgba(56,189,248,0.16);color:var(--cyan);border-color:rgba(56,189,248,0.3)">${(D.users || []).length}</span>`],
+        ['rp', '📈 Báo cáo Hiệu suất', ''],
+        ['cf', '⚙️ Quy định & Thanh toán', '']
       ];
 
       $('#adp').innerHTML = `
         <aside class="side">
-          <div style="padding:10px 14px 18px;display:flex;align-items:center;gap:10px">
-            <span style="font-size:22px">⚙️</span>
+          <div style="padding:10px 12px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border-subtle);margin-bottom:6px">
+            <div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;font-size:19px;color:#030a16;font-weight:800;flex-shrink:0">🛡️</div>
             <div>
-              <b style="font-family:'Sora',sans-serif;font-size:16px;color:#fff;display:block">Quản trị Nexus</b>
-              <span style="font-size:11px;color:var(--cyan)">Superuser Admin</span>
+              <b style="font-family:'Sora',sans-serif;font-size:15px;color:#fff;display:block">School Lab Admin</b>
+              <span style="font-size:11px;color:var(--cyan)">${esc(D.u.name || D.u.username)}</span>
             </div>
           </div>
-          ${tabs.map(x => `<button class="tab ${x[0] === adminTab ? 'on' : ''}" onclick="adm('${x[0]}')">${x[1]}</button>`).join('')}
+          ${tabs.map(x => `<button class="tab ${x[0] === adminTab ? 'on' : ''}" onclick="adm('${x[0]}')"><span>${x[1]}</span>${x[2]}</button>`).join('')}
           <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:14px;border-top:1px solid var(--border-subtle)">
-            <a href="/admin/" target="_blank" class="tab" style="text-decoration:none;color:var(--cyan)">🔗 Django Admin ↗</a>
-            <button class="tab" onclick="closeAdmin()">↩ Về trang chủ</button>
-            <button class="tab" onclick="logoutAdmin()">🚪 Đăng xuất</button>
+            <button class="tab" style="color:var(--cyan)" onclick="closeAdmin()">🧊 Xem Mô phỏng 3D</button>
+            <a href="/dashboard/" class="tab" style="text-decoration:none">📋 Cổng Đặt phòng (GV/SV)</a>
+            <a href="/admin/" target="_blank" class="tab" style="text-decoration:none">🔗 Django Admin ↗</a>
+            <button class="tab" style="color:#fda4af" onclick="logoutAdmin()">🚪 Đăng xuất</button>
           </div>
         </aside>
         <div class="ct" id="act"></div>
       `;
       $('#adp').classList.remove('hid');
 
-      ({ ov: renderAdminOv, bk: renderAdminBk, rm: renderAdminRm, us: renderAdminUs, cf: renderAdminCf })[adminTab](ub, aw);
+      const renderers = {
+        ov: renderAdminOv,
+        cf_tab: renderAdminConflictTab,
+        rm: renderAdminRm,
+        us: renderAdminUs,
+        rp: renderAdminRp,
+        cf: renderAdminCf
+      };
+      (renderers[adminTab] || renderAdminOv)(ub, aw);
     }
 
     function closeAdmin() {
@@ -2415,121 +2779,402 @@
         sv();
         closeAdmin();
         renderUserAuth();
+        updateLiveStats();
         toast('Đã đăng xuất tài khoản quản trị.');
       });
     }
 
+    // TAB 1: Tổng quan Điều hành Trường học
     function renderAdminOv(ub, aw) {
       const ok = ub.filter(b => b.st === 'ok');
-      const rev = ok.reduce((a, b) => a + b.tot, 0);
-      const all = B.filter(b => b.st !== 'cancelled');
-      const oc = Math.round(all.reduce((a, b) => a + (b.t - b.f), 0) / (R.length * 98) * 100);
-      const rr = R.map(r => [r, ok.filter(b => b.r === r.c).reduce((a, b) => a + b.tot, 0)]);
-      const mx = Math.max(1, ...rr.map(x => x[1]));
+      const cfBookings = aw.filter(b => b.has_conflict);
+      const labsCount = R.filter(r => r.room_type === 'lab').length;
+      const maintCount = R.filter(r => r.maint || r.is_active === false).length;
+      const freeNow = R.filter(r => r.s === 'free').length;
+      const occNow = R.filter(r => r.s === 'occ').length;
+
+      const todayStr = new Date().toLocaleDateString('en-CA');
+      const nowH = new Date().getHours() + new Date().getMinutes() / 60;
+      const liveSessions = ok.filter(b => b.date === todayStr && b.f <= nowH && nowH < b.t);
+      const noShowTotal = ub.filter(b => b.is_no_show).length;
+      const checkedInOk = ok.filter(b => b.checked_in).length;
+
+      const roomHours = R.map(r => {
+        const hrs = ok.filter(b => b.r === r.c).reduce((s, b) => s + Math.max(0, b.t - b.f), 0);
+        return { r, hrs: Math.round(hrs * 10) / 10, count: ok.filter(b => b.r === r.c).length };
+      }).sort((a, b) => b.hrs - a.hrs);
+      const maxH = Math.max(1, ...roomHours.map(x => x.hrs));
 
       $('#act').innerHTML = `
-        <h2 style="font-size:26px;color:#fff;margin-bottom:18px">📊 Tổng quan hệ thống</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px">
-          ${[
-            ['📦 Tổng đơn đặt', ub.length],
-            ['💰 Doanh thu xác nhận', fm(rev)],
-            ['⏳ Đơn chờ duyệt', aw.length],
-            ['📈 Tỷ lệ lấp đầy', oc + '%']
-          ].map(x => `
-            <div class="glass" style="padding:16px 20px">
-              <span style="font-size:12px;color:var(--text-muted);text-transform:uppercase;font-weight:600">${x[0]}</span>
-              <b style="display:block;font-family:'Sora',sans-serif;font-size:24px;color:#fff;margin-top:4px">${x[1]}</b>
-            </div>
-          `).join('')}
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px">
+          <div>
+            <h2 style="font-size:26px;color:#fff;margin:0">📊 Bảng Điều hành Phòng Lab Trường học</h2>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:4px">Giám sát trạng thái lớp thực hành, xử lý xung đột lịch và kiểm soát check-in QR toàn trường.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-outline" onclick="syncDjangoBackend();toast('🔄 Đang đồng bộ dữ liệu...')">🔄 Làm mới</button>
+            <button class="btn btn-sm" onclick="openRoomModal()">➕ Thêm phòng Lab</button>
+            ${aw.length ? `<button class="btn btn-sm" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff" onclick="bulkApproveBookings()">⚡ Duyệt nhanh đơn hợp lệ</button>` : ''}
+          </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:20px">
+          <div class="glass" style="padding:16px 18px">
+            <span style="font-size:11.5px;color:var(--text-muted);text-transform:uppercase;font-weight:700">🏫 Phòng học & Lab</span>
+            <b style="display:block;font-family:'Sora',sans-serif;font-size:26px;color:#fff;margin:4px 0">${R.length}</b>
+            <span style="font-size:12px;color:var(--cyan)">${labsCount} phòng Lab · ${maintCount} đang bảo trì</span>
+          </div>
+          <div class="glass" style="padding:16px 18px">
+            <span style="font-size:11.5px;color:var(--text-muted);text-transform:uppercase;font-weight:700">🟢 Trạng thái hiện tại</span>
+            <b style="display:block;font-family:'Sora',sans-serif;font-size:26px;color:var(--emerald);margin:4px 0">${freeNow} trống</b>
+            <span style="font-size:12px;color:var(--rose)">${occNow} phòng đang có lớp dạy</span>
+          </div>
+          <div class="glass" style="padding:16px 18px;border-color:${cfBookings.length ? 'rgba(245,158,11,0.45)' : 'var(--border-subtle)'}">
+            <span style="font-size:11.5px;color:var(--text-muted);text-transform:uppercase;font-weight:700">⚠️ Chờ duyệt & Xung đột</span>
+            <b style="display:block;font-family:'Sora',sans-serif;font-size:26px;color:${cfBookings.length ? 'var(--amber)' : '#fff'};margin:4px 0">${aw.length} đơn</b>
+            <span style="font-size:12px;color:${cfBookings.length ? 'var(--amber)' : 'var(--text-muted)'}">${cfBookings.length} đơn đang trùng giờ</span>
+          </div>
+          <div class="glass" style="padding:16px 18px">
+            <span style="font-size:11.5px;color:var(--text-muted);text-transform:uppercase;font-weight:700">📱 Check-in & Vắng mặt</span>
+            <b style="display:block;font-family:'Sora',sans-serif;font-size:26px;color:var(--blue);margin:4px 0">${checkedInOk}/${ok.length}</b>
+            <span style="font-size:12px;color:${noShowTotal ? 'var(--rose)' : 'var(--emerald)'}">${noShowTotal} ca vắng mặt (No-show)</span>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px;margin-bottom:18px">
           <div class="glass" style="padding:20px">
-            <h4 style="font-family:'Sora',sans-serif;font-size:16px;color:#fff;margin-bottom:12px">💵 Doanh thu theo phòng</h4>
-            ${rr.map(x => `
-              <div style="display:grid;grid-template-columns:50px 1fr auto;gap:12px;align-items:center;font-size:13px;margin:8px 0">
-                <span style="font-weight:700;color:#fff">${x[0].c}</span>
-                <div style="height:8px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden">
-                  <div style="height:100%;width:${(x[1] / mx) * 100}%;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:99px"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <h4 style="font-family:'Sora',sans-serif;font-size:15.5px;color:#fff">🔴 Lớp & Ca thực hành đang diễn ra (${liveSessions.length})</h4>
+              <span style="font-size:11.5px;color:var(--text-muted)">Hôm nay ${todayStr}</span>
+            </div>
+            ${liveSessions.length ? liveSessions.map(b => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px">
+                <div>
+                  <b style="color:var(--cyan)">${esc(b.r)}</b> · <b style="color:#fff">${esc(b.n)}</b><br>
+                  <span style="font-size:12px;color:var(--text-muted)">👤 ${esc(b.user_name || b.u)} (${b.user_role === 'teacher' ? 'GV' : (b.user_role === 'admin' ? 'Admin' : 'SV')}) • ${hh(b.f)}→${hh(b.t)} • ${b.attendees || 1} người</span>
                 </div>
-                <b style="color:var(--emerald)">${fm(x[1])}</b>
+                <div style="display:flex;gap:6px;flex-shrink:0">
+                  ${b.checked_in
+                    ? `<span class="pill free" style="font-size:11px">✅ Đã Check-in</span>`
+                    : `<button class="btn btn-sm" style="padding:4px 9px;font-size:11px" onclick="adminCheckinBooking(${b.id}, 'checkin')">📲 Check-in hộ</button>`
+                  }
+                  <button class="btn btn-sm btn-outline" style="padding:4px 9px;font-size:11px" onclick="adminCheckinBooking(${b.id}, 'release')" title="Kết thúc sớm để nhả phòng trống">🔓 Nhả phòng</button>
+                </div>
               </div>
-            `).join('')}
+            `).join('') : '<p style="padding:18px 0;color:var(--text-muted);font-size:13px">Hiện tại chưa có ca nào đang diễn ra trong khung giờ này.</p>'}
           </div>
 
           <div class="glass" style="padding:20px">
-            <h4 style="font-family:'Sora',sans-serif;font-size:16px;color:#fff;margin-bottom:12px">🔔 Đơn cần duyệt ngay (${aw.length})</h4>
-            ${aw.length ? aw.map(b => `
-              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <h4 style="font-family:'Sora',sans-serif;font-size:15.5px;color:#fff">🔔 Hàng đợi duyệt & Cảnh báo trùng (${aw.length})</h4>
+              ${aw.length ? `<button class="btn btn-sm btn-outline" style="padding:4px 10px;font-size:11.5px" onclick="adm('cf_tab')">Xử lý tất cả →</button>` : ''}
+            </div>
+            ${aw.length ? aw.slice(0, 5).map(b => `
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.06);font-size:13px">
                 <div>
-                  <b style="color:#fff">#${b.id} — ${b.r}</b> (${DN[b.d]} ${hh(b.f)}→${hh(b.t)})<br>
-                  <span style="color:var(--text-muted);font-size:12px">${esc(b.u)} • ${fm(b.tot)}</span>
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                    <b style="color:#fff">#${b.id} — ${esc(b.r)}</b>
+                    ${b.has_conflict ? `<span class="pill cf" style="font-size:10.5px;padding:2px 7px">⚠️ Trùng lịch!</span>` : ''}
+                    <span style="font-size:11px;color:var(--cyan)">${b.user_role === 'teacher' ? '🎓 GV' : '🎒 SV'}</span>
+                  </div>
+                  <span style="color:var(--text-muted);font-size:12px">${esc(b.user_name || b.u)} • ${esc(b.start_iso || DN[b.d])} (${hh(b.f)}→${hh(b.t)})</span>
                 </div>
-                <div style="display:flex;gap:6px">
-                  <button class="btn btn-sm" onclick="approveBooking(${b.id})">Duyệt</button>
-                  <button class="btn btn-sm btn-outline" onclick="rejectBooking(${b.id})">Từ chối</button>
+                <div style="display:flex;gap:6px;flex-shrink:0">
+                  ${b.has_conflict
+                    ? `<button class="btn btn-sm" style="padding:4px 9px;font-size:11px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff" onclick="adm('cf_tab')">⚖️ Giải quyết</button>`
+                    : `<button class="btn btn-sm" style="padding:4px 9px;font-size:11px" onclick="approveBooking(${b.id})">✅ Duyệt</button>`
+                  }
+                  <button class="btn btn-sm btn-outline" style="padding:4px 9px;font-size:11px" onclick="rejectBooking(${b.id})">Từ chối</button>
                 </div>
               </div>
-            `).join('') : '<p style="padding:20px 0;color:var(--text-muted)">Không có đơn nào cần duyệt.</p>'}
+            `).join('') : '<p style="padding:18px 0;color:var(--text-muted);font-size:13px">Tuyệt vời! Tất cả đơn đặt phòng đã được xử lý.</p>'}
+          </div>
+        </div>
+
+        <div class="glass" style="padding:20px">
+          <h4 style="font-family:'Sora',sans-serif;font-size:15.5px;color:#fff;margin-bottom:12px">🧪 Tần suất khai thác Phòng Lab & Giảng đường (Giờ đã duyệt)</h4>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 24px">
+            ${roomHours.map(x => `
+              <div style="display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;font-size:12.5px;padding:4px 0">
+                <span style="font-weight:700;color:var(--cyan)">${esc(x.r.c)}</span>
+                <div style="height:8px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden">
+                  <div style="height:100%;width:${(x.hrs / maxH) * 100}%;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:99px"></div>
+                </div>
+                <b style="color:#fff">${x.hrs}h <span style="color:var(--text-muted);font-weight:500">(${x.count} ca)</span></b>
+              </div>
+            `).join('')}
           </div>
         </div>
       `;
     }
 
-    function renderAdminBk(ub) {
+    // TAB 2: Trung tâm Xử lý Xung đột & Duyệt đơn
+    function renderAdminConflictTab(ub, aw) {
+      const pendingAll = B.filter(b => b.st === 'awaiting');
+      const conflicts = pendingAll.filter(b => b.has_conflict);
+      const waitlist = D.waitlist || [];
+
       $('#act').innerHTML = `
-        <h2 style="font-size:26px;color:#fff;margin-bottom:16px">📅 Quản lý đơn đặt phòng</h2>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
-          <input class="form-control" placeholder="🔍 Tìm theo mã đơn, phòng, người đặt..." value="${esc(adminFilter.q)}" oninput="adminFilter.q=this.value;renderAdminBkTable()" style="max-width:280px">
-          <select class="form-control" onchange="adminFilter.st=this.value;renderAdminBkTable()" style="max-width:180px">
-            <option value="">Tất cả trạng thái</option>
-            <option value="pending">Chờ thanh toán</option>
-            <option value="awaiting">Chờ duyệt</option>
-            <option value="ok">Đã duyệt</option>
-            <option value="cancelled">Đã huỷ</option>
-          </select>
-          <button class="btn btn-sm btn-outline" style="margin-left:auto" onclick="exportCsv()">📥 Xuất báo cáo CSV</button>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+          <div>
+            <h2 style="font-size:26px;color:#fff;margin:0">⚠️ Xử lý Xung đột & Điều phối Đơn đặt</h2>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:4px">Phát hiện trùng khung giờ trên cùng phòng Lab, ưu tiên lịch giảng dạy hoặc điều chuyển sang phòng trống tương đương.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${pendingAll.length ? `<button class="btn btn-sm" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff" onclick="bulkApproveBookings()">⚡ Duyệt tất cả đơn không trùng</button>` : ''}
+            <button class="btn btn-sm btn-outline" onclick="exportCsv()">📥 Xuất CSV</button>
+          </div>
         </div>
-        <div class="glass" style="overflow-x:auto;padding:16px" id="admin-bk-table-container"></div>
+
+        ${conflicts.length ? `
+          <div class="conflict-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+              <b style="font-family:'Sora',sans-serif;font-size:15px;color:var(--amber)">🔥 Phát hiện ${conflicts.length} đơn đang có xung đột khung giờ</b>
+              <span style="font-size:12px;color:var(--text-muted)">Chọn 1 đơn ưu tiên (ví dụ Giảng viên) hoặc chuyển phòng khác</span>
+            </div>
+            ${conflicts.map(b => {
+              const peers = (b.conflict_ids || []).map(cid => B.find(x => x.id === cid)).filter(Boolean);
+              const peerTxt = peers.map(p => `#${p.id} (${esc(p.user_name || p.u)} - ${p.st === 'ok' ? 'Đã duyệt' : 'Chờ duyệt'})`).join(', ');
+              return `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:rgba(6,9,19,0.55);border:1px solid rgba(255,255,255,0.08);margin-top:8px;font-size:13px">
+                  <div>
+                    <b style="color:#fff">#${b.id} • ${esc(b.r)} (${esc(b.room_name || '')})</b>
+                    <span class="pill hold" style="font-size:11px;margin-left:6px">${b.user_role === 'teacher' ? '🎓 Giảng viên' : '🎒 Sinh viên'}</span><br>
+                    <span style="color:var(--text-muted);font-size:12px">👤 ${esc(b.user_name || b.u)} • 🕒 ${esc(b.start_iso || DN[b.d])} → ${esc(b.end_iso || hh(b.t))} • 👥 ${b.attendees || 1} người • "${esc(b.n)}"</span><br>
+                    <span style="color:#fda4af;font-size:11.5px">⚔️ Trùng với: ${peerTxt || 'Lịch khác trong cùng khung giờ'}</span>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <button class="btn btn-sm" style="padding:5px 10px;font-size:11.5px" onclick="resolveConflictBooking(${b.id})" title="Duyệt đơn này và tự động từ chối các đơn chờ bị trùng">✅ Ưu tiên duyệt đơn này</button>
+                    <button class="btn btn-sm btn-outline" style="padding:5px 10px;font-size:11.5px;border-color:rgba(0,242,254,0.4);color:var(--cyan)" onclick="openReassignModal(${b.id})">🔀 Đổi sang phòng khác</button>
+                    <button class="btn btn-sm btn-outline" style="padding:5px 10px;font-size:11.5px" onclick="rejectBooking(${b.id})">❌ Từ chối</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
+          <input class="form-control" placeholder="🔍 Tìm mã đơn, phòng, giảng viên/SV, mục đích..." value="${esc(adminFilter.q)}" oninput="adminFilter.q=this.value;renderAdminBkTable()" style="max-width:300px">
+          <select class="form-control" onchange="adminFilter.st=this.value;renderAdminBkTable()" style="max-width:200px">
+            <option value="" ${adminFilter.st === '' ? 'selected' : ''}>Tất cả trạng thái</option>
+            <option value="awaiting" ${adminFilter.st === 'awaiting' ? 'selected' : ''}>⏳ Chờ duyệt (${pendingAll.length})</option>
+            <option value="conflict" ${adminFilter.st === 'conflict' ? 'selected' : ''}>⚠️ Đang trùng lịch (${conflicts.length})</option>
+            <option value="ok" ${adminFilter.st === 'ok' ? 'selected' : ''}>✅ Đã duyệt</option>
+            <option value="rejected" ${adminFilter.st === 'rejected' ? 'selected' : ''}>❌ Từ chối</option>
+          </select>
+          <span style="margin-left:auto;font-size:12.5px;color:var(--text-muted)">🕒 Hàng chờ (Waitlist): <b style="color:var(--cyan)">${waitlist.length}</b> lượt</span>
+        </div>
+
+        <div class="glass" style="overflow-x:auto;padding:16px;margin-bottom:18px" id="admin-bk-table-container"></div>
+
+        ${waitlist.length ? `
+          <div class="glass" style="padding:18px">
+            <h4 style="font-family:'Sora',sans-serif;font-size:15px;color:#fff;margin-bottom:10px">🕒 Danh sách Hàng chờ Phòng Lab đang kín lịch (${waitlist.length})</h4>
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;font-size:12.5px">
+                <thead>
+                  <tr style="border-bottom:1px solid var(--border-subtle);text-align:left;color:var(--text-muted)">
+                    <th style="padding:8px">Phòng</th>
+                    <th style="padding:8px">Người chờ</th>
+                    <th style="padding:8px">Mục đích</th>
+                    <th style="padding:8px">Khung giờ</th>
+                    <th style="padding:8px">Tình trạng</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${waitlist.map(w => `
+                    <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
+                      <td style="padding:8px"><b style="color:var(--cyan)">${esc(w.room_code)}</b> ${esc(w.room_name)}</td>
+                      <td style="padding:8px">${esc(w.user_name)} <span style="color:var(--text-muted)">(${esc(w.username)})</span></td>
+                      <td style="padding:8px">${esc(w.purpose)}</td>
+                      <td style="padding:8px">${esc(w.start_iso)} → ${esc(w.end_iso)}</td>
+                      <td style="padding:8px">${w.available ? '<span class="pill free">Đã trống chỗ</span>' : '<span class="pill hold">Đang chờ</span>'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : ''}
       `;
       renderAdminBkTable();
     }
 
     function renderAdminBkTable() {
       const q = adminFilter.q.toLowerCase();
-      const list = B.filter(b => b.u !== 'seed' && (!adminFilter.st || b.st === adminFilter.st) && (String(b.id) + b.r + b.u + (b.n || '')).toLowerCase().includes(q));
-      $('#admin-bk-table-container').innerHTML = `
+      const list = B.filter(b => {
+        if (b.u === 'seed') return false;
+        if (adminFilter.st === 'conflict') {
+          if (!b.has_conflict) return false;
+        } else if (adminFilter.st && b.st !== adminFilter.st) {
+          return false;
+        }
+        return (String(b.id) + ' ' + b.r + ' ' + b.u + ' ' + (b.user_name || '') + ' ' + (b.n || '')).toLowerCase().includes(q);
+      });
+
+      const wrap = $('#admin-bk-table-container');
+      if (!wrap) return;
+      wrap.innerHTML = `
         <table style="width:100%;border-collapse:collapse;font-size:13px">
           <thead>
             <tr style="border-bottom:1px solid var(--border-subtle);text-align:left;color:var(--text-muted)">
               <th style="padding:10px 8px">Mã</th>
-              <th style="padding:10px 8px">Phòng</th>
+              <th style="padding:10px 8px">Phòng & Mục đích</th>
               <th style="padding:10px 8px">Ngày / Giờ</th>
               <th style="padding:10px 8px">Người đặt</th>
-              <th style="padding:10px 8px">Số tiền</th>
+              <th style="padding:10px 8px">Check-in</th>
               <th style="padding:10px 8px">Trạng thái</th>
-              <th style="padding:10px 8px">Thao tác</th>
+              <th style="padding:10px 8px">Thao tác điều phối</th>
             </tr>
           </thead>
           <tbody>
             ${list.length ? list.map(b => `
               <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
                 <td style="padding:10px 8px"><b>#${b.id}</b></td>
-                <td style="padding:10px 8px"><b>${b.r}</b><br><span style="font-size:11px;color:var(--text-muted)">${esc(b.n || '')}</span></td>
-                <td style="padding:10px 8px">${DN[b.d]}<br>${hh(b.f)} → ${hh(b.t)}</td>
-                <td style="padding:10px 8px">${esc(b.u)}</td>
-                <td style="padding:10px 8px;color:var(--emerald);font-weight:700">${fm(b.tot)}</td>
-                <td style="padding:10px 8px"><span class="pill ${b.st === 'ok' ? 'free' : (b.st === 'pending' ? 'cf' : (b.st === 'awaiting' ? 'hold' : 'occ'))}">${SL[b.st] || b.st}</span></td>
                 <td style="padding:10px 8px">
-                  ${(b.st === 'awaiting' || b.st === 'pending') ? `<button class="btn btn-sm" style="padding:4px 10px;font-size:11px" onclick="approveBooking(${b.id})">✅ Duyệt</button>` : ''}
-                  ${(b.st !== 'cancelled' && b.st !== 'rejected') ? `<button class="btn btn-sm btn-outline" style="padding:4px 10px;font-size:11px;margin-left:4px" onclick="rejectBooking(${b.id})">❌ Từ chối</button>` : ''}
-                  ${(b.st !== 'cancelled') ? `<button class="btn btn-sm btn-outline" style="padding:4px 8px;font-size:11px;margin-left:4px;color:var(--text-muted)" onclick="cancelBookingAdmin(${b.id})">🗑️ Huỷ</button>` : ''}
+                  <b style="color:var(--cyan)">${esc(b.r)}</b>
+                  ${b.has_conflict ? `<span class="pill cf" style="font-size:10px;padding:1px 6px;margin-left:4px">⚠️ Trùng</span>` : ''}
+                  ${b.is_recurring ? `<span class="pill" style="font-size:10px;padding:1px 6px;background:rgba(79,172,254,0.18);color:var(--blue)">🔁 ${b.recurring_weeks} tuần</span>` : ''}
+                  <br><span style="font-size:11.5px;color:var(--text-muted)">${esc(b.n || '')} (${b.attendees || 1} người)</span>
+                </td>
+                <td style="padding:10px 8px;white-space:nowrap">${esc(b.start_iso || DN[b.d])}<br><span style="color:var(--text-muted)">${hh(b.f)} → ${hh(b.t)}</span></td>
+                <td style="padding:10px 8px">
+                  <b>${esc(b.user_name || b.u)}</b><br>
+                  <span style="font-size:11px;color:var(--text-muted)">${b.user_role === 'teacher' ? '🎓 Giảng viên' : (b.user_role === 'admin' ? '👑 Admin' : '🎒 Sinh viên')}</span>
+                </td>
+                <td style="padding:10px 8px">
+                  ${b.checked_in ? `<span style="color:var(--emerald);font-size:11.5px;font-weight:700">✅ ${esc(b.checked_in_at || 'Đã vào')}</span>` : (b.is_no_show ? '<span style="color:var(--rose);font-size:11.5px;font-weight:700">🚫 Vắng mặt</span>' : '<span style="color:var(--text-dim);font-size:11.5px">Chưa</span>')}
+                </td>
+                <td style="padding:10px 8px"><span class="pill ${b.st === 'ok' ? 'free' : (b.st === 'awaiting' ? 'hold' : 'occ')}">${SL[b.st] || b.st}</span></td>
+                <td style="padding:10px 8px">
+                  <div style="display:flex;gap:4px;flex-wrap:wrap">
+                    ${(b.st === 'awaiting' || b.st === 'pending') ? (b.has_conflict
+                      ? `<button class="btn btn-sm" style="padding:4px 8px;font-size:11px" onclick="resolveConflictBooking(${b.id})">⚖️ Ưu tiên duyệt</button>`
+                      : `<button class="btn btn-sm" style="padding:4px 8px;font-size:11px" onclick="approveBooking(${b.id})">✅ Duyệt</button>`)
+                    : ''}
+                    ${(b.st === 'awaiting' || b.st === 'ok') ? `<button class="btn btn-sm btn-outline" style="padding:4px 8px;font-size:11px;color:var(--cyan)" onclick="openReassignModal(${b.id})" title="Chuyển phòng khác">🔀 Đổi phòng</button>` : ''}
+                    ${(b.st === 'ok' && !b.checked_in) ? `<button class="btn btn-sm btn-outline" style="padding:4px 8px;font-size:11px;color:var(--emerald)" onclick="adminCheckinBooking(${b.id}, 'checkin')">📲 Check-in</button>` : ''}
+                    ${(b.st !== 'cancelled' && b.st !== 'rejected') ? `<button class="btn btn-sm btn-outline" style="padding:4px 8px;font-size:11px" onclick="rejectBooking(${b.id})">❌ Từ chối</button>` : ''}
+                    ${(b.st !== 'cancelled') ? `<button class="btn btn-sm btn-outline" style="padding:4px 8px;font-size:11px;color:var(--text-muted)" onclick="cancelBookingAdmin(${b.id})">🗑️</button>` : ''}
+                  </div>
                 </td>
               </tr>
             `).join('') : '<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--text-muted)">Không tìm thấy đơn nào phù hợp.</td></tr>'}
           </tbody>
         </table>
       `;
+    }
+
+    function resolveConflictBooking(id) {
+      if (!confirm(`Ưu tiên duyệt đơn #${id} và tự động từ chối các đơn chờ khác trùng khung giờ tại phòng này?`)) return;
+      fetch('/api/nexus/admin/booking/resolve-conflict/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ booking_id: id })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          toast('✅ ' + data.message);
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
+    function openReassignModal(id) {
+      const b = B.find(x => x.id === id);
+      if (!b) return;
+      const curRoom = R.find(x => x.c === b.r) || R[0];
+      const candidates = R.filter(x => x.id !== b.room_id && !x.maint && x.is_active !== false && x.cap >= (b.attendees || 1));
+      mo(`
+        <div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:20px;color:#fff;margin-bottom:6px">🔀 Điều chuyển phòng cho đơn #${id}</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px">
+            Hiện tại: <b style="color:var(--cyan)">${esc(b.r)}</b> • ${esc(b.start_iso || DN[b.d])} (${hh(b.f)}→${hh(b.t)}) • ${b.attendees || 1} người
+          </p>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Chọn phòng mới phù hợp sức chứa (${b.attendees || 1}+ chỗ)</label>
+            <select class="form-control" id="reassign-room-id">
+              ${candidates.length ? candidates.map(x => {
+                const busy = B.some(o => o.id !== b.id && o.r === x.c && o.date === b.date && o.st !== 'cancelled' && o.st !== 'rejected' && b.f < o.t && b.t > o.f);
+                return `<option value="${x.id}">${x.c} — ${x.n} (${x.cap} chỗ) ${busy ? '[Có lịch trùng]' : '[✓ Trống]'}</option>`;
+              }).join('') : '<option value="">Không có phòng phù hợp</option>'}
+            </select>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#fff;margin-bottom:16px;cursor:pointer">
+            <input type="checkbox" id="reassign-approve" checked> Tự động duyệt đơn sau khi chuyển phòng
+          </label>
+          <div style="display:flex;gap:10px">
+            <button class="btn" style="flex:1" onclick="confirmReassign(${id})">✅ Xác nhận điều chuyển</button>
+            <button class="btn btn-outline" onclick="cmm()">Đóng</button>
+          </div>
+        </div>
+      `, 'min(480px, 100%)');
+    }
+
+    function confirmReassign(id) {
+      const targetId = $('#reassign-room-id') ? $('#reassign-room-id').value : '';
+      const autoApprove = $('#reassign-approve') ? $('#reassign-approve').checked : true;
+      if (!targetId) { toast('⚠️ Chưa có phòng thay thế phù hợp', 'warning'); return; }
+      fetch('/api/nexus/admin/booking/reassign/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ booking_id: id, target_room_id: +targetId, auto_approve: autoApprove })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          cmm();
+          toast('🔀 ' + data.message);
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
+    function bulkApproveBookings() {
+      if (!confirm('Duyệt nhanh toàn bộ các đơn chờ KHÔNG bị trùng lịch?')) return;
+      fetch('/api/nexus/admin/booking/bulk-approve/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          toast('⚡ ' + data.message);
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
+    function adminCheckinBooking(id, action) {
+      const msg = action === 'release' ? `Kết thúc sớm ca #${id} và nhả phòng trống ngay lập tức?` : null;
+      if (msg && !confirm(msg)) return;
+      fetch('/api/nexus/admin/booking/checkin/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ booking_id: id, action: action })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          toast('✅ ' + data.message);
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
     }
 
     function approveBooking(id) {
@@ -2547,28 +3192,21 @@
           toast('⚠️ ' + data.message, 'warning');
         }
       })
-      .catch(() => {
-        const b = B.find(x => x.id === id);
-        if (b) b.st = 'ok';
-        sv();
-        tl();
-        adm();
-        toast('✅ Đã duyệt đơn #' + id);
-      });
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
     }
 
     function rejectBooking(id) {
       const templates = [
         'Trùng lịch thi học kỳ hoặc sự kiện chung của nhà trường',
-        'Bảo trì kỹ thuật và nâng cấp trang thiết bị phòng đột xuất',
-        'Quy mô số người đăng ký vượt quá sức chứa tối đa',
-        'Phòng họp ưu tiên phục vụ phiên họp Hội đồng Khoa',
-        'Thông tin mục đích sử dụng chưa cụ thể / hợp lệ'
+        'Bảo trì kỹ thuật và nâng cấp thiết bị phòng Lab đột xuất',
+        'Quy mô số người đăng ký vượt quá sức chứa tối đa của phòng',
+        'Ưu tiên phục vụ lớp thực hành chính khóa / Hội đồng Khoa',
+        'Thông tin mục đích sử dụng chưa cụ thể / không hợp lệ'
       ];
       mo(`
         <div>
           <h3 style="font-family:'Sora',sans-serif;font-size:20px;color:#fff;margin-bottom:6px">❌ Từ chối đơn #${id}</h3>
-          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Chọn lý do mẫu hoặc tự nhập lý do để giải thích rõ ràng cho người đặt:</p>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Chọn lý do mẫu của nhà trường hoặc tự nhập lý do chi tiết:</p>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">
             ${templates.map(t => `<button type="button" class="btn btn-sm btn-outline" style="font-size:11px;padding:4px 8px;border-radius:99px" onclick="$('#rej-reason-txt').value='${t}'">${t}</button>`).join('')}
           </div>
@@ -2602,13 +3240,7 @@
           toast('⚠️ ' + data.message, 'warning');
         }
       })
-      .catch(() => {
-        const b = B.find(x => x.id === id);
-        if (b) b.st = 'rejected';
-        sv();
-        tl();
-        adm();
-      });
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
     }
 
     function cancelBookingAdmin(id) {
@@ -2631,15 +3263,15 @@
     }
 
     function exportCsv() {
-      const headers = 'Mã,Phòng,Mục đích,Ngày,Giờ bắt đầu,Giờ kết thúc,Người đặt,Số tiền,Trạng thái\n';
+      const headers = 'Mã,Phòng,Mục đích,Ngày giờ,Từ,Đến,Người đặt,Vai trò,Check-in,Trạng thái\n';
       const rows = B.filter(b => b.u !== 'seed').map(b =>
-        `"${b.id}","${b.r}","${(b.n || '').replace(/"/g, '""')}","${DN[b.d]}","${b.f}:00","${b.t}:00","${b.u}","${b.tot}","${SL[b.st] || b.st}"`
+        `"${b.id}","${b.r}","${(b.n || '').replace(/"/g, '""')}","${b.start_iso || DN[b.d]}","${hh(b.f)}","${hh(b.t)}","${b.user_name || b.u}","${b.user_role || ''}","${b.checked_in ? 'Đã check-in' : 'Chưa'}","${SL[b.st] || b.st}"`
       ).join('\n');
       const blob = new Blob(['\uFEFF' + headers + rows], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `nexus_bookings_report_${new Date().toISOString().split('T')[0]}.csv`;
+      a.download = `school_lab_bookings_${new Date().toISOString().split('T')[0]}.csv`;
       a.click();
       toast('📥 Đã xuất báo cáo CSV thành công!');
     }
@@ -2654,6 +3286,7 @@
       .then(d => {
         if (d.success) {
           toast('💾 ' + d.message);
+          syncDjangoBackend();
         } else {
           toast('⚠️ ' + (d.message || 'Lỗi cập nhật phòng'), 'warning');
         }
@@ -2661,130 +3294,251 @@
       .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
     }
 
+    function updateRoomBackendById(roomId, payload) {
+      fetch('/api/nexus/admin/room/update/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ room_id: roomId, ...payload })
+      })
+      .then(res => res.json())
+      .then(d => {
+        if (d.success) {
+          toast('💾 ' + d.message);
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + (d.message || 'Lỗi cập nhật phòng'), 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
+    // TAB 3: Quản lý Phòng Lab & Cơ sở vật chất
     function renderAdminRm() {
+      const filteredRooms = R.filter(r => {
+        if (adminRoomFilter === 'lab') return r.room_type === 'lab';
+        if (adminRoomFilter === 'classroom') return r.room_type === 'classroom';
+        if (adminRoomFilter === 'meeting') return r.room_type === 'meeting';
+        if (adminRoomFilter === 'maint') return r.maint || r.is_active === false;
+        return true;
+      });
+
       $('#act').innerHTML = `
-        <h2 style="font-size:26px;color:#fff;margin-bottom:8px">🏫 Quản lý danh mục phòng</h2>
-        <p style="font-size:13.5px;color:var(--text-muted);margin-bottom:18px">Các thông số phòng được cập nhật trực tiếp vào hệ thống 3D và cơ sở dữ liệu phòng học.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px">
+          <div>
+            <h2 style="font-size:26px;color:#fff;margin:0">🧪 Quản lý Phòng Lab & Thiết bị</h2>
+            <p style="font-size:13.5px;color:var(--text-muted);margin-top:4px">Thêm phòng Lab mới, cập nhật thiết bị, sức chứa hoặc bật chế độ bảo trì đồng bộ tức thì lên bản đồ 3D.</p>
+          </div>
+          <button class="btn btn-sm" onclick="openRoomModal()">➕ Thêm Phòng / Lab mới</button>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+          ${[
+            ['all', `Tất cả (${R.length})`],
+            ['lab', `🧪 Phòng Lab (${R.filter(r => r.room_type === 'lab').length})`],
+            ['classroom', `🏫 Phòng học (${R.filter(r => r.room_type === 'classroom').length})`],
+            ['meeting', `💼 Phòng họp (${R.filter(r => r.room_type === 'meeting').length})`],
+            ['maint', `🔧 Bảo trì (${R.filter(r => r.maint || r.is_active === false).length})`]
+          ].map(x => `<button class="chip ${adminRoomFilter === x[0] ? 'on' : ''}" onclick="adminRoomFilter='${x[0]}';renderAdminRm()">${x[1]}</button>`).join('')}
+        </div>
+
         <div class="glass" style="overflow-x:auto;padding:16px">
           <table style="width:100%;border-collapse:collapse;font-size:13px">
             <thead>
               <tr style="border-bottom:1px solid var(--border-subtle);text-align:left;color:var(--text-muted)">
-                <th style="padding:10px 8px">Mã phòng</th>
-                <th style="padding:10px 8px">Tên phòng</th>
+                <th style="padding:10px 8px">Mã & Tên phòng</th>
+                <th style="padding:10px 8px">Loại</th>
                 <th style="padding:10px 8px">Sức chứa</th>
-                <th style="padding:10px 8px">Vị trí</th>
-                <th style="padding:10px 8px">Giá thuê / giờ</th>
+                <th style="padding:10px 8px">Vị trí & Thiết bị</th>
                 <th style="padding:10px 8px">Trạng thái</th>
+                <th style="padding:10px 8px">Thao tác</th>
               </tr>
             </thead>
             <tbody>
-              ${R.map(r => `
+              ${filteredRooms.length ? filteredRooms.map(r => `
                 <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
-                  <td style="padding:10px 8px"><b style="color:var(--cyan)">${r.c}</b></td>
-                  <td style="padding:10px 8px"><span style="font-weight:600;color:#fff">${r.n}</span></td>
                   <td style="padding:10px 8px">
-                    <input class="form-control" type="number" style="width:80px;padding:6px 10px" value="${r.cap}" onchange="r.cap=+this.value;sv();tl();calcEstimatePrice();updateRoomBackend('${r.c}', { capacity: +this.value })">
+                    <b style="color:var(--cyan)">${esc(r.c)}</b> — <span style="font-weight:700;color:#fff">${esc(r.n)}</span>
                   </td>
+                  <td style="padding:10px 8px"><span class="pill" style="background:rgba(56,189,248,0.12);color:var(--cyan)">${esc(r.room_type_display || 'Phòng học')}</span></td>
+                  <td style="padding:10px 8px"><b>${r.cap}</b> chỗ</td>
                   <td style="padding:10px 8px">
-                    <input class="form-control" style="width:160px;padding:6px 10px" value="${esc(r.loc)}" onchange="r.loc=this.value;sv();calcEstimatePrice();updateRoomBackend('${r.c}', { location: this.value })">
+                    <span style="color:#fff">${esc(r.loc)}</span><br>
+                    <span style="font-size:11.5px;color:var(--text-muted)">${esc(r.equipment_text || r.eq.map(e => E[e] || e).join(', '))}</span>
                   </td>
+                  <td style="padding:10px 8px"><span class="pill ${r.s}">${SN[r.s] || 'Trống'}</span></td>
                   <td style="padding:10px 8px">
-                    <input class="form-control" type="number" style="width:110px;padding:6px 10px" value="${PX(r)}" onchange="D.pr[r.c]=+this.value;sv();calcEstimatePrice();toast('Đã lưu cấu hình giá')">
-                  </td>
-                  <td style="padding:10px 8px">
-                    <select class="form-control" style="width:130px;padding:6px 10px" onchange="r.s=this.value;r.lk=1;sv();updateLiveStats();updateRoomBackend('${r.c}', { is_active: (this.value !== 'maint') })">
-                      ${Object.keys(SN).map(k => `<option value="${k}" ${r.s === k ? 'selected' : ''}>${SN[k]}</option>`).join('')}
-                    </select>
-                    ${r.lk ? `<button class="btn btn-sm btn-outline" style="font-size:11px;padding:2px 8px;margin-top:4px" onclick="r.lk=0;sv();adm('rm');updateRoomBackend('${r.c}', { is_active: true });toast('Đã mở tự động')">Mở tự động</button>` : ''}
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                      <button class="btn btn-sm btn-outline" style="padding:4px 9px;font-size:11.5px" onclick="openRoomModal(${r.id})">✏️ Sửa</button>
+                      <button class="btn btn-sm btn-outline" style="padding:4px 9px;font-size:11.5px;color:${r.maint ? 'var(--emerald)' : '#c4b5fd'}" onclick="updateRoomBackendById(${r.id}, { is_active: ${!!r.maint} })">${r.maint ? '✅ Mở hoạt động' : '🔧 Bảo trì'}</button>
+                      <button class="btn btn-sm btn-outline" style="padding:4px 9px;font-size:11.5px;color:#f87171;border-color:rgba(239,68,68,0.3)" onclick="deleteRoomBackend(${r.id}, '${esc(r.n)}')">🗑️</button>
+                    </div>
                   </td>
                 </tr>
-              `).join('')}
+              `).join('') : '<tr><td colspan="6" style="padding:24px;text-align:center;color:var(--text-muted)">Không có phòng nào thuộc nhóm này.</td></tr>'}
             </tbody>
           </table>
         </div>
       `;
     }
 
-    let adminUserFilter = '';
+    function openRoomModal(roomId) {
+      const r = roomId ? R.find(x => x.id === roomId) : null;
+      mo(`
+        <div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:20px;color:#fff;margin-bottom:6px">${r ? '✏️ Cập nhật thông tin phòng' : '➕ Thêm Phòng Lab / Phòng học mới'}</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Phòng mới sẽ tự động đồng bộ vào Cổng Đặt phòng (GV/SV) và mô phỏng 3D.</p>
+          <form onsubmit="event.preventDefault();submitRoomForm(${r ? r.id : 'null'});" style="display:grid;gap:12px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="form-group">
+                <label>Tên & Mã phòng *</label>
+                <input class="form-control" id="rm-name" required value="${esc(r ? r.n : '')}" placeholder="vd: Lab IoT D401">
+              </div>
+              <div class="form-group">
+                <label>Loại phòng</label>
+                <select class="form-control" id="rm-type">
+                  <option value="lab" ${!r || r.room_type === 'lab' ? 'selected' : ''}>Phòng lab</option>
+                  <option value="classroom" ${r && r.room_type === 'classroom' ? 'selected' : ''}>Phòng học</option>
+                  <option value="meeting" ${r && r.room_type === 'meeting' ? 'selected' : ''}>Phòng họp</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="form-group">
+                <label>Sức chứa (Số chỗ / Máy) *</label>
+                <input class="form-control" id="rm-cap" type="number" min="1" required value="${r ? r.cap : 30}">
+              </div>
+              <div class="form-group">
+                <label>Vị trí (Tòa / Tầng)</label>
+                <input class="form-control" id="rm-loc" value="${esc(r ? r.loc : '')}" placeholder="vd: Tòa D, tầng 4">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Trang thiết bị trong phòng</label>
+              <input class="form-control" id="rm-eq" value="${esc(r ? (r.equipment_text || '') : '30 PC cấu hình cao, Máy chiếu, Điều hoà')}" placeholder="vd: PC cấu hình cao, Máy chiếu, Bộ kit Arduino">
+            </div>
+            <div class="form-group">
+              <label>Link ảnh minh họa (URL)</label>
+              <input class="form-control" id="rm-img" value="${esc(r ? (r.image_url || '') : '')}" placeholder="https://...">
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#fff;cursor:pointer">
+              <input type="checkbox" id="rm-active" ${!r || (!r.maint && r.is_active !== false) ? 'checked' : ''}> Đang mở hoạt động (Bỏ chọn để chuyển sang Bảo trì)
+            </label>
+            <div style="display:flex;gap:10px;margin-top:6px">
+              <button class="btn" type="submit" style="flex:1">💾 ${r ? 'Lưu thay đổi' : 'Tạo phòng ngay'}</button>
+              <button class="btn btn-outline" type="button" onclick="cmm()">Đóng</button>
+            </div>
+          </form>
+        </div>
+      `, 'min(540px, 100%)');
+    }
 
+    function submitRoomForm(roomId) {
+      const payload = {
+        name: $('#rm-name').value.trim(),
+        room_type: $('#rm-type').value,
+        capacity: parseInt($('#rm-cap').value) || 30,
+        location: $('#rm-loc').value.trim(),
+        equipment: $('#rm-eq').value.trim(),
+        image_url: $('#rm-img').value.trim(),
+        is_active: $('#rm-active').checked
+      };
+      if (roomId) payload.room_id = roomId;
+      const endpoint = roomId ? '/api/nexus/admin/room/update/' : '/api/nexus/admin/room/create/';
+      fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          cmm();
+          toast('💾 ' + data.message);
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
+    function deleteRoomBackend(roomId, name) {
+      if (!confirm(`Xóa vĩnh viễn phòng "${name}" và toàn bộ lịch sử đặt của phòng này?\nNếu chỉ muốn tạm đóng cửa, hãy dùng nút "Bảo trì".`)) return;
+      fetch('/api/nexus/admin/room/delete/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ room_id: roomId })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          toast('🗑️ ' + data.message);
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
+    // TAB 4: Quản lý Tài khoản GV / SV
     function renderAdminUs() {
       const users = D.users || [];
-      const q = adminUserFilter.toLowerCase().trim();
-      const filtered = users.filter(u => !q || (u.username + ' ' + (u.name || '') + ' ' + (u.email || '')).toLowerCase().includes(q));
-
       const adminCount = users.filter(u => u.role === 'admin' || u.is_superuser || u.is_staff).length;
       const teacherCount = users.filter(u => u.role === 'teacher').length;
       const studentCount = users.filter(u => u.role === 'student' && !u.is_staff && !u.is_superuser).length;
+      const lockedCount = users.filter(u => u.is_active === false).length;
 
       $('#act').innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:12px">
           <div>
-            <h2 style="font-size:26px;color:#fff;margin:0 0 4px">👥 Quản lý người dùng</h2>
-            <p style="font-size:13.5px;color:var(--text-muted);margin:0">Quản trị danh sách tài khoản, phân quyền Giảng viên / Sinh viên / Admin và theo dõi hoạt động.</p>
+            <h2 style="font-size:26px;color:#fff;margin:0 0 4px">👥 Quản lý Tài khoản Trường học</h2>
+            <p style="font-size:13.5px;color:var(--text-muted);margin:0">Quản trị Giảng viên, Sinh viên, phân quyền, khóa tài khoản vi phạm hoặc cấp lại mật khẩu.</p>
           </div>
           <div style="display:flex;gap:8px">
             <button class="btn btn-sm" onclick="toggleNewUserForm()">➕ Thêm tài khoản</button>
-            <button class="btn btn-sm btn-outline" onclick="syncDjangoBackend();toast('🔄 Đang làm mới dữ liệu người dùng...')">🔄 Làm mới</button>
-            <a href="/admin/auth/user/" target="_blank" class="btn btn-sm btn-outline" style="text-decoration:none">Django Admin ↗</a>
+            <button class="btn btn-sm btn-outline" onclick="syncDjangoBackend();toast('🔄 Đang làm mới...')">🔄 Làm mới</button>
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:18px">
-          <div class="glass" style="padding:14px 18px">
-            <span style="font-size:11.5px;color:var(--text-muted);text-transform:uppercase;font-weight:600">Tổng tài khoản</span>
-            <b style="display:block;font-size:22px;color:#fff;margin-top:2px">${users.length}</b>
-          </div>
-          <div class="glass" style="padding:14px 18px">
-            <span style="font-size:11.5px;color:var(--text-muted);text-transform:uppercase;font-weight:600">Quản trị viên</span>
-            <b style="display:block;font-size:22px;color:var(--cyan);margin-top:2px">${adminCount}</b>
-          </div>
-          <div class="glass" style="padding:14px 18px">
-            <span style="font-size:11.5px;color:var(--text-muted);text-transform:uppercase;font-weight:600">Giảng viên</span>
-            <b style="display:block;font-size:22px;color:var(--blue);margin-top:2px">${teacherCount}</b>
-          </div>
-          <div class="glass" style="padding:14px 18px">
-            <span style="font-size:11.5px;color:var(--text-muted);text-transform:uppercase;font-weight:600">Sinh viên</span>
-            <b style="display:block;font-size:22px;color:var(--emerald);margin-top:2px">${studentCount}</b>
-          </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px">
+          <div class="glass" style="padding:14px 16px"><span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700">Tổng tài khoản</span><b style="display:block;font-size:22px;color:#fff;margin-top:2px">${users.length}</b></div>
+          <div class="glass" style="padding:14px 16px"><span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700">Quản trị viên</span><b style="display:block;font-size:22px;color:var(--cyan);margin-top:2px">${adminCount}</b></div>
+          <div class="glass" style="padding:14px 16px"><span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700">Giảng viên</span><b style="display:block;font-size:22px;color:var(--blue);margin-top:2px">${teacherCount}</b></div>
+          <div class="glass" style="padding:14px 16px"><span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700">Sinh viên</span><b style="display:block;font-size:22px;color:var(--emerald);margin-top:2px">${studentCount}</b></div>
+          <div class="glass" style="padding:14px 16px"><span style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700">Đang khóa</span><b style="display:block;font-size:22px;color:var(--rose);margin-top:2px">${lockedCount}</b></div>
         </div>
 
-        <!-- Collapsible Add User Card -->
-        <div id="admin-new-user-card" class="glass" style="display:none;padding:20px;margin-bottom:18px;border:1px solid rgba(0,240,255,0.3)">
+        <div id="admin-new-user-card" class="glass" style="display:none;padding:20px;margin-bottom:16px;border:1px solid rgba(0,240,255,0.3)">
           <h4 style="font-family:'Sora',sans-serif;font-size:16px;color:#fff;margin-bottom:12px">✨ Tạo tài khoản người dùng mới</h4>
-          <form id="form-admin-create-user" onsubmit="submitNewUser(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+          <form id="form-admin-create-user" onsubmit="submitNewUser(event)" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
+            <div class="form-group"><label>Tên tài khoản *</label><input class="form-control" id="anu-username" required placeholder="vd: gv_nguyenvana"></div>
+            <div class="form-group"><label>Mật khẩu *</label><input class="form-control" id="anu-password" type="password" required placeholder="Tối thiểu 6 ký tự"></div>
+            <div class="form-group"><label>Họ và tên</label><input class="form-control" id="anu-name" placeholder="vd: ThS. Nguyễn Văn A"></div>
+            <div class="form-group"><label>Email</label><input class="form-control" id="anu-email" type="email" placeholder="a@university.edu.vn"></div>
             <div class="form-group">
-              <label>Tên tài khoản (Username) *</label>
-              <input class="form-control" id="anu-username" required placeholder="vd: le_van_a">
-            </div>
-            <div class="form-group">
-              <label>Mật khẩu ban đầu *</label>
-              <input class="form-control" id="anu-password" type="password" required placeholder="Tối thiểu 6 ký tự">
-            </div>
-            <div class="form-group">
-              <label>Họ và tên</label>
-              <input class="form-control" id="anu-name" placeholder="vd: Lê Văn A">
-            </div>
-            <div class="form-group">
-              <label>Email</label>
-              <input class="form-control" id="anu-email" type="email" placeholder="a@university.edu.vn">
-            </div>
-            <div class="form-group">
-              <label>Vai trò hệ thống</label>
+              <label>Vai trò</label>
               <select class="form-control" id="anu-role">
                 <option value="student">Sinh viên (Student)</option>
                 <option value="teacher">Giảng viên (Teacher)</option>
-                <option value="admin">Ban quản lý (Admin)</option>
+                <option value="admin">Quản trị viên (Admin)</option>
               </select>
             </div>
             <div style="display:flex;align-items:flex-end;gap:8px">
-              <button class="btn" type="submit" style="height:42px;flex:1">💾 Xác nhận tạo</button>
+              <button class="btn" type="submit" style="height:42px;flex:1">💾 Tạo tài khoản</button>
               <button class="btn btn-outline" type="button" onclick="toggleNewUserForm()" style="height:42px">Đóng</button>
             </div>
           </form>
         </div>
 
-        <div style="margin-bottom:14px">
-          <input class="form-control" placeholder="🔍 Tìm theo tài khoản, tên, email..." value="${esc(adminUserFilter)}" oninput="adminUserFilter=this.value;renderAdminUsTable()" style="max-width:320px">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <input class="form-control" placeholder="🔍 Tìm theo tài khoản, tên, email..." value="${esc(adminUserFilter)}" oninput="adminUserFilter=this.value;renderAdminUsTable()" style="max-width:300px">
+          <select class="form-control" onchange="adminUserRoleFilter=this.value;renderAdminUsTable()" style="max-width:190px">
+            <option value="all" ${adminUserRoleFilter === 'all' ? 'selected' : ''}>Tất cả vai trò</option>
+            <option value="teacher" ${adminUserRoleFilter === 'teacher' ? 'selected' : ''}>🎓 Giảng viên</option>
+            <option value="student" ${adminUserRoleFilter === 'student' ? 'selected' : ''}>🎒 Sinh viên</option>
+            <option value="admin" ${adminUserRoleFilter === 'admin' ? 'selected' : ''}>👑 Quản trị viên</option>
+          </select>
         </div>
 
         <div class="glass" style="overflow-x:auto;padding:16px" id="admin-user-table-wrap"></div>
@@ -2794,23 +3548,21 @@
 
     function toggleNewUserForm() {
       const card = $('#admin-new-user-card');
-      if (card) {
-        card.style.display = card.style.display === 'none' ? 'block' : 'none';
-      }
+      if (card) card.style.display = card.style.display === 'none' ? 'block' : 'none';
     }
 
     function submitNewUser(e) {
       e.preventDefault();
-      const u = $('#anu-username').value.trim();
-      const p = $('#anu-password').value;
-      const n = $('#anu-name').value.trim();
-      const em = $('#anu-email').value.trim();
-      const r = $('#anu-role').value;
-
       fetch('/api/nexus/admin/user/create/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: u, password: p, name: n, email: em, role: r })
+        body: JSON.stringify({
+          username: $('#anu-username').value.trim(),
+          password: $('#anu-password').value,
+          name: $('#anu-name').value.trim(),
+          email: $('#anu-email').value.trim(),
+          role: $('#anu-role').value
+        })
       })
       .then(res => res.json())
       .then(data => {
@@ -2829,13 +3581,10 @@
     function renderAdminUsTable() {
       const users = D.users || [];
       const q = adminUserFilter.toLowerCase().trim();
-      const list = users.filter(u => !q || (u.username + ' ' + (u.name || '') + ' ' + (u.email || '')).toLowerCase().includes(q));
-
-      const roleBadges = {
-        'admin': '<span class="pill occ" style="background:rgba(168,85,247,0.15);color:#c084fc;border:1px solid rgba(168,85,247,0.3)">👑 Quản trị viên</span>',
-        'teacher': '<span class="pill cf" style="background:rgba(0,240,255,0.15);color:var(--cyan);border:1px solid rgba(0,240,255,0.3)">🎓 Giảng viên</span>',
-        'student': '<span class="pill free">🎒 Sinh viên</span>'
-      };
+      const list = users.filter(u => {
+        if (adminUserRoleFilter !== 'all' && u.role !== adminUserRoleFilter) return false;
+        return !q || (u.username + ' ' + (u.name || '') + ' ' + (u.email || '')).toLowerCase().includes(q);
+      });
 
       const wrap = $('#admin-user-table-wrap');
       if (!wrap) return;
@@ -2844,44 +3593,75 @@
         <table style="width:100%;border-collapse:collapse;font-size:13px">
           <thead>
             <tr style="border-bottom:1px solid var(--border-subtle);text-align:left;color:var(--text-muted)">
-              <th style="padding:10px 8px">ID & Tài khoản</th>
-              <th style="padding:10px 8px">Họ và tên</th>
-              <th style="padding:10px 8px">Email</th>
+              <th style="padding:10px 8px">Tài khoản</th>
+              <th style="padding:10px 8px">Họ tên & Email</th>
               <th style="padding:10px 8px">Vai trò</th>
-              <th style="padding:10px 8px">Ngày tham gia</th>
-              <th style="padding:10px 8px">Đơn đặt / Chi tiêu</th>
-              <th style="padding:10px 8px">Thao tác</th>
+              <th style="padding:10px 8px">Trạng thái</th>
+              <th style="padding:10px 8px">Lượt đặt / Vắng mặt</th>
+              <th style="padding:10px 8px">Thao tác quản trị</th>
             </tr>
           </thead>
           <tbody>
             ${list.length ? list.map(u => `
-              <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
-                <td style="padding:10px 8px"><b style="color:#fff">#${u.id}</b> <span style="color:var(--cyan);font-weight:600">${esc(u.username)}</span></td>
-                <td style="padding:10px 8px">${esc(u.name || '—')}</td>
-                <td style="padding:10px 8px;color:var(--text-muted)">${esc(u.email || '—')}</td>
-                <td style="padding:10px 8px">${roleBadges[u.role] || `<span class="pill">${u.role}</span>`}</td>
-                <td style="padding:10px 8px">${u.date_joined}</td>
-                <td style="padding:10px 8px">
-                  <b>${u.bookings_count}</b> đơn<br>
-                  <span style="font-size:11px;color:var(--emerald);font-weight:700">${fm(u.total_spent)}</span>
-                </td>
+              <tr style="border-bottom:1px solid rgba(255,255,255,0.06);opacity:${u.is_active === false ? '0.6' : '1'}">
+                <td style="padding:10px 8px"><b style="color:#fff">#${u.id}</b> <span style="color:var(--cyan);font-weight:700">${esc(u.username)}</span><br><span style="font-size:11px;color:var(--text-dim)">Tham gia ${u.date_joined}</span></td>
+                <td style="padding:10px 8px"><b>${esc(u.name || '—')}</b><br><span style="font-size:11.5px;color:var(--text-muted)">${esc(u.email || '—')}</span></td>
                 <td style="padding:10px 8px">
                   ${!u.is_superuser ? `
-                    <button class="btn btn-sm btn-outline" style="padding:3px 8px;font-size:11px" onclick="toggleUserRole(${u.id})">🔄 Đổi quyền</button>
-                    ${(D.u && D.u.username !== u.username) ? `
-                      <button class="btn btn-sm btn-outline" style="padding:3px 8px;font-size:11px;margin-left:4px;color:#f87171;border-color:rgba(239,68,68,0.3)" onclick="deleteUserAccount(${u.id}, '${esc(u.username)}')">🗑️ Xoá</button>
+                    <select class="form-control" style="padding:5px 8px;font-size:12px;width:140px" onchange="toggleUserRole(${u.id}, this.value)">
+                      <option value="student" ${u.role === 'student' ? 'selected' : ''}>🎒 Sinh viên</option>
+                      <option value="teacher" ${u.role === 'teacher' ? 'selected' : ''}>🎓 Giảng viên</option>
+                      <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>👑 Quản trị viên</option>
+                    </select>
+                  ` : '<span class="pill occ" style="background:rgba(168,85,247,0.18);color:#c084fc">👑 Superuser</span>'}
+                </td>
+                <td style="padding:10px 8px">
+                  ${u.is_active === false ? '<span class="pill occ">🔒 Đã khóa</span>' : '<span class="pill free">● Hoạt động</span>'}
+                </td>
+                <td style="padding:10px 8px">
+                  <b>${u.bookings_count}</b> đơn (${u.approved_count || 0} duyệt)<br>
+                  <span style="font-size:11px;color:${u.no_show_count ? 'var(--rose)' : 'var(--text-muted)'}">${u.no_show_count ? `⚠️ ${u.no_show_count} lần vắng mặt` : 'Chưa vắng mặt'}</span>
+                </td>
+                <td style="padding:10px 8px">
+                  <div style="display:flex;gap:5px;flex-wrap:wrap">
+                    ${(!u.is_superuser && (!D.u || D.u.username !== u.username)) ? `
+                      <button class="btn btn-sm btn-outline" style="padding:3px 8px;font-size:11px" onclick="toggleUserActive(${u.id})">${u.is_active === false ? '🔓 Mở khóa' : '🔒 Khóa'}</button>
                     ` : ''}
-                  ` : '<span style="font-size:11px;color:var(--text-muted)">Toàn quyền</span>'}
+                    ${(!u.is_superuser) ? `
+                      <button class="btn btn-sm btn-outline" style="padding:3px 8px;font-size:11px;color:var(--cyan)" onclick="openResetPasswordModal(${u.id}, '${esc(u.username)}')">🔑 Đặt lại MK</button>
+                    ` : ''}
+                    ${(!u.is_superuser && (!D.u || D.u.username !== u.username)) ? `
+                      <button class="btn btn-sm btn-outline" style="padding:3px 8px;font-size:11px;color:#f87171;border-color:rgba(239,68,68,0.3)" onclick="deleteUserAccount(${u.id}, '${esc(u.username)}')">🗑️</button>
+                    ` : ''}
+                  </div>
                 </td>
               </tr>
-            `).join('') : '<tr><td colspan="7" style="padding:24px;text-align:center;color:var(--text-muted)">Chưa có dữ liệu người dùng nào phù hợp.</td></tr>'}
+            `).join('') : '<tr><td colspan="6" style="padding:24px;text-align:center;color:var(--text-muted)">Không có người dùng nào phù hợp.</td></tr>'}
           </tbody>
         </table>
       `;
     }
 
-    function toggleUserRole(userId) {
+    function toggleUserRole(userId, newRole) {
       fetch('/api/nexus/admin/user/toggle-role/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: userId, role: newRole })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          toast('✅ ' + data.message);
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
+    function toggleUserActive(userId) {
+      fetch('/api/nexus/admin/user/toggle-active/', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ user_id: userId })
@@ -2889,8 +3669,46 @@
       .then(res => res.json())
       .then(data => {
         if (data.success) {
-          toast('✅ ' + data.message);
+          toast('🔐 ' + data.message);
           syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
+    function openResetPasswordModal(userId, username) {
+      mo(`
+        <div>
+          <h3 style="font-family:'Sora',sans-serif;font-size:20px;color:#fff;margin-bottom:6px">🔑 Đặt lại mật khẩu</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:14px">Cấp mật khẩu mới cho tài khoản <b style="color:var(--cyan)">${esc(username)}</b>:</p>
+          <form onsubmit="event.preventDefault();submitResetPassword(${userId});">
+            <div class="form-group" style="margin-bottom:14px">
+              <label>Mật khẩu mới * (tối thiểu 6 ký tự)</label>
+              <input class="form-control" id="adm-reset-pw" type="password" required placeholder="Nhập mật khẩu mới">
+            </div>
+            <div style="display:flex;gap:10px">
+              <button class="btn" type="submit" style="flex:1">💾 Cập nhật mật khẩu</button>
+              <button class="btn btn-outline" type="button" onclick="cmm()">Đóng</button>
+            </div>
+          </form>
+        </div>
+      `, 'min(420px, 100%)');
+    }
+
+    function submitResetPassword(userId) {
+      const pw = $('#adm-reset-pw').value;
+      fetch('/api/nexus/admin/user/reset-password/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: userId, new_password: pw })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          cmm();
+          toast('✅ ' + data.message);
         } else {
           toast('⚠️ ' + data.message, 'warning');
         }
@@ -2917,12 +3735,121 @@
       .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
     }
 
+    // TAB 5: Báo cáo Hiệu suất & Khung giờ cao điểm
+    function renderAdminRp(ub, aw) {
+      const ok = ub.filter(b => b.st === 'ok');
+      const totalHours = ok.reduce((s, b) => s + Math.max(0, b.t - b.f), 0);
+      const checkedCnt = ok.filter(b => b.checked_in).length;
+      const noShowCnt = ok.filter(b => b.is_no_show).length;
+      const checkinRate = ok.length ? Math.round((checkedCnt / ok.length) * 100) : 0;
+
+      // Peak hour histogram (7h -> 21h)
+      const hours = [];
+      for (let h = 7; h < 22; h++) {
+        const cnt = ok.filter(b => b.f <= h && h < b.t).length;
+        hours.push({ h, cnt });
+      }
+      const maxHourCnt = Math.max(1, ...hours.map(x => x.cnt));
+
+      const roomStats = R.map(r => {
+        const rb = ub.filter(b => b.r === r.c);
+        const rok = rb.filter(b => b.st === 'ok');
+        const hrs = Math.round(rok.reduce((s, b) => s + Math.max(0, b.t - b.f), 0) * 10) / 10;
+        const wl = (D.waitlist || []).filter(w => w.room_code === r.c).length;
+        return { r, total: rb.length, ok: rok.length, rej: rb.filter(b => b.st === 'rejected').length, hrs, wl };
+      }).sort((a, b) => b.hrs - a.hrs);
+
+      $('#act').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px">
+          <div>
+            <h2 style="font-size:26px;color:#fff;margin:0">📈 Báo cáo Hiệu suất Phòng Lab</h2>
+            <p style="font-size:13px;color:var(--text-muted);margin-top:4px">Đánh giá tỷ lệ khai thác, khung giờ cao điểm và mức độ tuân thủ check-in QR.</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <a href="/report/" class="btn btn-sm btn-outline" style="text-decoration:none">📄 Báo cáo Chi tiết (Web)</a>
+            <button class="btn btn-sm" onclick="exportCsv()">📥 Xuất CSV</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px">
+          <div class="glass" style="padding:16px"><span style="font-size:11.5px;color:var(--text-muted);font-weight:700">TỔNG GIỜ ĐÃ DUYỆT</span><b style="display:block;font-size:24px;color:var(--cyan);margin-top:4px">${Math.round(totalHours * 10) / 10} giờ</b></div>
+          <div class="glass" style="padding:16px"><span style="font-size:11.5px;color:var(--text-muted);font-weight:700">TỶ LỆ CHECK-IN QR</span><b style="display:block;font-size:24px;color:var(--emerald);margin-top:4px">${checkinRate}%</b></div>
+          <div class="glass" style="padding:16px"><span style="font-size:11.5px;color:var(--text-muted);font-weight:700">SỐ CA VẮNG MẶT</span><b style="display:block;font-size:24px;color:var(--rose);margin-top:4px">${noShowCnt} ca</b></div>
+          <div class="glass" style="padding:16px"><span style="font-size:11.5px;color:var(--text-muted);font-weight:700">NHU CẦU HÀNG CHỜ</span><b style="display:block;font-size:24px;color:var(--amber);margin-top:4px">${(D.waitlist || []).length} lượt</b></div>
+        </div>
+
+        <div class="glass" style="padding:20px;margin-bottom:18px">
+          <h4 style="font-family:'Sora',sans-serif;font-size:15.5px;color:#fff;margin-bottom:14px">⏰ Biểu đồ Khung giờ Cao điểm (07:00 – 22:00)</h4>
+          <div style="display:grid;grid-template-columns:repeat(15,1fr);gap:6px;align-items:end;height:130px;padding-top:10px">
+            ${hours.map(x => `
+              <div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end">
+                <span style="font-size:10.5px;color:var(--cyan);font-weight:700">${x.cnt || ''}</span>
+                <div style="width:100%;height:${Math.max(8, Math.round((x.cnt / maxHourCnt) * 85))}%;border-radius:6px 6px 2px 2px;background:${x.cnt ? 'linear-gradient(180deg,var(--cyan),var(--blue))' : 'rgba(255,255,255,0.06)'}"></div>
+                <span style="font-size:10px;color:var(--text-muted)">${x.h}h</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="glass" style="padding:16px;overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="border-bottom:1px solid var(--border-subtle);text-align:left;color:var(--text-muted)">
+                <th style="padding:10px 8px">Phòng</th>
+                <th style="padding:10px 8px">Loại</th>
+                <th style="padding:10px 8px">Tổng đơn</th>
+                <th style="padding:10px 8px">Đã duyệt</th>
+                <th style="padding:10px 8px">Từ chối</th>
+                <th style="padding:10px 8px">Hàng chờ</th>
+                <th style="padding:10px 8px">Tổng giờ thực tế</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${roomStats.map(s => `
+                <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
+                  <td style="padding:10px 8px"><b style="color:var(--cyan)">${esc(s.r.c)}</b> ${esc(s.r.n)}</td>
+                  <td style="padding:10px 8px">${esc(s.r.room_type_display || '')}</td>
+                  <td style="padding:10px 8px">${s.total}</td>
+                  <td style="padding:10px 8px;color:var(--emerald);font-weight:700">${s.ok}</td>
+                  <td style="padding:10px 8px;color:var(--rose)">${s.rej}</td>
+                  <td style="padding:10px 8px;color:var(--amber)">${s.wl}</td>
+                  <td style="padding:10px 8px"><b>${s.hrs} giờ</b></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // TAB 6: Quy định Phòng Lab & Thanh toán VietQR
     function renderAdminCf() {
       $('#act').innerHTML = `
-        <h2 style="font-size:26px;color:#fff;margin-bottom:16px">⚙️ Cài đặt hệ thống</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px">
+        <h2 style="font-size:26px;color:#fff;margin-bottom:16px">⚙️ Quy định Trường học & Thanh toán</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px;margin-bottom:18px">
           <div class="glass" style="padding:22px">
-            <h4 style="font-family:'Sora',sans-serif;font-size:16px;color:#fff;margin-bottom:14px">🏦 Tài khoản ngân hàng nhận tiền</h4>
+            <h4 style="font-family:'Sora',sans-serif;font-size:16px;color:#fff;margin-bottom:14px">📜 Chính sách Vận hành Phòng Lab (Rules Engine)</h4>
+            <div style="display:grid;gap:10px;font-size:13px">
+              <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.04)">
+                <span style="color:var(--text-muted)">🕒 Giờ mở cửa toàn trường</span><b style="color:#fff">07:00 – 22:00</b>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.04)">
+                <span style="color:var(--text-muted)">⏱️ Thời lượng tối đa / lần đặt</span><b style="color:#fff">4 giờ</b>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.04)">
+                <span style="color:var(--text-muted)">🎒 Hạn mức Sinh viên</span><b style="color:var(--cyan)">Tối đa 3 ca / tuần</b>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.04)">
+                <span style="color:var(--text-muted)">🔁 Đặt lặp lại theo học kỳ</span><b style="color:var(--emerald)">Chỉ dành cho Giảng viên</b>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.04)">
+                <span style="color:var(--text-muted)">🚫 Tự hủy No-show (không QR check-in)</span><b style="color:var(--amber)">Sau 30 phút kể từ giờ bắt đầu</b>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass" style="padding:22px">
+            <h4 style="font-family:'Sora',sans-serif;font-size:16px;color:#fff;margin-bottom:14px">🏦 Tài khoản ngân hàng nhận tiền (VietQR)</h4>
             <div class="form-group" style="margin-bottom:10px">
               <label>Ngân hàng</label>
               <select class="form-control" id="cfg-bank">
@@ -3152,71 +4079,112 @@
     })();
 
     // Synchronize Real Data with Django Database
+    let autoOpenAdminDone = false;
     function syncDjangoBackend() {
       fetch('/api/nexus/data/')
         .then(res => res.json())
         .then(data => {
           if (data.rooms && data.rooms.length) {
+            const dbCodes = new Set(data.rooms.map(x => x.c));
+            // Remove rooms deleted in DB
+            for (let i = R.length - 1; i >= 0; i--) {
+              if (!dbCodes.has(R[i].c)) R.splice(i, 1);
+            }
             data.rooms.forEach(dbR => {
               const found = R.find(x => x.c === dbR.c);
               if (found) {
-                found.n = dbR.n;
-                found.cap = dbR.cap;
-                found.loc = dbR.loc;
-                found.p = dbR.p;
+                Object.assign(found, {
+                  id: dbR.id,
+                  n: dbR.n,
+                  b: dbR.b,
+                  room_type: dbR.room_type,
+                  room_type_display: dbR.room_type_display,
+                  cap: dbR.cap,
+                  eq: dbR.eq,
+                  equipment_text: dbR.equipment_text,
+                  description: dbR.description,
+                  image_url: dbR.image_url,
+                  is_active: dbR.is_active,
+                  maint: dbR.maint,
+                  loc: dbR.loc,
+                  p: dbR.p,
+                  x: dbR.x,
+                  z: dbR.z,
+                  h: dbR.h
+                });
+              } else {
+                R.push({
+                  id: dbR.id,
+                  c: dbR.c,
+                  n: dbR.n,
+                  b: dbR.b,
+                  room_type: dbR.room_type,
+                  room_type_display: dbR.room_type_display,
+                  cap: dbR.cap,
+                  eq: dbR.eq,
+                  equipment_text: dbR.equipment_text,
+                  description: dbR.description,
+                  image_url: dbR.image_url,
+                  is_active: dbR.is_active,
+                  maint: dbR.maint,
+                  x: dbR.x,
+                  z: dbR.z,
+                  w: 5,
+                  d: 5,
+                  h: dbR.h || 1.2,
+                  s: dbR.is_active ? 'free' : 'maint',
+                  loc: dbR.loc,
+                  p: dbR.p
+                });
               }
             });
+            if (window.sync3DRooms) window.sync3DRooms();
             populateRoomSelect();
             calcEstimatePrice();
           }
 
           if (data.bookings) {
-            B = data.bookings.map(b => ({
-              id: b.id,
-              r: b.r,
-              d: b.d,
-              f: b.f,
-              t: b.t,
-              n: b.n,
-              u: b.u,
-              tot: b.tot,
-              st: b.st
-            }));
+            B = data.bookings.map(b => ({ ...b }));
             tl();
           }
 
-          if (data.user) {
-            D.u = data.user;
-            sv();
-          }
+          D.u = data.user || null;
+          sv();
 
-          if (data.users) {
-            D.users = data.users;
-            const adp = $('#adp');
-            if (adp && !adp.classList.contains('hid')) {
-              if (adminTab === 'us') renderAdminUsTable();
-              if (adminTab === 'bk') renderAdminBkTable();
-            }
-          }
+          if (data.users) D.users = data.users;
+          if (data.waitlist) D.waitlist = data.waitlist;
 
           renderUserAuth();
-          updateLiveStats();
+          refreshRoomStatus();
+
+          const adp = $('#adp');
+          if (adp && !adp.classList.contains('hid')) {
+            adm(adminTab);
+          } else if (!autoOpenAdminDone && D.u && (D.u.is_admin || D.u.role === 'admin')) {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('admin') === '1') {
+              autoOpenAdminDone = true;
+              adm('ov');
+            }
+          }
         })
         .catch(err => {
           console.log('Sync backend:', err);
           renderUserAuth();
-          updateLiveStats();
+          refreshRoomStatus();
         });
     }
 
     // Init Page
     (function init() {
-      const today = new Date().toISOString().split('T')[0];
+      const today = new Date().toLocaleDateString('en-CA');
       const dateInput = $('#bf-date');
       if (dateInput) {
         dateInput.value = today;
         dateInput.min = today;
       }
+      const simDate = $('#sim-date');
+      if (simDate) simDate.value = today;
       populateRoomSelect();
       calcEstimatePrice();
       syncDjangoBackend();

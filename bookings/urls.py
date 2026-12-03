@@ -4,6 +4,7 @@ from . import calendar_views, checkin_views, report_views, views
 
 urlpatterns = [
     path("", views.nexus_view, name="nexus_home"),
+    path("home/", views.role_home, name="role_home"),
     path("dashboard/", views.dashboard, name="dashboard"),
     path("rooms/", views.room_list, name="room_list"),
     path("rooms/<int:pk>/calendar/", calendar_views.room_calendar, name="room_calendar"),
@@ -26,9 +27,17 @@ urlpatterns = [
     path("api/nexus/approve/", views.api_nexus_approve, name="api_nexus_approve"),
     path("api/nexus/reject/", views.api_nexus_reject, name="api_nexus_reject"),
     path("api/nexus/cancel/", views.api_nexus_cancel, name="api_nexus_cancel"),
+    path("api/nexus/admin/room/create/", views.api_nexus_admin_room_create, name="api_nexus_admin_room_create"),
     path("api/nexus/admin/room/update/", views.api_nexus_admin_room_update, name="api_nexus_admin_room_update"),
+    path("api/nexus/admin/room/delete/", views.api_nexus_admin_room_delete, name="api_nexus_admin_room_delete"),
+    path("api/nexus/admin/booking/resolve-conflict/", views.api_nexus_admin_booking_resolve_conflict, name="api_nexus_admin_booking_resolve_conflict"),
+    path("api/nexus/admin/booking/reassign/", views.api_nexus_admin_booking_reassign, name="api_nexus_admin_booking_reassign"),
+    path("api/nexus/admin/booking/checkin/", views.api_nexus_admin_booking_checkin, name="api_nexus_admin_booking_checkin"),
+    path("api/nexus/admin/booking/bulk-approve/", views.api_nexus_admin_booking_bulk_approve, name="api_nexus_admin_booking_bulk_approve"),
     path("api/nexus/admin/user/create/", views.api_nexus_admin_user_create, name="api_nexus_admin_user_create"),
     path("api/nexus/admin/user/toggle-role/", views.api_nexus_admin_user_toggle_role, name="api_nexus_admin_user_toggle_role"),
+    path("api/nexus/admin/user/toggle-active/", views.api_nexus_admin_user_toggle_active, name="api_nexus_admin_user_toggle_active"),
+    path("api/nexus/admin/user/reset-password/", views.api_nexus_admin_user_reset_password, name="api_nexus_admin_user_reset_password"),
     path("api/nexus/admin/user/delete/", views.api_nexus_admin_user_delete, name="api_nexus_admin_user_delete"),
     path("api/nexus/change-password/", views.api_nexus_change_password, name="api_nexus_change_password"),
 ]

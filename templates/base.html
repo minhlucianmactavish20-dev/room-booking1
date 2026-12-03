@@ -36,6 +36,49 @@
         .footer a { color: #dfe6e9; }
         .empty-state { text-align: center; padding: 3rem 1rem; color: #aaa; }
         .empty-state i { font-size: 3rem; margin-bottom: 1rem; display: block; }
+        /* Modern Dual-Interface Switcher */
+        .ui-mode-switcher {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            padding: 3px;
+            gap: 2px;
+            backdrop-filter: blur(12px);
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+        }
+        .ui-mode-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.85) !important;
+            text-decoration: none;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            white-space: nowrap;
+        }
+        .ui-mode-btn:hover {
+            color: #fff !important;
+            background: rgba(255, 255, 255, 0.14);
+        }
+        .ui-mode-btn.active-mode {
+            background: #ffffff;
+            color: #4f46e5 !important;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+        }
+        .ui-mode-btn.nexus-mode:hover {
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.25), rgba(79, 172, 254, 0.25));
+            color: #7dd3fc !important;
+        }
+        body.switching-ui {
+            opacity: 0.45;
+            transform: scale(0.99);
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
@@ -72,11 +115,6 @@
                             <i class="bi bi-box-seam"></i> Lab 3D
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link text-info fw-bold" href="{% url 'nexus_view' %}">
-                            <i class="bi bi-compass"></i> Bản đồ Nexus 3D
-                        </a>
-                    </li>
                     {% if user.profile.is_approver %}
                     <li class="nav-item">
                         <a class="nav-link {% block nav_approval %}{% endblock %}" href="{% url 'approval_list' %}">
@@ -91,13 +129,23 @@
                     {% endif %}
                     {% if user.profile.is_admin %}
                     <li class="nav-item">
-                        <a class="nav-link text-warning fw-semibold" href="{% url 'admin:index' %}" target="_blank">
-                            <i class="bi bi-shield-lock-fill"></i> Trang Quản trị (Admin)
+                        <a class="nav-link text-warning fw-semibold" href="{% url 'nexus_view' %}?admin=1">
+                            <i class="bi bi-shield-lock-fill"></i> Quản trị Admin
                         </a>
                     </li>
                     {% endif %}
                 </ul>
-                <ul class="navbar-nav">
+                <ul class="navbar-nav align-items-lg-center gap-2">
+                    <li class="nav-item me-lg-1">
+                        <div class="ui-mode-switcher" title="Chuyển đổi qua lại giữa Mô phỏng 3D và Cổng Đặt phòng">
+                            <a href="{% url 'nexus_view' %}" class="ui-mode-btn nexus-mode" onclick="document.body.classList.add('switching-ui')">
+                                <i class="bi bi-boxes"></i> Mô phỏng 3D
+                            </a>
+                            <span class="ui-mode-btn active-mode">
+                                <i class="bi bi-calendar2-check"></i> Cổng Đặt phòng
+                            </span>
+                        </div>
+                    </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                             <i class="bi bi-person-circle"></i> {{ user.first_name|default:user.username }}
@@ -130,7 +178,17 @@
                     </li>
                 </ul>
                 {% else %}
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    <li class="nav-item me-lg-2">
+                        <div class="ui-mode-switcher">
+                            <a href="{% url 'nexus_view' %}" class="ui-mode-btn nexus-mode" onclick="document.body.classList.add('switching-ui')">
+                                <i class="bi bi-boxes"></i> Mô phỏng 3D
+                            </a>
+                            <span class="ui-mode-btn active-mode">
+                                <i class="bi bi-calendar2-check"></i> Cổng Đặt phòng
+                            </span>
+                        </div>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập</a>
                     </li>
