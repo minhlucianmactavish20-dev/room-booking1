@@ -291,17 +291,22 @@ def api_nexus_data(request):
     rooms_data = []
 
     coord_map = {
-        'A101': (-8.4, -3.4, 'A'), 'A102': (-8.4, 3.4, 'A'),
-        'B201': (-2.8, -3.4, 'B'), 'B202': (-2.8, 3.4, 'B'),
-        'C301': (2.8, -3.4, 'C'),  'C302': (2.8, 3.4, 'C'),
-        'C303': (8.4, -3.4, 'C'),  'C304': (8.4, 3.4, 'C')
+        'A101': (-11.2, -8.4, 'A'), 'A102': (-11.2, -2.8, 'A'),
+        'A103': (-11.2, 2.8, 'A'),  'A201': (-11.2, 8.4, 'A'),
+        'B201': (-5.6, -8.4, 'B'),  'B202': (-5.6, -2.8, 'B'),
+        'B203': (-5.6, 2.8, 'B'),   'B204': (-5.6, 8.4, 'B'),
+        'B301': (0.0, -8.4, 'B'),   'C301': (0.0, -2.8, 'C'),
+        'C302': (0.0, 2.8, 'C'),    'C303': (0.0, 8.4, 'C'),
+        'C304': (5.6, -8.4, 'C'),   'C305': (5.6, -2.8, 'C'),
+        'D401': (5.6, 2.8, 'D'),    'D402': (5.6, 8.4, 'D'),
+        'D403': (11.2, -5.6, 'D'),  'E501': (11.2, 2.8, 'E'),
     }
 
     price_map = {
-        'A101': 150000, 'A102': 130000,
-        'B201': 300000, 'B202': 250000,
-        'C301': 500000, 'C302': 220000,
-        'C303': 120000, 'C304': 350000
+        'A101': 150000, 'A102': 130000, 'A103': 180000, 'A201': 260000,
+        'B201': 300000, 'B202': 250000, 'B203': 320000, 'B204': 280000, 'B301': 380000,
+        'C301': 500000, 'C302': 220000, 'C303': 160000, 'C304': 350000, 'C305': 600000,
+        'D401': 340000, 'D402': 420000, 'D403': 240000, 'E501': 450000,
     }
 
     extra_idx = 0
@@ -310,10 +315,10 @@ def api_nexus_data(request):
         if code in coord_map:
             x, z, building = coord_map[code]
         else:
-            col = extra_idx % 4
-            row = extra_idx // 4
-            x = (col - 1.5) * 5.6
-            z = 10.2 + row * 6.8
+            col = extra_idx % 5
+            row = extra_idx // 5
+            x = (col - 2) * 5.6
+            z = 14.0 + row * 5.6
             building = code[0] if code and code[0].isalpha() else 'D'
             extra_idx += 1
 
@@ -321,7 +326,7 @@ def api_nexus_data(request):
         eq_lower = (r.equipment or "").lower()
         if 'pc' in eq_lower or 'máy tính' in eq_lower or 'rtx' in eq_lower:
             eq_list.append('pc')
-        if 'chiếu' in eq_lower or 'projector' in eq_lower:
+        if 'chiếu' in eq_lower or 'projector' in eq_lower or 'led 4k' in eq_lower:
             eq_list.append('pj')
         if 'hòa' in eq_lower or 'hoà' in eq_lower or 'ac' in eq_lower:
             eq_list.append('ac')
@@ -344,9 +349,9 @@ def api_nexus_data(request):
             'maint': not r.is_active,
             'x': x,
             'z': z,
-            'w': 5,
-            'd': 5,
-            'h': round(0.7 + min(r.capacity, 150) / 120.0 * 1.6, 2),
+            'w': 4.4,
+            'd': 4.4,
+            'h': round(0.7 + min(r.capacity, 150) / 150.0 * 1.7, 2),
             's': 'free' if r.is_active else 'maint',
             'loc': r.location or f"Tòa {building}",
             'p': price_map.get(code, 250000 if r.room_type == Room.RoomType.LAB else 180000),

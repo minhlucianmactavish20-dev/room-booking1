@@ -1541,8 +1541,8 @@
         dl.position.set(8, 16, 10);
         sc.add(dl);
 
-        // Campus Floor Slab
-        const sl = new THREE.Mesh(new THREE.BoxGeometry(26, 0.35, 16), new THREE.MeshStandardMaterial({ color: 0x091428, metalness: 0.6, roughness: 0.4 }));
+        // Campus Floor Slab (supports 18+ rooms across Buildings A–E)
+        const sl = new THREE.Mesh(new THREE.BoxGeometry(30, 0.35, 24), new THREE.MeshStandardMaterial({ color: 0x091428, metalness: 0.6, roughness: 0.4 }));
         sl.position.y = -0.2;
         sc.add(sl);
 
@@ -1551,8 +1551,8 @@
         sc.add(se);
 
         // Campus Grid Lines
-        for (let i = -12; i <= 12; i += 2) {
-          const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(i, -0.02, -8), new THREE.Vector3(i, -0.02, 8)]);
+        for (let i = -14; i <= 14; i += 2.8) {
+          const g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(i, -0.02, -12), new THREE.Vector3(i, -0.02, 12)]);
           sc.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x143460, transparent: true, opacity: 0.4 })));
         }
 
@@ -1560,9 +1560,12 @@
         const bl = $('#bds');
         const ms = [];
         function attachRoomToScene(r) {
-          if (r.m) return;
+          if (r.m) {
+            r.m.position.set(r.x, (r.h || 1.2) / 2, r.z);
+            return;
+          }
           const m = new THREE.Mesh(
-            new THREE.BoxGeometry(r.w || 5, r.h || 1.2, r.d || 5),
+            new THREE.BoxGeometry(r.w || 4.4, r.h || 1.2, r.d || 4.4),
             new THREE.MeshStandardMaterial({
               color: 0x0f2347,
               emissive: C[r.s] || 0x10b981,
@@ -1602,12 +1605,12 @@
           Array.from(bl.children).forEach(el => {
             if (!R.some(r => r.bd === el)) el.remove();
           });
-          // Attach any newly added rooms
+          // Attach any newly added rooms & update positions
           R.forEach(attachRoomToScene);
         };
 
         // Orbit Camera Controls
-        let th = 0.8, ph = 0.95, ds = 28, dr = 0, lx = 0, ly = 0, mv = 0, auto = 1, tm;
+        let th = 0.78, ph = 0.95, ds = 35, dr = 0, lx = 0, ly = 0, mv = 0, auto = 1, tm;
         const rc = new THREE.Raycaster(), pt = new THREE.Vector2(), v = new THREE.Vector3(), cv = rd.domElement;
 
         const hit = e => {
@@ -1886,7 +1889,7 @@
     const FG = [
       ['cap', 'Sức chứa', [['30+ chỗ', 30], ['60+ chỗ', 60]]],
       ['eq', 'Thiết bị', [['PC cấu hình cao', 'pc'], ['Máy chiếu', 'pj'], ['Điều hoà', 'ac']]],
-      ['b', 'Tòa nhà', [['Tòa A', 'A'], ['Tòa B', 'B'], ['Tòa C', 'C']]]
+      ['b', 'Tòa nhà', [['Tòa A', 'A'], ['Tòa B', 'B'], ['Tòa C', 'C'], ['Tòa D', 'D'], ['Tòa E', 'E']]]
     ];
     $('#fb').innerHTML = FG.map(g => `
       <div class="filter-group">
@@ -2660,7 +2663,7 @@
     // Booking Form Calculations & Task 5 AI Recommender
     function runNexusAiRecommend() {
       const q = ($('#nexus-ai-query') ? $('#nexus-ai-query').value.trim() : '');
-      const att = parseInt($('#bf-attendees') ? $('#bf-attendees').value : 0) || null;
+      const att = (!q && $('#bf-attendees')) ? (parseInt($('#bf-attendees').value) || null) : null;
       const dateStr = $('#bf-date') ? $('#bf-date').value : '';
       const fromH = $('#bf-from') ? $('#bf-from').value : '';
       const toH = $('#bf-to') ? $('#bf-to').value : '';
@@ -2682,18 +2685,19 @@
         }
         box.innerHTML = `
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:6px">
-            ${data.recommendations.slice(0, 3).map((rm, idx) => {
+            ${data.recommendations.slice(0, 3).map((rm) => {
               const foundR = R.find(x => x.id === rm.id || x.n === rm.name);
               const code = foundR ? foundR.c : '';
+              const okFit = rm.fits_capacity !== false && rm.is_available;
               return `
-                <div style="padding:10px 12px;border-radius:10px;background:rgba(10,18,36,0.75);border:1px solid ${rm.is_available ? 'rgba(16,185,129,0.4)' : 'rgba(244,63,94,0.4)'}">
+                <div style="padding:10px 12px;border-radius:10px;background:rgba(10,18,36,0.75);border:1px solid ${okFit ? 'rgba(16,185,129,0.4)' : 'rgba(244,63,94,0.4)'}">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
                     <b style="color:#fff;font-size:13px">${esc(rm.name)}</b>
-                    <span class="pill ${rm.is_available ? 'free' : 'occ'}" style="font-size:10.5px;padding:2px 7px">${rm.score}%</span>
+                    <span class="pill ${okFit ? 'free' : 'occ'}" style="font-size:10.5px;padding:2px 7px">${rm.score}%</span>
                   </div>
                   <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px">👥 ${rm.capacity} chỗ • ${esc(rm.equipment)}</div>
-                  <div style="font-size:11px;color:${rm.is_available ? 'var(--emerald)' : '#fda4af'};margin-bottom:8px">
-                    ${rm.is_available ? '✅ ' + (rm.reasons || []).slice(0, 2).join(' • ') : '⚠️ ' + (rm.warnings || []).slice(0, 1).join('')}
+                  <div style="font-size:11px;color:${okFit ? 'var(--emerald)' : '#fda4af'};margin-bottom:8px">
+                    ${(rm.warnings && rm.warnings.length) ? '⚠️ ' + esc(rm.warnings.join(' • ')) : '✅ ' + esc((rm.reasons || []).slice(0, 2).join(' • '))}
                   </div>
                   ${code ? `<button type="button" class="btn btn-sm" style="width:100%;padding:5px 8px;font-size:11.5px" onclick="applyNexusAiRoom('${esc(code)}', ${data.parsed.attendees || rm.capacity}, '${esc(q)}')">Chọn ${esc(code)}</button>` : ''}
                 </div>
@@ -4238,7 +4242,38 @@
       if (!text.trim()) return;
       say(text, true);
       $('#ct').value = '';
-      setTimeout(() => say(botReply(text), false), 400);
+      const t = text.toLowerCase();
+      const isSuggest = /\d+|phòng|lab|iot|robot|vr|mạng|cisco|máy chiếu|pc|chỗ|người|họp|giảng đường/.test(t)
+        && !/trống|giá|chi phí|trùng|xung đột/.test(t)
+        && !R.some(x => t.trim() === x.c.toLowerCase());
+
+      if (isSuggest) {
+        fetch('/api/ai/recommend-rooms/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: text })
+        })
+        .then(r => r.json())
+        .then(data => {
+          if (data.success && data.recommendations && data.recommendations.length) {
+            const top = data.recommendations.filter(x => x.fits_capacity !== false).slice(0, 3);
+            if (!top.length) {
+              const bestAny = data.recommendations[0];
+              say(`⚠️ Chưa có phòng nào đủ sức chứa yêu cầu (${data.parsed.attendees || ''} chỗ). Phòng lớn nhất gần nhất là ${bestAny.name} (${bestAny.capacity} chỗ).`, false);
+              return;
+            }
+            const lines = top.map((rm, i) => `${i + 1}. ${rm.name} (${rm.capacity} chỗ, ${rm.score}% phù hợp) — ${(rm.reasons || []).join(', ')}`).join('\n');
+            const firstMatch = R.find(x => x.id === top[0].id || x.n === top[0].name);
+            if (firstMatch) pick(firstMatch.c);
+            say(`🤖 Kết quả AI gợi ý từ dữ liệu thật:\n${lines}`, false);
+          } else {
+            say(botReply(text), false);
+          }
+        })
+        .catch(() => say(botReply(text), false));
+        return;
+      }
+      setTimeout(() => say(botReply(text), false), 300);
     }
 
     ['Lớp 40 người có máy chiếu chiều T4', 'Phòng trống', 'Lab có PC', 'Bảng giá'].forEach(q => {

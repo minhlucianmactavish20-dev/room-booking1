@@ -131,7 +131,7 @@ function runAiRoomRecommend() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
             query: query,
-            attendees: attendeesEl && attendeesEl.value ? attendeesEl.value : null,
+            attendees: (!query && attendeesEl && attendeesEl.value) ? attendeesEl.value : null,
             start_time: startEl ? startEl.value : "",
             end_time: endEl ? endEl.value : ""
         })
@@ -143,31 +143,35 @@ function runAiRoomRecommend() {
             return;
         }
         const parsed = data.parsed || {};
+        const capTxt = parsed.attendees ? `<b>${parsed.attendees}+ chỗ</b>` : '<b>Tự do</b>';
+        const eqTxt = (parsed.equipment && parsed.equipment.length) ? ' • <b>' + parsed.equipment.join(', ') + '</b>' : '';
         resBox.innerHTML = `
             <div class="mb-2 text-info small">
-                <i class="bi bi-cpu"></i> Đã hiểu: <b>${parsed.attendees || 1}+ chỗ</b>${parsed.equipment && parsed.equipment.length ? ' • <b>' + parsed.equipment.join(', ') + '</b>' : ''}
+                <i class="bi bi-cpu"></i> Đã hiểu: ${capTxt}${eqTxt}
             </div>
             <div class="d-flex flex-column gap-2">
-                ${data.recommendations.map((rm, idx) => `
-                    <div class="p-2 rounded-3 border ${rm.is_available ? 'border-info border-opacity-50 bg-white bg-opacity-10' : 'border-danger border-opacity-50 bg-danger bg-opacity-10'}">
+                ${data.recommendations.map((rm, idx) => {
+                    const okFit = rm.fits_capacity !== false && rm.is_available;
+                    return `
+                    <div class="p-2 rounded-3 border ${okFit ? 'border-info border-opacity-50 bg-white bg-opacity-10' : 'border-danger border-opacity-50 bg-danger bg-opacity-10'}">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
-                                <span class="badge ${idx === 0 && rm.is_available ? 'bg-success' : 'bg-secondary'} me-1">${rm.score}% phù hợp</span>
+                                <span class="badge ${idx === 0 && okFit ? 'bg-success' : (okFit ? 'bg-secondary' : 'bg-danger')} me-1">${rm.score}% phù hợp</span>
                                 <strong class="text-white">${rm.name}</strong>
                             </div>
-                            <button type="button" class="btn btn-sm ${rm.is_available ? 'btn-info text-dark fw-bold' : 'btn-outline-warning'} py-0 px-2"
+                            <button type="button" class="btn btn-sm ${okFit ? 'btn-info text-dark fw-bold' : 'btn-outline-warning'} py-0 px-2"
                                     onclick="applyAiRoom(${rm.id}, ${parsed.attendees || rm.capacity}, '${query.replace(/'/g, "\\'")}')">
-                                ${rm.is_available ? 'Chọn phòng này' : 'Chọn (Cần đổi giờ)'}
+                                ${okFit ? 'Chọn phòng này' : (rm.fits_capacity === false ? 'Thiếu chỗ' : 'Chọn (Trùng giờ)')}
                             </button>
                         </div>
                         <div class="text-white-50 mt-1" style="font-size: 0.78rem;">
                             👥 ${rm.capacity} chỗ • 📍 ${rm.location} • ${rm.equipment}
                         </div>
-                        <div class="mt-1" style="font-size: 0.76rem; color: ${rm.is_available ? '#6ee7b7' : '#fda4af'};">
-                            ${rm.is_available ? '✅ ' + (rm.reasons || []).join(' • ') : '⚠️ ' + (rm.warnings || []).join(' • ')}
+                        <div class="mt-1" style="font-size: 0.76rem; color: ${okFit ? '#6ee7b7' : '#fda4af'};">
+                            ${(rm.warnings && rm.warnings.length) ? '⚠️ ' + rm.warnings.join(' • ') + ' — ' : '✅ '}${(rm.reasons || []).join(' • ')}
                         </div>
                     </div>
-                `).join('')}
+                `}).join('')}
             </div>
         `;
     })

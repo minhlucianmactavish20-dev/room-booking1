@@ -1,7 +1,6 @@
 import re
 from datetime import datetime, time, timedelta
 
-from django.db.models import Count
 from django.utils import timezone
 
 from .models import Booking, Room, Waitlist
@@ -10,47 +9,86 @@ from .models import Booking, Room, Waitlist
 EQUIPMENT_KEYWORDS = {
     "pc": {
         "label": "PC cấu hình cao",
-        "patterns": ["pc", "máy tính", "lab", "gpu", "đồ họa", "đồ hoạ", "ai", "lập trình", "code", "mạng"],
+        "patterns": ["pc", "máy tính", "desktop", "màn hình kép", "màn hình"],
     },
     "pj": {
         "label": "Máy chiếu",
-        "patterns": ["máy chiếu", "chieu", "projector", "slide", "trình chiếu", "chiếu"],
+        "patterns": ["máy chiếu", "chieu", "projector", "slide", "trình chiếu"],
     },
     "ac": {
         "label": "Điều hoà",
-        "patterns": ["điều hòa", "điều hoà", "máy lạnh", "ac"],
+        "patterns": ["điều hòa", "điều hoà", "máy lạnh"],
     },
 }
 
+SPECIALTY_KEYWORDS = [
+    ("iot", "IoT / Arduino / ESP32", ["iot", "nhúng", "arduino", "esp32", "oscilloscope"]),
+    ("network", "Mạng & An toàn thông tin (Cisco)", ["mạng", "cisco", "router", "switch", "an toàn", "bảo mật", "security"]),
+    ("ai_ds", "AI / GPU / Khoa học dữ liệu", ["ai", "trí tuệ nhân tạo", "khoa học dữ liệu", "data", "rtx", "gpu", "machine learning"]),
+    ("graphics", "Đồ hoạ / Thiết kế", ["đồ họa", "đồ hoạ", "graphics", "render", "3d"]),
+    ("robotics", "Robotics / Tự động hóa", ["robot", "robotics", "tự động", "cảm biến"]),
+    ("vr", "Thực tế ảo VR / AR", ["vr", "ar", "thực tế ảo"]),
+    ("software", "Lập trình / Phần mềm / Cloud", ["phần mềm", "cloud", "lập trình", "code", "web"]),
+    ("studio", "Studio / Quay phim", ["studio", "quay phim", "camera", "đèn"]),
+    ("smart_board", "Bảng tương tác thông minh", ["tương tác", "thông minh", "smart"]),
+    ("audio_mic", "Âm thanh / Micro", ["âm thanh", "micro", "loa", "hội trường"]),
+    ("online_meeting", "Họp trực tuyến / LED", ["trực tuyến", "hội nghị", "hội đồng", "led"]),
+]
+
 
 def parse_booking_query(query_text):
-    """Phân tích yêu cầu ngôn ngữ tự nhiên (số người, thiết bị, loại phòng)."""
-    t = (query_text or "").lower()
+    """Phân tích yêu cầu ngôn ngữ tự nhiên (số người, thiết bị, chuyên môn, tòa nhà, loại phòng)."""
+    raw = (query_text or "").lower().strip()
 
-    cap_match = re.search(r"(\d+)\s*(?:người|chỗ|cho|sv|sinh viên|học sinh|bạn|máy|ghế|thành viên)?", t)
+    # Loại bỏ mã phòng (vd: A101, B201, E501), tầng/tòa và giờ (vd: 8h, 14:30) trước khi tìm số người
+    cleaned = re.sub(r"\b[a-z]{1,4}\d{2,4}\b", " ", raw)
+    cleaned = re.sub(r"\btầng\s*\d+\b", " ", cleaned)
+    cleaned = re.sub(r"\b\d{1,2}\s*[:h]\s*\d{0,2}\b", " ", cleaned)
+    cleaned = re.sub(r"\b\d+\s*(?:tuần|ngày|giờ|tiếng|phút)\b", " ", cleaned)
+
     attendees = None
+    cap_match = re.search(
+        r"\b(\d{1,3})\s*(?:người|chỗ|chổ|sv|sinh viên|học sinh|bạn|máy|ghế|thành viên)\b",
+        cleaned,
+    )
     if cap_match:
         val = int(cap_match.group(1))
         if 1 <= val <= 500:
             attendees = val
+    else:
+        num_match = re.search(r"\b(\d{1,3})\b", cleaned)
+        if num_match:
+            val = int(num_match.group(1))
+            if 1 <= val <= 500:
+                attendees = val
 
     eq_codes = []
     for code, cfg in EQUIPMENT_KEYWORDS.items():
-        if any(p in t for p in cfg["patterns"]):
+        if any(re.search(r"\b" + re.escape(p) + r"\b", raw) if len(p) <= 3 else (p in raw) for p in cfg["patterns"]):
             eq_codes.append(code)
 
+    specialty_hits = []
+    for key, label, patterns in SPECIALTY_KEYWORDS:
+        if any((re.search(r"\b" + re.escape(p) + r"\b", raw) if len(p) <= 3 else (p in raw)) for p in patterns):
+            specialty_hits.append((key, label, patterns))
+
     room_type = ""
-    if any(k in t for k in ["lab", "thực hành", "máy tính", "ai", "đồ họa", "đồ hoạ"]):
+    if any(k in raw for k in ["lab", "thực hành", "máy tính", "iot", "robot", "vr", "mạng"]):
         room_type = Room.RoomType.LAB
-    elif any(k in t for k in ["họp", "meeting", "hội đồng", "seminar"]):
+    elif any(k in raw for k in ["họp", "meeting", "hội đồng", "seminar", "studio"]):
         room_type = Room.RoomType.MEETING
-    elif any(k in t for k in ["giảng đường", "phòng học", "lý thuyết"]):
+    elif any(k in raw for k in ["giảng đường", "phòng học", "lý thuyết"]):
         room_type = Room.RoomType.CLASSROOM
+
+    b_match = re.search(r"\btòa\s*([a-e])\b", raw)
+    building = b_match.group(1).upper() if b_match else ""
 
     return {
         "attendees": attendees,
         "equipment": eq_codes,
+        "specialties": specialty_hits,
         "room_type": room_type,
+        "building": building,
     }
 
 
@@ -59,7 +97,7 @@ def _room_has_eq(room, eq_code):
     if eq_code == "pc":
         return any(k in eq_lower for k in ["pc", "máy tính", "rtx", "kit"])
     if eq_code == "pj":
-        return any(k in eq_lower for k in ["chiếu", "projector"])
+        return any(k in eq_lower for k in ["chiếu", "projector", "led 4k"])
     if eq_code == "ac":
         return any(k in eq_lower for k in ["hòa", "hoà", "ac", "máy lạnh"])
     return eq_code in eq_lower
@@ -74,17 +112,27 @@ def recommend_rooms(
     end_time=None,
     user=None,
 ):
-    """AI chấm điểm và gợi ý các phòng phù hợp nhất theo sức chứa, thiết bị & lịch trống."""
+    """AI chấm điểm và gợi ý các phòng phù hợp nhất theo sức chứa, thiết bị, chuyên môn & lịch trống DB."""
     parsed = parse_booking_query(query_text)
-    req_cap = int(attendees) if attendees else (parsed["attendees"] or 1)
+    # Ưu tiên số người trích xuất trực tiếp từ câu yêu cầu; chỉ fallback về form nếu câu không ghi số
+    if parsed["attendees"] is not None:
+        req_cap = parsed["attendees"]
+    elif attendees is not None and int(attendees) > 0:
+        req_cap = int(attendees)
+    else:
+        req_cap = None
+
     req_eq = list(dict.fromkeys(list(equipment_codes or []) + parsed["equipment"]))
+    req_specs = parsed["specialties"]
     req_type = room_type or parsed["room_type"]
+    req_building = parsed["building"]
 
     is_student = False
     if user and user.is_authenticated:
         profile = getattr(user, "profile", None)
         is_student = bool(profile and profile.is_student and not (user.is_staff or user.is_superuser))
 
+    now = timezone.now()
     rooms = Room.objects.filter(is_active=True).order_by("capacity", "name")
     candidates = []
 
@@ -92,43 +140,73 @@ def recommend_rooms(
         if is_student and r.room_type == Room.RoomType.MEETING:
             continue
 
+        haystack = f"{r.name} {r.location} {r.equipment} {r.description}".lower()
         score = 50
         reasons = []
         warnings = []
+        fits_capacity = True
+        eq_match_count = 0
 
-        # 1. Sức chứa (tối ưu vừa đủ, tránh lãng phí phòng quá lớn)
-        if r.capacity >= req_cap:
-            waste = r.capacity - req_cap
-            cap_bonus = max(10, 30 - int(waste / 4))
-            score += cap_bonus
-            reasons.append(f"Đáp ứng sức chứa {req_cap}/{r.capacity} chỗ")
+        # 1. Đánh giá sức chứa thực tế
+        if req_cap is not None:
+            if r.capacity >= req_cap:
+                waste = r.capacity - req_cap
+                # Phòng vừa khít hoặc dư hợp lý được cộng điểm cao nhất
+                cap_bonus = max(8, 28 - int(waste / 4))
+                score += cap_bonus
+                reasons.append(f"Đủ {req_cap}/{r.capacity} chỗ")
+            else:
+                fits_capacity = False
+                deficit = req_cap - r.capacity
+                score -= min(45, 25 + deficit)
+                warnings.append(f"Không đủ chỗ ({r.capacity}/{req_cap} người)")
         else:
-            score -= 45
-            warnings.append(f"Thiếu {req_cap - r.capacity} chỗ (sức chứa {r.capacity})")
+            reasons.append(f"Sức chứa {r.capacity} chỗ")
 
-        # 2. Thiết bị yêu cầu
+        # 2. Đánh giá thiết bị cơ bản
         if req_eq:
             matched_eq = [EQUIPMENT_KEYWORDS[e]["label"] for e in req_eq if _room_has_eq(r, e)]
             missing_eq = [EQUIPMENT_KEYWORDS[e]["label"] for e in req_eq if not _room_has_eq(r, e)]
-            ratio = len(matched_eq) / len(req_eq)
-            score += int(ratio * 25)
+            eq_match_count += len(matched_eq)
             if matched_eq:
+                score += int((len(matched_eq) / len(req_eq)) * 20)
                 reasons.append("Có " + ", ".join(matched_eq))
             if missing_eq:
-                score -= 15 * len(missing_eq)
+                score -= 18 * len(missing_eq)
                 warnings.append("Thiếu " + ", ".join(missing_eq))
-        else:
-            score += 10
 
-        # 3. Loại phòng
+        # 3. Đánh giá chuyên môn Lab / thiết bị đặc thù từ DB thực tế
+        if req_specs:
+            matched_specs = []
+            missing_specs = []
+            for _key, label, patterns in req_specs:
+                if any(p in haystack for p in patterns):
+                    matched_specs.append(label)
+                    eq_match_count += 2
+                else:
+                    missing_specs.append(label)
+            if matched_specs:
+                score += 22
+                reasons.append("Phù hợp chuyên môn: " + ", ".join(matched_specs))
+            if missing_specs:
+                score -= 12 * len(missing_specs)
+                warnings.append("Không chuyên về " + ", ".join(missing_specs))
+
+        # 4. Loại phòng & Tòa nhà
         if req_type:
             if r.room_type == req_type:
-                score += 12
+                score += 10
                 reasons.append(f"Đúng loại {r.get_room_type_display()}")
             else:
-                score -= 5
+                score -= 10
+        if req_building:
+            if f"tòa {req_building.lower()}" in (r.location or "").lower() or r.name.lower().endswith(req_building.lower()):
+                score += 8
+                reasons.append(f"Thuộc Tòa {req_building}")
+            else:
+                score -= 8
 
-        # 4. Kiểm tra xung đột khung giờ
+        # 5. Kiểm tra lịch trống thực tế trên DB
         has_conflict = False
         conflict_info = ""
         if start_time and end_time and end_time > start_time:
@@ -138,14 +216,28 @@ def recommend_rooms(
                 c0 = conflicts.first()
                 ls = timezone.localtime(c0.start_time)
                 le = timezone.localtime(c0.end_time)
-                score -= 35
+                score -= 32
                 conflict_info = f"Trùng lịch {ls:%H:%M}-{le:%H:%M} ({c0.purpose})"
                 warnings.append(conflict_info)
             else:
-                score += 15
+                score += 14
                 reasons.append("Trống hoàn toàn khung giờ yêu cầu")
+        else:
+            live_now = Booking.objects.filter(
+                room=r, status=Booking.Status.APPROVED, start_time__lte=now, end_time__gt=now
+            ).first()
+            if live_now:
+                le = timezone.localtime(live_now.end_time)
+                reasons.append(f"Đang có lớp đến {le:%H:%M}")
+            else:
+                score += 6
+                reasons.append("Đang trống hiện tại")
 
-        final_score = max(5, min(99, score))
+        if not fits_capacity:
+            final_score = max(10, min(39, score))
+        else:
+            final_score = max(20, min(99, score))
+
         candidates.append({
             "id": r.id,
             "name": r.name,
@@ -155,18 +247,30 @@ def recommend_rooms(
             "location": r.location or "Khuôn viên trường",
             "equipment": r.equipment or "Trang thiết bị chuẩn",
             "score": final_score,
+            "fits_capacity": fits_capacity,
             "is_available": not has_conflict,
             "conflict_info": conflict_info,
             "reasons": reasons,
             "warnings": warnings,
+            "_eq_hits": eq_match_count,
         })
 
-    candidates.sort(key=lambda x: (x["is_available"], x["score"], -x["capacity"]), reverse=True)
+    candidates.sort(
+        key=lambda x: (x["fits_capacity"], x["is_available"], x["_eq_hits"], x["score"], -x["capacity"]),
+        reverse=True,
+    )
+    for c in candidates:
+        c.pop("_eq_hits", None)
+
+    parsed_labels = [EQUIPMENT_KEYWORDS[e]["label"] for e in req_eq if e in EQUIPMENT_KEYWORDS]
+    parsed_labels += [lbl for _, lbl, _ in req_specs]
+
     return {
         "parsed": {
             "attendees": req_cap,
-            "equipment": [EQUIPMENT_KEYWORDS[e]["label"] for e in req_eq if e in EQUIPMENT_KEYWORDS],
+            "equipment": parsed_labels,
             "room_type": req_type,
+            "building": req_building,
         },
         "recommendations": candidates[:4],
     }
@@ -202,7 +306,6 @@ def draft_approval_feedback(booking):
         end_time__lt=now,
     ).count()
 
-    # Tìm phòng thay thế còn trống
     alt_rooms = []
     for cand in Room.objects.filter(is_active=True, capacity__gte=booking.attendees).exclude(pk=room.pk):
         if not Booking.find_conflicts(cand, booking.start_time, booking.end_time).exists():
@@ -285,20 +388,17 @@ def generate_weekly_summary(ref_date=None):
     no_show = sum(1 for b in past_approved if not b.checked_in_at)
     total_hours = round(sum((b.end_time - b.start_time).total_seconds() / 3600.0 for b in approved), 1)
 
-    # Đếm theo phòng
     room_counts = {}
     for b in approved:
         room_counts[b.room.name] = room_counts.get(b.room.name, 0) + 1
     top_room = max(room_counts.items(), key=lambda x: x[1]) if room_counts else None
 
-    # Khung giờ cao điểm
     hour_counts = {}
     for b in approved:
         h = timezone.localtime(b.start_time).hour
         hour_counts[h] = hour_counts.get(h, 0) + 1
     peak_hour = max(hour_counts.items(), key=lambda x: x[1]) if hour_counts else None
 
-    # Số cặp xung đột trong tuần
     active_week = [b for b in bookings if b.status in Booking.ACTIVE_STATUSES]
     conflict_pairs = 0
     for i, b1 in enumerate(active_week):

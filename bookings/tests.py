@@ -216,6 +216,50 @@ class RoleRoutingAndAdminApiTests(TestCase):
         self.assertGreaterEqual(ws_res["summary"]["total"], 3)
         self.assertTrue(len(ws_res["summary"]["highlights"]) >= 1)
 
+        # 4. AI query "60" overrides form default attendees=1 and filters out 30-seat labs
+        res_60 = self.client.post(
+            reverse("api_ai_recommend_rooms"),
+            data=json.dumps({"query": "60", "attendees": 1}),
+            content_type="application/json",
+        )
+        self.assertEqual(res_60.status_code, 200)
+        d60 = res_60.json()
+        self.assertEqual(d60["parsed"]["attendees"], 60)
+        self.assertFalse(d60["recommendations"][0]["fits_capacity"])
+        self.assertLessEqual(d60["recommendations"][0]["score"], 39)
+
+        Room.objects.create(
+            name="Phòng học thông minh A201",
+            room_type=Room.RoomType.CLASSROOM,
+            location="Tòa A, tầng 2",
+            capacity=60,
+            equipment="Bảng tương tác thông minh, Máy chiếu 4K, Điều hoà",
+            is_active=True,
+        )
+        res_60_ok = self.client.post(
+            reverse("api_ai_recommend_rooms"),
+            data=json.dumps({"query": "60", "attendees": 1}),
+            content_type="application/json",
+        ).json()
+        self.assertEqual(res_60_ok["recommendations"][0]["name"], "Phòng học thông minh A201")
+        self.assertTrue(res_60_ok["recommendations"][0]["fits_capacity"])
+
+        # 5. Specialty keyword matching (IoT / Cisco)
+        iot_lab = Room.objects.create(
+            name="Lab IoT & Nhúng B204",
+            room_type=Room.RoomType.LAB,
+            location="Tòa B, tầng 2",
+            capacity=28,
+            equipment="28 PC cấu hình cao, Bộ kit Arduino & ESP32",
+            is_active=True,
+        )
+        res_iot = self.client.post(
+            reverse("api_ai_recommend_rooms"),
+            data=json.dumps({"query": "20 sinh viên cần Lab IoT Arduino"}),
+            content_type="application/json",
+        ).json()
+        self.assertEqual(res_iot["recommendations"][0]["id"], iot_lab.id)
+
     def test_non_admin_cannot_call_admin_apis(self):
         self.client.force_login(self.student)
         res = self.client.post(
