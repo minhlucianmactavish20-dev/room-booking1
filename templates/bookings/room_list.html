@@ -49,7 +49,7 @@
                     <a href="{% url 'room_calendar' r.pk %}" class="btn btn-outline-primary btn-sm flex-fill">
                         <i class="bi bi-calendar3"></i> Xem lịch
                     </a>
-                    {% if not user.profile.is_admin %}
+                    {% if not user.is_superuser and not user.profile.is_admin %}
                     <a href="{% url 'booking_create' %}?room={{ r.pk }}" class="btn btn-gradient btn-sm flex-fill fw-semibold">
                         <i class="bi bi-calendar-plus"></i> Đặt phòng này
                     </a>

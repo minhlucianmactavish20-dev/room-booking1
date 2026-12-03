@@ -1402,7 +1402,7 @@
       room_type_display: a[7] === 'lab' ? 'Phòng lab' : (a[7] === 'meeting' ? 'Phòng họp' : 'Phòng học'),
       is_active: true,
       maint: false,
-      w: 5, d: 5, h: 0.7 + a[3] / 120 * 1.6,
+      w: 4.4, d: 4.4, h: 0.7 + a[3] / 120 * 1.6,
       s: 'free',
       loc: 'Tòa ' + a[2],
       p: 200000
@@ -1667,6 +1667,7 @@
 
           const w = st.clientWidth, h = st.clientHeight;
           R.forEach((r, i) => {
+            if (!r.m || !r.bd) return;
             const ok = match(r), sel = selOn && S.room === r.c, mt = r.m.material;
             const targetColor = C[r.s] || 0x10b981;
             mt.emissive.setHex(targetColor);
@@ -1950,7 +1951,7 @@
           const isMy = b && D.u && (b.u === D.u.username || b.u === D.u.e);
           const cls = b ? (isMy ? 'my-booked' : 'booked') : '';
           h += `<i class="cell-slot ${cls}" data-r="${r}" data-h="${t}">
-            ${b && b.f === t ? `<span>${esc(b.n)}</span>` : ''}
+            ${b && Math.floor(b.f) === t ? `<span>${esc(b.n)}</span>` : ''}
           </i>`;
         }
       });
@@ -4278,7 +4279,8 @@
             }
             const lines = top.map((rm, i) => `${i + 1}. ${rm.name} (${rm.capacity} chỗ, ${rm.score}% phù hợp) — ${(rm.reasons || []).join(', ')}`).join('\n');
             const firstMatch = R.find(x => x.id === top[0].id || x.n === top[0].name);
-            if (firstMatch) pick(firstMatch.c);
+            const isAdm = D.u && (D.u.is_admin || D.u.role === 'admin');
+            if (firstMatch && !isAdm) pick(firstMatch.c);
             say(`🤖 Kết quả AI gợi ý từ dữ liệu thật:\n${lines}`, false);
           } else {
             say(botReply(text), false);
@@ -4404,6 +4406,8 @@
                   maint: dbR.maint,
                   loc: dbR.loc,
                   p: dbR.p,
+                  w: dbR.w || 4.4,
+                  d: dbR.d || 4.4,
                   x: dbR.x,
                   z: dbR.z,
                   h: dbR.h

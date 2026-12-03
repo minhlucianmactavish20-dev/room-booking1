@@ -140,13 +140,15 @@
         <h2><i class="bi bi-box-seam text-primary"></i> Sơ đồ tương tác Lab 3D</h2>
         <p class="text-muted mb-0">Xem trực quan không gian phòng thực tế từ Cơ sở dữ liệu và đặt phòng nhanh.</p>
     </div>
-            <div class="d-flex gap-2">
+    <div class="d-flex gap-2">
         <a href="{% url 'nexus_home' %}" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left"></i> Về trang chính
         </a>
+        {% if not user.is_superuser and not user.profile.is_admin %}
         <a href="{% url 'booking_create' %}" class="btn btn-gradient">
             <i class="bi bi-plus-lg"></i> Tạo lượt đặt phòng
         </a>
+        {% endif %}
     </div>
 </div>
 
@@ -203,9 +205,11 @@
             </div>
 
             <div class="d-grid gap-2 mt-4">
+                {% if not user.is_superuser and not user.profile.is_admin %}
                 <a id="btnBookNow" href="#" class="btn btn-primary fw-bold">
                     <i class="bi bi-calendar-check"></i> ĐẶT PHÒNG NÀY
                 </a>
+                {% endif %}
                 <a id="btnCalendar" href="#" class="btn btn-outline-light btn-sm">
                     <i class="bi bi-calendar3"></i> Xem lịch sử dụng
                 </a>
@@ -410,7 +414,8 @@
             specsList.appendChild(li);
         });
 
-        document.getElementById('btnBookNow').href = `{% url 'booking_create' %}?room=${lab.id}`;
+        const bookBtn = document.getElementById('btnBookNow');
+        if (bookBtn) bookBtn.href = `{% url 'booking_create' %}?room=${lab.id}`;
         document.getElementById('btnCalendar').href = `/rooms/${lab.id}/calendar/`;
 
         sidebar.classList.add('show');
