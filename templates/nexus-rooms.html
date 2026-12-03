@@ -947,8 +947,6 @@
       <a id="nav-admin-btn" style="display:none;color:var(--cyan);font-weight:700" onclick="adm()">Quản trị ⚙️</a>
     </div>
     <div style="display:flex;align-items:center;gap:12px">
-            <a class="btn btn-sm btn-outline" href="{% url 'lab_view' %}" title="Xem mô phỏng phòng học / phòng lab dạng 3D" style="text-decoration:none">🧊 Mô phỏng phòng 3D</a>
-      <a class="btn btn-sm btn-outline" href="{% url 'dashboard' %}" title="Mở giao diện quản lý chi tiết" style="text-decoration:none">📋 Trang quản lý</a>
       <div class="nav-badge-pill">
         <span class="nav-badge-dot"></span>
         <span id="nav-rooms-count">Đang tải...</span>
@@ -1464,14 +1462,28 @@
       inf();
     }
 
-    // Periodic room activity simulation (unless manually locked)
-    setInterval(() => {
-      const r = R[Math.floor(Math.random() * R.length)];
-      if (r && !r.lk) {
-        r.s = r.s === 'free' ? (Math.random() < 0.2 ? 'cf' : 'occ') : 'free';
-        updateLiveStats();
-      }
-    }, 4500);
+        // Trạng thái phòng theo lịch đặt thật tại thời điểm hiện tại:
+    //  xanh (free) = không có lượt đặt nào đang diễn ra
+    //  đỏ (occ)    = có lượt đặt ĐÃ DUYỆT đang diễn ra
+    //  cam (cf)    = chỉ có yêu cầu CHỜ DUYỆT / chưa thanh toán đang giữ khung giờ này (hoặc có >= 2 lượt chồng nhau)
+    function computeRoomStatus(r) {
+      if (r.lk) return r.s;            // admin đã chỉnh tay
+      if (r.maint) return 'occ';       // phòng đang bảo trì
+      const now = new Date();
+      const h = now.getHours() + now.getMinutes() / 60;
+      const today = now.toLocaleDateString('en-CA'); // YYYY-MM-DD theo giờ máy
+      const act = B.filter(b => b.r === r.c && b.date === today && b.f <= h && h < b.t
+        && b.st !== 'cancelled' && b.st !== 'rejected');
+      if (!act.length) return 'free';
+      if (act.length > 1) return 'cf';
+      return act[0].st === 'ok' ? 'occ' : 'cf';
+    }
+    function refreshRoomStatus() {
+      R.forEach(r => { r.s = computeRoomStatus(r); });
+      updateLiveStats();
+    }
+    // Cập nhật lại mỗi phút (khi sang khung giờ mới thì màu tự đổi theo)
+    setInterval(refreshRoomStatus, 60000);
 
     // Selected Room Quick Card
     function inf() {
@@ -3152,7 +3164,6 @@
                 found.cap = dbR.cap;
                 found.loc = dbR.loc;
                 found.p = dbR.p;
-                if (dbR.s) found.s = dbR.s;
               }
             });
             populateRoomSelect();

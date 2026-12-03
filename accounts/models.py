@@ -39,8 +39,8 @@ class Profile(models.Model):
 
     @property
     def is_approver(self):
-        # Admin và Giáo viên có quyền duyệt/xem báo cáo
-        return self.role in (self.Role.TEACHER, self.Role.ADMIN) or self.user.is_superuser
+        # Chỉ Quản trị viên mới có quyền duyệt / từ chối / xem báo cáo / check-in
+        return self.is_admin
 
 
 @receiver(post_save, sender=settings.AUTH_USER_MODEL)
