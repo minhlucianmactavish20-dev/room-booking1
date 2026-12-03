@@ -61,6 +61,19 @@ def _room_code(room):
     return f"P{room.id}"
 
 
+def _resolve_room(room_id=None, room_code=""):
+    if room_id:
+        return Room.objects.filter(pk=room_id).first()
+    code = (room_code or "").strip()
+    if not code:
+        return None
+    if code.upper().startswith("P") and code[1:].isdigit():
+        found = Room.objects.filter(pk=int(code[1:])).first()
+        if found:
+            return found
+    return Room.objects.filter(name__icontains=code).first()
+
+
 @login_required
 def role_home(request):
     """Điều hướng sau đăng nhập theo vai trò:
@@ -159,20 +172,75 @@ def booking_create(request):
     if request.method == "POST":
         form = BookingForm(request.POST)
         if form.is_valid():
+            profile = getattr(request.user, "profile", None)
+            is_student = bool(profile and profile.is_student and not (request.user.is_staff or request.user.is_superuser))
             with transaction.atomic():
                 booking = form.save(commit=False)
                 locked_room = Room.objects.select_for_update().get(pk=booking.room.pk)
                 booking.user = request.user
                 booking.room = locked_room
 
-                if booking.attendees > locked_room.capacity:
+                weeks = booking.recurring_weeks if booking.is_recurring else 1
+                if is_student and booking.is_recurring:
+                    form.add_error("is_recurring", "Chức năng đặt lặp lại hàng tuần chỉ dành cho Giảng viên.")
+                elif is_student and locked_room.room_type == Room.RoomType.MEETING:
+                    form.add_error("room", "Phòng họp chỉ dành riêng cho Giảng viên và Quản lý.")
+                elif booking.attendees > locked_room.capacity:
                     form.add_error("attendees", f"Số người tham gia ({booking.attendees}) vượt quá sức chứa phòng {locked_room.name} ({locked_room.capacity} chỗ).")
-                elif Booking.find_conflicts(locked_room, booking.start_time, booking.end_time).exists():
-                    form.add_error(None, "Phòng đã có người đặt trong khung giờ này.")
                 else:
-                    booking.save()
-                    messages.success(request, "Đã gửi yêu cầu đặt phòng, vui lòng chờ duyệt.")
-                    return redirect("dashboard")
+                    if is_student:
+                        local_start = timezone.localtime(booking.start_time)
+                        week_start_date = local_start.date() - timedelta(days=local_start.date().weekday())
+                        week_start = timezone.make_aware(datetime.combine(week_start_date, time.min))
+                        week_end = week_start + timedelta(days=7)
+                        student_week_count = Booking.objects.filter(
+                            user=request.user,
+                            start_time__gte=week_start,
+                            start_time__lt=week_end,
+                            status__in=Booking.ACTIVE_STATUSES,
+                        ).count()
+                        if student_week_count >= 3:
+                            form.add_error(None, "Sinh viên chỉ được đặt tối đa 3 ca trong một tuần để đảm bảo công bằng.")
+                            return render(request, "bookings/booking_form.html", {"form": form})
+
+                    if booking.is_recurring and weeks > 1:
+                        slots = []
+                        conflict_msg = None
+                        for w in range(weeks):
+                            sw = booking.start_time + timedelta(weeks=w)
+                            ew = booking.end_time + timedelta(weeks=w)
+                            if Booking.find_conflicts(locked_room, sw, ew).exists():
+                                conflict_msg = f"Phòng đã có người đặt vào tuần thứ {w + 1} ({timezone.localtime(sw):%d/%m/%Y})."
+                                break
+                            slots.append((sw, ew))
+                        if conflict_msg:
+                            form.add_error(None, conflict_msg)
+                        else:
+                            base_purpose = booking.purpose
+                            booking.purpose = f"{base_purpose} (Tuần 1/{weeks})"
+                            booking.start_time, booking.end_time = slots[0]
+                            booking.save()
+                            for idx, (sw, ew) in enumerate(slots[1:], start=2):
+                                Booking.objects.create(
+                                    room=locked_room,
+                                    user=request.user,
+                                    purpose=f"{base_purpose} (Tuần {idx}/{weeks})",
+                                    attendees=booking.attendees,
+                                    start_time=sw,
+                                    end_time=ew,
+                                    status=Booking.Status.PENDING,
+                                    is_recurring=True,
+                                    recurring_weeks=weeks,
+                                    parent_booking=booking,
+                                )
+                            messages.success(request, f"Đã gửi chuỗi đặt phòng {weeks} tuần, vui lòng chờ duyệt.")
+                            return redirect("dashboard")
+                    elif Booking.find_conflicts(locked_room, booking.start_time, booking.end_time).exists():
+                        form.add_error(None, "Phòng đã có người đặt trong khung giờ này.")
+                    else:
+                        booking.save()
+                        messages.success(request, "Đã gửi yêu cầu đặt phòng, vui lòng chờ duyệt.")
+                        return redirect("dashboard")
     else:
         initial = {}
         for key in ("room", "purpose", "start_time", "end_time"):
@@ -201,13 +269,18 @@ def booking_cancel(request, pk):
 @require_POST
 def waitlist_join(request):
     form = WaitlistForm(request.POST)
+    form.user = request.user
     if form.is_valid():
         entry = form.save(commit=False)
         entry.user = request.user
         entry.save()
         messages.success(request, "Đã đăng ký vào hàng chờ. Khi phòng trống, bạn sẽ thấy thông báo ở trang chủ.")
         return redirect("dashboard")
-    return render(request, "bookings/booking_form.html", {"form": form})
+    for err_list in form.errors.values():
+        for err in err_list:
+            messages.error(request, err)
+    booking_form = BookingForm(request.POST)
+    return render(request, "bookings/booking_form.html", {"form": booking_form})
 
 
 @login_required
@@ -662,11 +735,7 @@ def api_nexus_book(request):
 
         # 5. Khóa dòng phòng (Concurrency select_for_update) để chống double-booking
         with transaction.atomic():
-            room_id = data.get('room_id')
-            if room_id:
-                room = Room.objects.filter(pk=room_id).first()
-            else:
-                room = Room.objects.filter(name__icontains=room_code).first()
+            room = _resolve_room(data.get('room_id'), room_code)
             if not room:
                 return JsonResponse({'success': False, 'message': f'Không tìm thấy phòng {room_code}!'}, status=404)
             locked_room = Room.objects.select_for_update().get(pk=room.pk)
@@ -914,14 +983,9 @@ def api_nexus_admin_room_update(request):
         data = json.loads(request.body)
         room_code = data.get('room_code', '').strip()
         room_id = data.get('room_id')
-        if room_id:
-            room = get_object_or_404(Room, pk=room_id)
-        elif room_code:
-            room = Room.objects.filter(name__icontains=room_code).first()
-            if not room:
-                return JsonResponse({'success': False, 'message': f'Không tìm thấy phòng {room_code}'}, status=404)
-        else:
-            return JsonResponse({'success': False, 'message': 'Thiếu mã phòng'}, status=400)
+        room = _resolve_room(room_id, room_code)
+        if not room:
+            return JsonResponse({'success': False, 'message': f'Không tìm thấy phòng {room_code or room_id}'}, status=404)
 
         name = data.get('name')
         room_type = data.get('room_type')

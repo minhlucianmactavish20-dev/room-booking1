@@ -1449,7 +1449,17 @@
       } catch (e) {}
     };
 
-    const ov = (r, d, f, t) => B.filter(b => b.st !== 'cancelled' && b.st !== 'rejected' && b.r === r && b.d === d && f < b.t && t > b.f);
+    function dateForWeekday(dayIdx) {
+      const now = new Date();
+      const curIdx = (now.getDay() + 6) % 7;
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - curIdx + dayIdx);
+      return d.toLocaleDateString('en-CA');
+    }
+
+    const ov = (r, d, f, t, dateStr) => {
+      const targetD = dateStr || dateForWeekday(d);
+      return B.filter(b => b.st !== 'cancelled' && b.st !== 'rejected' && b.r === r && (b.date ? b.date === targetD : b.d === d) && f < b.t && t > b.f);
+    };
 
     // Toast
     function toast(msg, type = 'info') {
@@ -2066,17 +2076,17 @@
         openAuthModal();
         return;
       }
-      if (ov(room, d, f, t).length) {
-        warn(room, d, f, t);
-        return;
-      }
-
       const r = R.find(x => x.c === room);
       const purpose = purposeText || $('#bf-purpose').value.trim() || 'Đặt phòng qua hệ thống Nexus 3D';
-      const targetDate = $('#bf-date').value;
+      const targetDate = (extra && extra.date) || ($('#bf-date') ? $('#bf-date').value : '') || dateForWeekday(d);
       const attendees = (extra && extra.attendees) || (parseInt($('#bf-attendees') ? $('#bf-attendees').value : 30) || 1);
       const isRecurring = extra ? !!extra.is_recurring : ($('#bf-recurring') ? $('#bf-recurring').checked : false);
       const recurringWeeks = extra ? (extra.recurring_weeks || 1) : (isRecurring ? (parseInt($('#bf-weeks').value) || 1) : 1);
+
+      if (!isRecurring && ov(room, d, f, t, targetDate).length) {
+        warn(room, d, f, t);
+        return;
+      }
 
       // Gửi yêu cầu lưu Database Django
       fetch('/api/nexus/book/', {
@@ -2084,6 +2094,7 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           room: room,
+          room_id: r ? r.id : null,
           day: d,
           from: f,
           to: t,
@@ -2105,6 +2116,7 @@
           id: bookingId,
           r: room,
           d: d,
+          date: targetDate,
           f: f,
           t: t,
           n: purpose + (recurringWeeks > 1 ? ` (${recurringWeeks} tuần)` : ''),
@@ -2122,6 +2134,7 @@
         inf();
         toast('🎉 ' + (data.message || ('Đã ghi nhận đơn đặt phòng #' + bookingId)));
         pay(bookingId);
+        syncDjangoBackend();
       })
       .catch(err => {
         console.error('Book API error:', err);
@@ -2770,7 +2783,7 @@
     function resetBookingForm() {
       const sel = $('#bf-room');
       if (sel && sel.options.length) sel.selectedIndex = 0;
-      $('#bf-date').value = new Date().toISOString().split('T')[0];
+      $('#bf-date').value = new Date().toLocaleDateString('en-CA');
       $('#bf-from').value = '8';
       $('#bf-to').value = '10';
       if ($('#bf-attendees')) $('#bf-attendees').value = '30';
@@ -2810,7 +2823,7 @@
       const date = new Date(dayStr + 'T00:00:00');
       const dayIdx = (date.getDay() + 6) % 7;
 
-      if (!isRecurring && ov(room, dayIdx, from, to).length) {
+      if (!isRecurring && ov(room, dayIdx, from, to, dayStr).length) {
         msg.textContent = '⚠ Phòng đã có lịch trong khung giờ này. Đang mở gợi ý thay thế...';
         msg.style.color = 'var(--amber)';
         warn(room, dayIdx, from, to);
@@ -2826,6 +2839,7 @@
 
       msg.textContent = '';
       bkg(room, dayIdx, from, to, purpose, {
+        date: dayStr,
         attendees: attendees,
         is_recurring: isRecurring,
         recurring_weeks: recurringWeeks

@@ -268,3 +268,115 @@ class RoleRoutingAndAdminApiTests(TestCase):
             content_type="application/json",
         )
         self.assertEqual(res.status_code, 403)
+
+    def test_full_end_to_end_flows_across_both_interfaces(self):
+        # 1. Public pages
+        self.assertEqual(self.client.get(reverse("nexus_home")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("login")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("register")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("api_nexus_data")).status_code, 200)
+
+        # 2. Student portal pages & rules on /book/
+        meeting_room = Room.objects.create(
+            name="Phòng họp Hội đồng D403",
+            room_type=Room.RoomType.MEETING,
+            location="Tòa D, tầng 4",
+            capacity=25,
+            is_active=True,
+        )
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(reverse("dashboard")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("room_list")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("room_calendar", args=[self.lab1.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("lab_view")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("booking_create")).status_code, 200)
+
+        start = timezone.localtime(timezone.now() + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)
+        end = start + timedelta(hours=2)
+
+        # Student blocked from booking MEETING room via /book/
+        res_meet = self.client.post(reverse("booking_create"), {
+            "room": meeting_room.pk,
+            "purpose": "Họp nhóm",
+            "attendees": 5,
+            "start_time": start.strftime("%Y-%m-%dT%H:%M"),
+            "end_time": end.strftime("%Y-%m-%dT%H:%M"),
+            "recurring_weeks": 1,
+        })
+        self.assertEqual(res_meet.status_code, 200)
+        self.assertFalse(Booking.objects.filter(room=meeting_room, user=self.student).exists())
+
+        # Student creates valid lab booking via /book/
+        res_ok = self.client.post(reverse("booking_create"), {
+            "room": self.lab1.pk,
+            "purpose": "Thực hành bài 1",
+            "attendees": 10,
+            "start_time": start.strftime("%Y-%m-%dT%H:%M"),
+            "end_time": end.strftime("%Y-%m-%dT%H:%M"),
+            "recurring_weeks": 1,
+        })
+        self.assertRedirects(res_ok, reverse("dashboard"))
+        b_sv = Booking.objects.get(room=self.lab1, user=self.student)
+
+        # Teacher recurring booking via /book/ creates 3 instances
+        self.client.force_login(self.teacher)
+        t_start = start + timedelta(days=1)
+        t_end = t_start + timedelta(hours=2)
+        res_rec = self.client.post(reverse("booking_create"), {
+            "room": self.lab2.pk,
+            "purpose": "Môn Lập trình Web",
+            "attendees": 25,
+            "start_time": t_start.strftime("%Y-%m-%dT%H:%M"),
+            "end_time": t_end.strftime("%Y-%m-%dT%H:%M"),
+            "is_recurring": "on",
+            "recurring_weeks": 3,
+        })
+        self.assertRedirects(res_rec, reverse("dashboard"))
+        self.assertEqual(Booking.objects.filter(room=self.lab2, user=self.teacher, is_recurring=True).count(), 3)
+
+        # Waitlist join when slot conflicts
+        res_wl = self.client.post(reverse("waitlist_join"), {
+            "room": self.lab1.pk,
+            "purpose": "Chờ slot lab",
+            "start_time": start.strftime("%Y-%m-%dT%H:%M"),
+            "end_time": end.strftime("%Y-%m-%dT%H:%M"),
+        })
+        self.assertRedirects(res_wl, reverse("dashboard"))
+
+        # Admin approval, QR code, check-in, report, and Django admin
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(reverse("approval_list")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("report")).status_code, 200)
+        self.assertEqual(self.client.get("/admin/").status_code, 200)
+
+        res_app = self.client.post(reverse("booking_approve", args=[b_sv.pk]))
+        self.assertRedirects(res_app, reverse("approval_list"))
+        b_sv.refresh_from_db()
+        self.assertEqual(b_sv.status, Booking.Status.APPROVED)
+
+        # Owner views QR
+        self.client.force_login(self.student)
+        self.assertEqual(self.client.get(reverse("booking_qr", args=[b_sv.pk])).status_code, 200)
+
+        # Admin views check-in page & checks in via API
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(reverse("checkin", args=[b_sv.qr_token])).status_code, 200)
+
+        # Custom room without digits in name ("Phòng Thực Hành Mới" -> code P<id>) works in api_nexus_book
+        custom_room = Room.objects.create(name="Phòng Thực Hành Mới", room_type=Room.RoomType.LAB, capacity=20, is_active=True)
+        self.client.force_login(self.teacher)
+        future_day = timezone.localdate() + timedelta(days=3)
+        res_p = self.client.post(
+            reverse("api_nexus_book"),
+            data=json.dumps({
+                "room": f"P{custom_room.pk}",
+                "date": future_day.strftime("%Y-%m-%d"),
+                "from": 14,
+                "to": 16,
+                "purpose": "Test P-code room",
+                "attendees": 15,
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(res_p.status_code, 200)
+        self.assertTrue(res_p.json()["success"])
