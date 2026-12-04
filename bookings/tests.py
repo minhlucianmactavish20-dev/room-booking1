@@ -277,6 +277,14 @@ class RoleRoutingAndAdminApiTests(TestCase):
         self.assertEqual(self.client.get(reverse("api_nexus_data")).status_code, 200)
 
         # 2. Student portal pages & rules on /book/
+        classroom_room = Room.objects.create(
+            name="Phòng học A101",
+            room_type=Room.RoomType.CLASSROOM,
+            location="Tòa A, tầng 1",
+            capacity=40,
+            equipment="Máy chiếu, Điều hoà",
+            is_active=True,
+        )
         meeting_room = Room.objects.create(
             name="Phòng họp Hội đồng D403",
             room_type=Room.RoomType.MEETING,
@@ -294,31 +302,48 @@ class RoleRoutingAndAdminApiTests(TestCase):
         start = timezone.localtime(timezone.now() + timedelta(days=1)).replace(hour=9, minute=0, second=0, microsecond=0)
         end = start + timedelta(hours=2)
 
-        # Student blocked from booking MEETING room via /book/
-        res_meet = self.client.post(reverse("booking_create"), {
-            "room": meeting_room.pk,
-            "purpose": "Họp nhóm",
-            "attendees": 5,
-            "start_time": start.strftime("%Y-%m-%dT%H:%M"),
-            "end_time": end.strftime("%Y-%m-%dT%H:%M"),
-            "recurring_weeks": 1,
-        })
-        self.assertEqual(res_meet.status_code, 200)
-        self.assertFalse(Booking.objects.filter(room=meeting_room, user=self.student).exists())
+        # Student blocked from booking MEETING & LAB rooms via /book/ and /api/nexus/book/
+        for forbidden_room in (meeting_room, self.lab1):
+            res_forb = self.client.post(reverse("booking_create"), {
+                "room": forbidden_room.pk,
+                "purpose": "Thử đặt phòng bị cấm",
+                "attendees": 5,
+                "start_time": start.strftime("%Y-%m-%dT%H:%M"),
+                "end_time": end.strftime("%Y-%m-%dT%H:%M"),
+                "recurring_weeks": 1,
+            })
+            self.assertEqual(res_forb.status_code, 200)
+            self.assertContains(res_forb, "Từ chối: Sinh viên chỉ có thể đặt Phòng học")
+            self.assertFalse(Booking.objects.filter(room=forbidden_room, user=self.student).exists())
 
-        # Student creates valid lab booking via /book/
+            res_api_forb = self.client.post(
+                reverse("api_nexus_book"),
+                data=json.dumps({
+                    "room_id": forbidden_room.pk,
+                    "date": start.strftime("%Y-%m-%d"),
+                    "from": 10,
+                    "to": 12,
+                    "purpose": "API test cấm SV",
+                    "attendees": 5,
+                }),
+                content_type="application/json",
+            )
+            self.assertEqual(res_api_forb.status_code, 403)
+            self.assertIn("Từ chối", res_api_forb.json()["message"])
+
+        # Student creates valid CLASSROOM booking via /book/
         res_ok = self.client.post(reverse("booking_create"), {
-            "room": self.lab1.pk,
-            "purpose": "Thực hành bài 1",
+            "room": classroom_room.pk,
+            "purpose": "Tự học nhóm",
             "attendees": 10,
             "start_time": start.strftime("%Y-%m-%dT%H:%M"),
             "end_time": end.strftime("%Y-%m-%dT%H:%M"),
             "recurring_weeks": 1,
         })
         self.assertRedirects(res_ok, reverse("dashboard"))
-        b_sv = Booking.objects.get(room=self.lab1, user=self.student)
+        b_sv = Booking.objects.get(room=classroom_room, user=self.student)
 
-        # Teacher recurring booking via /book/ creates 3 instances
+        # Teacher can book ALL room types (LAB recurring + MEETING)
         self.client.force_login(self.teacher)
         t_start = start + timedelta(days=1)
         t_end = t_start + timedelta(hours=2)
@@ -334,10 +359,20 @@ class RoleRoutingAndAdminApiTests(TestCase):
         self.assertRedirects(res_rec, reverse("dashboard"))
         self.assertEqual(Booking.objects.filter(room=self.lab2, user=self.teacher, is_recurring=True).count(), 3)
 
-        # Waitlist join when slot conflicts
+        res_teach_meet = self.client.post(reverse("booking_create"), {
+            "room": meeting_room.pk,
+            "purpose": "Họp bộ môn",
+            "attendees": 10,
+            "start_time": t_start.strftime("%Y-%m-%dT%H:%M"),
+            "end_time": t_end.strftime("%Y-%m-%dT%H:%M"),
+            "recurring_weeks": 1,
+        })
+        self.assertRedirects(res_teach_meet, reverse("dashboard"))
+
+        # Waitlist join when slot conflicts on classroom_room
         res_wl = self.client.post(reverse("waitlist_join"), {
-            "room": self.lab1.pk,
-            "purpose": "Chờ slot lab",
+            "room": classroom_room.pk,
+            "purpose": "Chờ slot phòng học",
             "start_time": start.strftime("%Y-%m-%dT%H:%M"),
             "end_time": end.strftime("%Y-%m-%dT%H:%M"),
         })

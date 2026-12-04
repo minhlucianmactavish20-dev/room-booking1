@@ -183,8 +183,8 @@ def booking_create(request):
                 weeks = booking.recurring_weeks if booking.is_recurring else 1
                 if is_student and booking.is_recurring:
                     form.add_error("is_recurring", "Chức năng đặt lặp lại hàng tuần chỉ dành cho Giảng viên.")
-                elif is_student and locked_room.room_type == Room.RoomType.MEETING:
-                    form.add_error("room", "Phòng họp chỉ dành riêng cho Giảng viên và Quản lý.")
+                elif is_student and locked_room.room_type != Room.RoomType.CLASSROOM:
+                    form.add_error("room", f"Từ chối: Sinh viên chỉ có thể đặt Phòng học; {locked_room.get_room_type_display()} chỉ dành cho Giảng viên.")
                 elif booking.attendees > locked_room.capacity:
                     form.add_error("attendees", f"Số người tham gia ({booking.attendees}) vượt quá sức chứa phòng {locked_room.name} ({locked_room.capacity} chỗ).")
                 else:
@@ -745,9 +745,12 @@ def api_nexus_book(request):
             if not locked_room.is_active:
                 return JsonResponse({'success': False, 'message': f'Phòng {locked_room.name} đang trong trạng thái bảo trì!'}, status=400)
 
-            # Kiểm tra loại phòng đối với sinh viên
-            if is_student and locked_room.room_type == Room.RoomType.MEETING:
-                return JsonResponse({'success': False, 'message': 'Phòng họp (Meeting Room) chỉ dành riêng cho Giảng viên và Quản lý!'}, status=403)
+            # Kiểm tra loại phòng đối với sinh viên (chỉ được đặt Phòng học; Lab & Phòng họp chỉ dành cho GV)
+            if is_student and locked_room.room_type != Room.RoomType.CLASSROOM:
+                return JsonResponse({
+                    'success': False,
+                    'message': f'Từ chối: Sinh viên chỉ có thể đặt Phòng học! {locked_room.get_room_type_display()} chỉ dành cho Giảng viên.'
+                }, status=403)
 
             # Kiểm tra sức chứa
             if attendees > locked_room.capacity:

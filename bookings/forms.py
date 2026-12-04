@@ -71,6 +71,13 @@ class WaitlistForm(forms.ModelForm):
             if start < timezone.now():
                 raise ValidationError("Không thể đăng ký chờ trong quá khứ.")
             user = getattr(self, "user", None)
+            if user is not None:
+                profile = getattr(user, "profile", None)
+                is_student = bool(profile and profile.is_student and not (user.is_staff or user.is_superuser))
+                if is_student and room.room_type != Room.RoomType.CLASSROOM:
+                    raise ValidationError(
+                        f"Từ chối: Sinh viên chỉ có thể đặt/chờ Phòng học; {room.get_room_type_display()} chỉ dành cho Giảng viên."
+                    )
             if user is not None and Waitlist.objects.filter(
                 user=user, room=room, start_time__lt=end, end_time__gt=start, notified=False
             ).exists():

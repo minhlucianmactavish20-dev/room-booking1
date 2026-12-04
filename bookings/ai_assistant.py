@@ -137,7 +137,7 @@ def recommend_rooms(
     candidates = []
 
     for r in rooms:
-        if is_student and r.room_type == Room.RoomType.MEETING:
+        if is_student and r.room_type != Room.RoomType.CLASSROOM:
             continue
 
         haystack = f"{r.name} {r.location} {r.equipment} {r.description}".lower()
@@ -306,14 +306,19 @@ def draft_approval_feedback(booking):
         end_time__lt=now,
     ).count()
 
+    is_student_requester = bool(profile and profile.is_student and not (user.is_staff or user.is_superuser))
     alt_rooms = []
     for cand in Room.objects.filter(is_active=True, capacity__gte=booking.attendees).exclude(pk=room.pk):
+        if is_student_requester and cand.room_type != Room.RoomType.CLASSROOM:
+            continue
         if not Booking.find_conflicts(cand, booking.start_time, booking.end_time).exists():
             alt_rooms.append(cand.name)
 
     alt_hint = f" Đề xuất chuyển sang phòng trống: {', '.join(alt_rooms[:2])}." if alt_rooms else ""
 
     issues = []
+    if is_student_requester and room.room_type != Room.RoomType.CLASSROOM:
+        issues.append(f"Sinh viên chỉ được đặt Phòng học ({room.get_room_type_display()} chỉ dành cho Giảng viên)")
     if not room.is_active:
         issues.append(f"Phòng {room.name} đang ở trạng thái bảo trì")
     if booking.attendees > room.capacity:

@@ -117,9 +117,15 @@
                         <h6 class="fw-bold mb-1 text-truncate">{{ r.name }}</h6>
                         <small class="text-muted d-block mb-3"><i class="bi bi-people me-1"></i> {{ r.capacity }} chỗ • {{ r.location|default:"Tầng 1" }}</small>
                         <div class="d-flex gap-1">
+                            {% if user.profile.is_student and not user.is_superuser and not user.is_staff and r.room_type != 'classroom' %}
+                            <span class="btn btn-outline-secondary btn-sm flex-fill disabled" title="Sinh viên chỉ có thể đặt Phòng học">
+                                <i class="bi bi-lock"></i> Chỉ Giảng viên
+                            </span>
+                            {% else %}
                             <a href="{% url 'booking_create' %}?room={{ r.pk }}" class="btn btn-gradient btn-sm flex-fill">
                                 <i class="bi bi-calendar-plus"></i> Đặt ngay
                             </a>
+                            {% endif %}
                             <a href="{% url 'room_calendar' r.pk %}" class="btn btn-outline-secondary btn-sm">
                                 <i class="bi bi-calendar3"></i>
                             </a>

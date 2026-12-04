@@ -1868,7 +1868,9 @@
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="btn btn-sm btn-outline" onclick="v3('${esc(r.c)}')">🧊 Chi tiết 3D</button>
-            ${(!isAdmin && !r.maint) ? `<button class="btn btn-sm" onclick="selectRoomForBooking('${esc(r.c)}')">📝 Đặt phòng</button>` : ''}
+            ${(!isAdmin && !r.maint) ? ((D.u && D.u.role === 'student' && r.room_type !== 'classroom')
+              ? `<span class="pill occ" style="font-size:11px;padding:5px 9px">🔒 Chỉ Giảng viên</span>`
+              : `<button class="btn btn-sm" onclick="selectRoomForBooking('${esc(r.c)}')">📝 Đặt phòng</button>`) : ''}
             ${isAdmin ? `
               <button class="btn btn-sm btn-outline" style="border-color:rgba(0,242,254,0.4);color:var(--cyan)" onclick="toggleRoomMaintQuick(${r.id}, ${!r.maint})">${r.maint ? '✅ Mở lại' : '🔧 Bảo trì'}</button>
               <button class="btn btn-sm" onclick="adminFilter.q='${esc(r.c)}';adm('cf_tab')">⚙️ Điều phối phòng này</button>
