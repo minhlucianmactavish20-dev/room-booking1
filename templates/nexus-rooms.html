@@ -2135,6 +2135,7 @@
         inf();
         toast('🎉 ' + (data.message || ('Đã ghi nhận đơn đặt phòng #' + bookingId)));
         pay(bookingId);
+        broadcastNexusSync();
         syncDjangoBackend();
       })
       .catch(err => {
@@ -2436,6 +2437,7 @@
             D.u = data.user;
             sv();
             cmm();
+            broadcastNexusSync();
             toast('🎉 Đăng ký thành công! Đang chuyển sang Cổng Đặt phòng...');
             setTimeout(() => { window.location.href = data.redirect_url || '/dashboard/'; }, 650);
           } else {
@@ -3743,9 +3745,10 @@
             <h2 style="font-size:26px;color:#fff;margin:0 0 4px">👥 Quản lý Tài khoản Trường học</h2>
             <p style="font-size:13.5px;color:var(--text-muted);margin:0">Quản trị Giảng viên, Sinh viên, phân quyền, khóa tài khoản vi phạm hoặc cấp lại mật khẩu.</p>
           </div>
-          <div style="display:flex;gap:8px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn btn-sm" onclick="toggleNewUserForm()">➕ Thêm tài khoản</button>
             <button class="btn btn-sm btn-outline" onclick="syncDjangoBackend();toast('🔄 Đang làm mới...')">🔄 Làm mới</button>
+            <button class="btn btn-sm btn-outline" style="color:var(--rose);border-color:rgba(244,63,94,0.4)" onclick="resetAllDataExceptAdmin()">🗑️ Reset dữ liệu (giữ Admin)</button>
           </div>
         </div>
 
@@ -3975,6 +3978,26 @@
       .then(data => {
         if (data.success) {
           toast('🗑️ ' + data.message);
+          syncDjangoBackend();
+        } else {
+          toast('⚠️ ' + data.message, 'warning');
+        }
+      })
+      .catch(() => toast('⚠️ Lỗi kết nối máy chủ', 'error'));
+    }
+
+    function resetAllDataExceptAdmin() {
+      if (!confirm('Xác nhận xóa TOÀN BỘ đơn đặt phòng, hàng chờ và tất cả tài khoản khác (chỉ giữ lại tài khoản Admin & danh sách phòng)?')) return;
+      fetch('/api/nexus/admin/reset-data/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          toast('🗑️ ' + data.message);
+          broadcastNexusSync();
           syncDjangoBackend();
         } else {
           toast('⚠️ ' + data.message, 'warning');
@@ -4376,12 +4399,64 @@
       renderWorkflow('conflict');
     })();
 
-    // Synchronize Real Data with Django Database
+    // Synchronize Real Data with Django Database (Real-time Polling + Cross-tab Broadcast)
     let autoOpenAdminDone = false;
-    function syncDjangoBackend() {
-      fetch('/api/nexus/data/')
+    let syncInFlight = false;
+    let initialSyncDone = false;
+    let lastSnapshotSig = '';
+    let prevKnownUserIds = new Set();
+    let prevKnownBookingIds = new Set();
+
+    function broadcastNexusSync() {
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const ch = new BroadcastChannel('nexus_realtime_sync');
+          ch.postMessage({ type: 'db_changed', ts: Date.now() });
+          ch.close();
+        }
+        localStorage.setItem('nexus_sync_ping', String(Date.now()));
+      } catch (e) {}
+    }
+
+    function buildSyncSignature(data) {
+      const rm = (data.rooms || []).map(r => `${r.id}:${r.c}:${r.is_active}:${r.cap}:${r.n}`).join(',');
+      const bk = (data.bookings || []).map(b => `${b.id}:${b.st}:${b.r}:${b.checked_in ? 1 : 0}:${b.has_conflict ? 1 : 0}`).join(',');
+      const us = (data.users || []).map(u => `${u.id}:${u.role}:${u.is_active}:${u.bookings_count}`).join(',');
+      const wl = (data.waitlist || []).map(w => `${w.id}:${w.notified}`).join(',');
+      return `${data.user ? data.user.username : 'anon'}|${rm}|${bk}|${us}|${wl}`;
+    }
+
+    function syncDjangoBackend(isBackground = false) {
+      if (isBackground && syncInFlight) return;
+      syncInFlight = true;
+      const cacheBust = Date.now();
+      fetch('/api/nexus/data/?_t=' + cacheBust, { cache: 'no-store' })
         .then(res => res.json())
         .then(data => {
+          syncInFlight = false;
+          const nextSig = buildSyncSignature(data);
+          const changed = (nextSig !== lastSnapshotSig);
+
+          // Notify Admin immediately when new user or booking arrives after initial load
+          if (initialSyncDone && data.user && (data.user.is_admin || data.user.role === 'admin')) {
+            const curUsers = data.users || [];
+            const newUsers = curUsers.filter(u => !prevKnownUserIds.has(u.id));
+            if (newUsers.length > 0) {
+              toast(`🔔 Tài khoản mới vừa đăng ký: ${newUsers.map(u => u.username).join(', ')}`);
+            }
+            const curBookings = data.bookings || [];
+            const newBookings = curBookings.filter(b => !prevKnownBookingIds.has(b.id));
+            if (newBookings.length > 0) {
+              toast(`🔔 Có ${newBookings.length} đơn đặt phòng mới: ${newBookings.map(b => b.r).join(', ')}`);
+            }
+          }
+          prevKnownUserIds = new Set((data.users || []).map(u => u.id));
+          prevKnownBookingIds = new Set((data.bookings || []).map(b => b.id));
+          initialSyncDone = true;
+
+          if (isBackground && !changed) return;
+          lastSnapshotSig = nextSig;
+
           if (data.rooms && data.rooms.length) {
             const dbCodes = new Set(data.rooms.map(x => x.c));
             // Remove rooms deleted in DB
@@ -4460,7 +4535,17 @@
 
           const adp = $('#adp');
           if (adp && !adp.classList.contains('hid')) {
-            adm(adminTab);
+            // Avoid interrupting Admin while actively typing inside an input/select/textarea
+            const activeEl = document.activeElement;
+            const isTyping = isBackground && activeEl &&
+              ['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName) &&
+              (($('#act') && $('#act').contains(activeEl)) || ($('#modal') && !$('#modal').classList.contains('hid')));
+            if (!isTyping) {
+              const actEl = $('#act');
+              const prevScroll = actEl ? actEl.scrollTop : 0;
+              adm(adminTab);
+              if (actEl) actEl.scrollTop = prevScroll;
+            }
           } else if (!autoOpenAdminDone && D.u && (D.u.is_admin || D.u.role === 'admin')) {
             const params = new URLSearchParams(window.location.search);
             if (params.get('admin') === '1') {
@@ -4470,13 +4555,16 @@
           }
         })
         .catch(err => {
+          syncInFlight = false;
           console.log('Sync backend:', err);
-          renderUserAuth();
-          refreshRoomStatus();
+          if (!isBackground) {
+            renderUserAuth();
+            refreshRoomStatus();
+          }
         });
     }
 
-    // Init Page
+    // Init Page + Real-time Cross-Tab & Auto-Sync Listeners
     (function init() {
       const today = new Date().toLocaleDateString('en-CA');
       const dateInput = $('#bf-date');
@@ -4488,7 +4576,29 @@
       if (simDate) simDate.value = today;
       populateRoomSelect();
       calcEstimatePrice();
-      syncDjangoBackend();
+      syncDjangoBackend(false);
+
+      // 1. Instant cross-tab sync via BroadcastChannel & localStorage
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          const ch = new BroadcastChannel('nexus_realtime_sync');
+          ch.onmessage = () => syncDjangoBackend(true);
+        }
+      } catch (e) {}
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'nexus_sync_ping') syncDjangoBackend(true);
+      });
+
+      // 2. Sync immediately when switching back to this tab/window
+      window.addEventListener('focus', () => syncDjangoBackend(true));
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) syncDjangoBackend(true);
+      });
+
+      // 3. Fast 2s background polling so changes from other browsers/devices appear automatically
+      setInterval(() => {
+        if (!document.hidden) syncDjangoBackend(true);
+      }, 2000);
     })();
   </script>
 </body>

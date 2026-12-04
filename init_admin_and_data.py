@@ -1,4 +1,5 @@
 import os
+import sys
 import unicodedata
 import django
 
@@ -45,45 +46,45 @@ def upsert_user(username, full_name, email, password, role, is_superuser=False):
 # 1. Tài khoản Quản trị viên (Admin)
 upsert_user('admin', 'Quản trị viên', 'admin@university.edu.vn', 'admin123', Profile.Role.ADMIN, is_superuser=True)
 
-# 2. Danh sách Giảng viên (Mật khẩu: giaovien + tên không dấu)
-teachers = [
-    ('giaovien', 'ThS. Nguyễn Văn A', 'giaovien123'),  # giữ tương thích tài khoản cũ
-    ('gv_an', 'ThS. Nguyễn Văn An', None),
-    ('gv_binh', 'TS. Trần Thị Bình', None),
-    ('gv_cuong', 'ThS. Lê Minh Cường', None),
-    ('gv_dung', 'TS. Phạm Thu Dung', None),
-    ('gv_huy', 'ThS. Hoàng Quốc Huy', None),
-    ('gv_khanh', 'TS. Vũ Ngọc Khánh', None),
-    ('gv_lan', 'ThS. Đặng Phương Lan', None),
-    ('gv_tuan', 'TS. Bùi Anh Tuấn', None),
-]
+# 2 & 3. Chỉ tạo 22 tài khoản mẫu GV/SV khi chạy kèm --with-users hoặc SEED_DEMO_USERS=1
+if os.environ.get('SEED_DEMO_USERS') == '1' or '--with-users' in sys.argv:
+    teachers = [
+        ('giaovien', 'ThS. Nguyễn Văn A', 'giaovien123'),  # giữ tương thích tài khoản cũ
+        ('gv_an', 'ThS. Nguyễn Văn An', None),
+        ('gv_binh', 'TS. Trần Thị Bình', None),
+        ('gv_cuong', 'ThS. Lê Minh Cường', None),
+        ('gv_dung', 'TS. Phạm Thu Dung', None),
+        ('gv_huy', 'ThS. Hoàng Quốc Huy', None),
+        ('gv_khanh', 'TS. Vũ Ngọc Khánh', None),
+        ('gv_lan', 'ThS. Đặng Phương Lan', None),
+        ('gv_tuan', 'TS. Bùi Anh Tuấn', None),
+    ]
 
-for uname, full_name, custom_pw in teachers:
-    given_name = remove_accents(full_name.strip().split()[-1]).lower()
-    pw = custom_pw or f"giaovien{given_name}"
-    upsert_user(uname, full_name, f"{uname}@university.edu.vn", pw, Profile.Role.TEACHER)
+    for uname, full_name, custom_pw in teachers:
+        given_name = remove_accents(full_name.strip().split()[-1]).lower()
+        pw = custom_pw or f"giaovien{given_name}"
+        upsert_user(uname, full_name, f"{uname}@university.edu.vn", pw, Profile.Role.TEACHER)
 
-# 3. Danh sách Sinh viên (Mật khẩu: sinhvien + tên không dấu)
-students = [
-    ('sinhvien', 'Trần Thị B', 'sinhvien123'),  # giữ tương thích tài khoản cũ
-    ('sv_anh', 'Nguyễn Minh Anh', None),
-    ('sv_bao', 'Trần Đức Bảo', None),
-    ('sv_chau', 'Lê Hoàng Châu', None),
-    ('sv_dat', 'Phạm Gia Đạt', None),
-    ('sv_ha', 'Võ Thị Hà', None),
-    ('sv_khoa', 'Đặng Quang Khoa', None),
-    ('sv_linh', 'Bùi Thảo Linh', None),
-    ('sv_minh', 'Đỗ Tuấn Minh', None),
-    ('sv_nam', 'Ngô Phương Nam', None),
-    ('sv_ngan', 'Hồ Kim Ngân', None),
-    ('sv_phuc', 'Vương Hoàng Phúc', None),
-    ('sv_vy', 'Lý Thảo Vy', None),
-]
+    students = [
+        ('sinhvien', 'Trần Thị B', 'sinhvien123'),  # giữ tương thích tài khoản cũ
+        ('sv_anh', 'Nguyễn Minh Anh', None),
+        ('sv_bao', 'Trần Đức Bảo', None),
+        ('sv_chau', 'Lê Hoàng Châu', None),
+        ('sv_dat', 'Phạm Gia Đạt', None),
+        ('sv_ha', 'Võ Thị Hà', None),
+        ('sv_khoa', 'Đặng Quang Khoa', None),
+        ('sv_linh', 'Bùi Thảo Linh', None),
+        ('sv_minh', 'Đỗ Tuấn Minh', None),
+        ('sv_nam', 'Ngô Phương Nam', None),
+        ('sv_ngan', 'Hồ Kim Ngân', None),
+        ('sv_phuc', 'Vương Hoàng Phúc', None),
+        ('sv_vy', 'Lý Thảo Vy', None),
+    ]
 
-for uname, full_name, custom_pw in students:
-    given_name = remove_accents(full_name.strip().split()[-1]).lower()
-    pw = custom_pw or f"sinhvien{given_name}"
-    upsert_user(uname, full_name, f"{uname}@university.edu.vn", pw, Profile.Role.STUDENT)
+    for uname, full_name, custom_pw in students:
+        given_name = remove_accents(full_name.strip().split()[-1]).lower()
+        pw = custom_pw or f"sinhvien{given_name}"
+        upsert_user(uname, full_name, f"{uname}@university.edu.vn", pw, Profile.Role.STUDENT)
 
 # 4. Danh sách nhiều Phòng học, Phòng Lab, Giảng đường & Phòng họp đa dạng
 sample_rooms = [

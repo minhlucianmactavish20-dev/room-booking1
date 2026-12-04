@@ -39,6 +39,7 @@ urlpatterns = [
     path("api/nexus/admin/user/toggle-active/", views.api_nexus_admin_user_toggle_active, name="api_nexus_admin_user_toggle_active"),
     path("api/nexus/admin/user/reset-password/", views.api_nexus_admin_user_reset_password, name="api_nexus_admin_user_reset_password"),
     path("api/nexus/admin/user/delete/", views.api_nexus_admin_user_delete, name="api_nexus_admin_user_delete"),
+    path("api/nexus/admin/reset-data/", views.api_nexus_admin_reset_data, name="api_nexus_admin_reset_data"),
     path("api/nexus/change-password/", views.api_nexus_change_password, name="api_nexus_change_password"),
     path("api/ai/recommend-rooms/", views.api_ai_recommend_rooms, name="api_ai_recommend_rooms"),
     path("api/ai/draft-feedback/<int:pk>/", views.api_ai_draft_feedback, name="api_ai_draft_feedback"),

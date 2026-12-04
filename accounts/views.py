@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.contrib.auth import login
 from django.shortcuts import redirect, render
 
@@ -13,6 +14,7 @@ def register(request):
         if form.is_valid():
             user = form.save()
             login(request, user)
+            messages.success(request, f"Đăng ký tài khoản {user.username} thành công!")
             return redirect("role_home")
     else:
         form = RegisterForm()

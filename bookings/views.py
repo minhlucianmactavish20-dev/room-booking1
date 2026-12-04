@@ -557,7 +557,7 @@ def api_nexus_data(request):
 
     weekly_summary = generate_weekly_summary() if is_admin else None
 
-    return JsonResponse({
+    resp = JsonResponse({
         'rooms': rooms_data,
         'bookings': bookings_data,
         'user': user_info,
@@ -565,6 +565,8 @@ def api_nexus_data(request):
         'waitlist': waitlist_data,
         'weekly_summary': weekly_summary,
     })
+    resp['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+    return resp
 
 @csrf_exempt
 def api_nexus_login(request):
@@ -1338,6 +1340,29 @@ def api_nexus_admin_user_delete(request):
         username = target_user.username
         target_user.delete()
         return JsonResponse({'success': True, 'message': f'Đã xoá tài khoản {username} thành công!'})
+    except Exception as e:
+        return JsonResponse({'success': False, 'message': str(e)}, status=500)
+
+
+@csrf_exempt
+def api_nexus_admin_reset_data(request):
+    """Reset toàn bộ dữ liệu đặt phòng, hàng chờ và tài khoản, chỉ giữ lại tài khoản admin."""
+    err = _require_admin_json(request)
+    if err:
+        return err
+    if request.method != 'POST':
+        return JsonResponse({'success': False, 'message': 'Phương thức không hợp lệ'}, status=405)
+    try:
+        with transaction.atomic():
+            deleted_waitlist = Waitlist.objects.all().delete()[0]
+            deleted_bookings = Booking.objects.all().delete()[0]
+            deleted_users_qs = User.objects.exclude(username='admin').exclude(pk=request.user.pk)
+            deleted_users_cnt = deleted_users_qs.count()
+            deleted_users_qs.delete()
+        return JsonResponse({
+            'success': True,
+            'message': f'Đã reset xong: xóa {deleted_bookings} đơn đặt phòng, {deleted_waitlist} hàng chờ và {deleted_users_cnt} tài khoản (chỉ giữ Admin)!',
+        })
     except Exception as e:
         return JsonResponse({'success': False, 'message': str(e)}, status=500)
 

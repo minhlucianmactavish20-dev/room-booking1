@@ -233,6 +233,24 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      (function () {
+        function broadcastNexusSync() {
+          try {
+            if (typeof BroadcastChannel !== 'undefined') {
+              const ch = new BroadcastChannel('nexus_realtime_sync');
+              ch.postMessage({ type: 'db_changed', ts: Date.now() });
+              ch.close();
+            }
+            localStorage.setItem('nexus_sync_ping', String(Date.now()));
+          } catch (e) {}
+        }
+        window.broadcastNexusSync = broadcastNexusSync;
+        if (document.querySelector('.alert-success') || (document.referrer || '').includes('/register')) {
+          broadcastNexusSync();
+        }
+      })();
+    </script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

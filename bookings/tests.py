@@ -380,3 +380,29 @@ class RoleRoutingAndAdminApiTests(TestCase):
         )
         self.assertEqual(res_p.status_code, 200)
         self.assertTrue(res_p.json()["success"])
+
+    def test_realtime_nexus_data_no_store_and_admin_reset_data(self):
+        # Register new account and verify Admin api_nexus_data returns no-store & newest user first
+        reg = self.client.post(
+            reverse("api_nexus_register"),
+            data=json.dumps({"username": "sv_realtime", "password": "pass123456", "name": "SV Mới", "role": "student"}),
+            content_type="application/json",
+        )
+        self.assertEqual(reg.status_code, 200)
+        self.assertEqual(self.client.post(reverse("api_nexus_admin_reset_data")).status_code, 403)
+
+        self.client.force_login(self.admin)
+        data_res = self.client.get(reverse("api_nexus_data"))
+        self.assertIn("no-store", data_res["Cache-Control"])
+        usernames = [u["username"] for u in data_res.json()["users"]]
+        self.assertEqual(usernames[0], "sv_realtime")
+
+        # Create sample booking & verify reset wipes bookings + non-admin users while keeping admin & rooms
+        start = timezone.now() + timedelta(hours=5)
+        Booking.objects.create(room=self.lab1, user=self.teacher, purpose="Reset test", start_time=start, end_time=start + timedelta(hours=1))
+        reset_res = self.client.post(reverse("api_nexus_admin_reset_data"))
+        self.assertEqual(reset_res.status_code, 200)
+        self.assertTrue(reset_res.json()["success"])
+        self.assertEqual(Booking.objects.count(), 0)
+        self.assertEqual(User.objects.exclude(pk=self.admin.pk).count(), 0)
+        self.assertTrue(Room.objects.filter(pk=self.lab1.pk).exists())
